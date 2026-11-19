@@ -30,6 +30,23 @@
          drops every alarm when the device restarts. Without this, reminders
          stop silently the first time someone turns their phone off. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Health Connect. **Write only, and only what the diary actually holds.**
+         Reading would double the permission sheet, add a Data Safety answer
+         and need its own case in Play's Health Apps declaration, for a feature
+         nothing in this app uses — and an unexercised permission is the
+         quickest way to have that declaration rejected.
+
+         Every one of these is declared in `PlatformHealthService._types`, and
+         the Play Console declaration has to name each one with a reason. The
+         last two go together: a workout's energy is a second record on Health
+         Connect (`TotalCaloriesBurnedRecord`) while on HealthKit it is a field
+         on the session, so without it a logged run lands with no calories. -->
+    <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
+    <uses-permission android:name="android.permission.health.WRITE_HYDRATION" />
+    <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+    <uses-permission android:name="android.permission.health.WRITE_TOTAL_CALORIES_BURNED" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
@@ -60,6 +77,31 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Health Connect's "privacy policy" link, and Android 14's
+             permission-usage screen. Both are required of an app that requests
+             Health Connect permissions, and Google checks the link when it
+             approves the declaration — so it opens the hosted policy rather
+             than the app's home screen. See HealthPolicyActivity.
+
+             START_VIEW_PERMISSION_USAGE is what stops any app on the phone
+             launching this; only the system holds it. -->
+        <activity
+            android:name=".HealthPolicyActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <!-- Android 13 and below. -->
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+            <!-- Android 14 and later, where Health Connect is part of the OS. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
@@ -101,6 +143,14 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Package visibility for Health Connect. Without these, Android 11+
+             hides the Health Connect app from us entirely and
+             `getSdkStatus` reports it missing on a phone that has it — which
+             reads to the user as "this phone does not support it". -->
+        <package android:name="com.google.android.apps.healthdata" />
+        <intent>
+            <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
         </intent>
     </queries>
 </manifest>

@@ -146,6 +146,19 @@ abstract final class StoreKeys {
   /// [reminderTimes] — the OS that rings is this handset.
   static const String waterReminder = 'carbsai.waterReminder';
 
+  /// Whether the diary is being copied into Apple Health / Health Connect.
+  ///
+  /// Device-scoped, because the health store being written to is this
+  /// handset's — the samples on a phone are not on the tablet, so a preference
+  /// synced through the account would claim a grant this device never got.
+  static const String healthSync = 'carbsai.healthSync';
+
+  /// What has already been written to the platform health store, keyed by the
+  /// diary entry's own id. See `HealthLedger` — on iPhone this is the only
+  /// thing standing between a corrected meal and double calories in Apple
+  /// Health.
+  static const String healthLedger = 'carbsai.healthLedger';
+
   /// Metric or imperial, for display only. Deliberately NOT in [all]: deleting
   /// an account should not put an American back on centimetres.
   static const String units = 'carbsai.units';
@@ -174,5 +187,12 @@ abstract final class StoreKeys {
     reminderTimes,
     weighInReminder,
     waterReminder,
+    // Both go, and the switch goes with the ledger on purpose: the next
+    // account on this device must not quietly carry on writing meals into the
+    // previous owner's Apple Health. Samples already written stay where they
+    // are — they are the person's, in their health app, and this app does not
+    // get to delete them. The privacy policy says so.
+    healthSync,
+    healthLedger,
   ];
 }

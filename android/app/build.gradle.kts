@@ -37,9 +37,10 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-        // flutter_local_notifications uses java.time, which does not exist
-        // below API 26. Desugaring back-ports it rather than raising minSdk and
-        // dropping the older half of the Android install base.
+        // flutter_local_notifications requires this whatever the minSdk —
+        // its Gradle plugin checks for it and fails the build without it. It
+        // was originally here to back-port `java.time` below API 26, which
+        // minSdk 26 now makes moot; it stays because the plugin still asks.
         isCoreLibraryDesugaringEnabled = true
     }
 
@@ -49,7 +50,14 @@ android {
 
     defaultConfig {
         applicationId = "com.carbsai.app"
-        minSdk = flutter.minSdkVersion
+        // 26, not Flutter's default 24. Health Connect's client library
+        // (`androidx.health.connect:connect-client`, pulled in by the `health`
+        // plugin) declares minSdk 26 and the manifest merger refuses to build
+        // below it. API 24 and 25 are Android 7.0 and 7.1 — comfortably under
+        // one percent of devices and shrinking — and the alternative,
+        // `tools:overrideLibrary`, builds an APK that crashes on the phones it
+        // was meant to keep. Raising it is the honest trade.
+        minSdk = 26
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

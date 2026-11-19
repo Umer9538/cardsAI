@@ -40,6 +40,14 @@ abstract final class LegalOperator {
   /// Whose law governs, e.g. "England and Wales", "Pakistan".
   static const String jurisdiction = 'Pakistan';
 
+  /// Where the policy is published, which both stores need in the listing and
+  /// which Health Connect links to from its own permission screen.
+  ///
+  /// `HealthPolicyActivity.kt` hardcodes this string — Android has no way to
+  /// read a Dart constant — and `health_platform_test.dart` fails if the two
+  /// drift. A dead link there is a rejected Health Connect declaration.
+  static const String privacyUrl = 'https://carbsai.pages.dev/privacy';
+
   /// Shown at the top of both documents. Update whenever the copy changes —
   /// a policy whose date predates the practices it describes reads as stale.
   static const String updated = '19 November 2026';
@@ -294,6 +302,15 @@ const List<LegalBlock> privacyPolicy = [
     'nothing that identifies you.',
   ),
   LegalBlock(
+    '• Apple Health or Google Health Connect, but only if you switch that on '
+    'in Settings. Carbs AI then writes the meals, drinks, weight and exercise '
+    'you log into your phone\'s own health store, so your watch and your '
+    'other health apps can see them. This stays on your device — it is not '
+    'sent to us or to anyone else — and we never read your health data back. '
+    'What happens to it afterwards is governed by Apple\'s or Google\'s '
+    'terms and by whichever apps you have given access to that store.',
+  ),
+  LegalBlock(
     '• Google AdMob, for adverts, as described above.',
   ),
   LegalBlock(
@@ -324,6 +341,12 @@ const List<LegalBlock> privacyPolicy = [
     'immediately and is not reversible. Some records we are legally required '
     'to keep, such as proof of a transaction, are kept for as long as the law '
     'requires.',
+  ),
+  LegalBlock(
+    'Anything already written to Apple Health or Google Health Connect is not '
+    'covered by that: it is your data, held by your phone, and we have no way '
+    'to reach it once it is there. Remove it in the Health or Health Connect '
+    'app, where you can see exactly what is being removed.',
   ),
 
   LegalBlock('5. Your rights', isHeading: true),

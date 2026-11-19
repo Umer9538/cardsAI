@@ -69,6 +69,18 @@
 	<string>Carbsai uses the camera to photograph your meals and estimate their nutrition.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Carbsai reads photos you pick so it can estimate the nutrition of a meal.</string>
+	<!-- HealthKit. Both strings are required the moment the app links
+	     HealthKit at all, and Apple rejects a build that links it without
+	     them. They say what is written rather than what is read, because
+	     writing is all this app does: see `HealthService`.
+
+	     NSHealthShareUsageDescription is needed even so — the authorisation
+	     sheet is one sheet, and iOS will not present it without the read
+	     string present, whatever access is actually requested. -->
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Carbsai writes the meals, drinks, weight and exercise you log into Apple Health, so your watch and your other health apps can see them.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Carbsai only adds what you log to Apple Health. It does not read your existing health data.</string>
 	<!-- Answered here so every upload does not stall on the export-compliance
 	     questionnaire. False is correct while the only cryptography in the app
 	     is HTTPS, which is exempt. Revisit if we ever ship our own crypto. -->

@@ -32,6 +32,7 @@ import '../features/scan/presentation/widgets/ai_disclosure.dart';
 import '../features/settings/presentation/change_password_screen.dart';
 import '../features/settings/presentation/legal_page_screen.dart';
 import '../features/settings/presentation/more_screen.dart';
+import '../features/settings/presentation/health_sync_screen.dart';
 import '../features/settings/presentation/notification_settings_screen.dart';
 import '../features/settings/presentation/payment_method_screen.dart';
 import '../features/settings/presentation/profile_screen.dart';
@@ -82,6 +83,12 @@ class _MainShellState extends ConsumerState<MainShell>
   void _syncReminders() {
     if (!mounted) return;
     ref.read(mealRemindersProvider).refresh();
+    // The safety net under every health write. The log paths call the
+    // reconcile themselves so a meal reaches Apple Health while someone is
+    // still looking at it, but this pass is what covers a write path that
+    // forgets to — and what notices that Health Connect's permission was
+    // revoked from the system settings while the app was away.
+    ref.read(healthSyncProvider).refresh();
     // The feed is derived from the diary and from the time of day — an
     // unlogged lunch only becomes worth mentioning at 14:00 — so it is
     // recomputed on the same beat as the reminders rather than once at start.
@@ -394,6 +401,12 @@ class _MainShellState extends ConsumerState<MainShell>
           Builder(
             builder: (c) =>
                 NotificationSettingsScreen(onBack: () => Navigator.of(c).pop()),
+          ),
+        );
+      case 'health':
+        _push(
+          Builder(
+            builder: (c) => HealthSyncScreen(onBack: () => Navigator.of(c).pop()),
           ),
         );
       case 'payment':

@@ -35,6 +35,8 @@ import '../../data/store/store_subscription_repository.dart';
 import '../../data/worker/r2_photo_repository.dart';
 import '../../data/worker/worker_food_repository.dart';
 import '../app_config.dart';
+import '../health/health_service.dart';
+import '../health/health_sync.dart';
 import '../models/models.dart';
 import '../notifications/meal_reminders.dart';
 import '../nutrition/plan_purpose.dart';
@@ -753,6 +755,21 @@ final mealClockProvider = Provider<MealClock>(
 );
 
 final mealRemindersProvider = Provider<MealReminders>(MealReminders.new);
+
+/// Apple Health / Google Health Connect, wrapped.
+///
+/// A `Provider` so a test can override it: the real one ends at a platform
+/// channel that does not exist under `flutter test`, and the default below is
+/// [NoHealthService] for exactly that reason — [PlatformHealthService] is
+/// installed in `main()`, next to the other platform wiring.
+final healthServiceProvider = Provider<HealthService>(
+  (ref) => const NoHealthService(),
+);
+
+/// Keeps the platform health store in step with the diary — the thing that
+/// makes Carbsai's numbers visible on a watch, since nothing reaches a wrist
+/// except through that store. See [HealthSync].
+final healthSyncProvider = Provider<HealthSync>(HealthSync.new);
 
 /// The meal-reminder times the person set, and the slots they switched off.
 ///

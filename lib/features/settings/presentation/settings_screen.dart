@@ -7,6 +7,7 @@ import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../app/presentation/widgets/bottom_nav.dart';
+import 'health_sync_screen.dart' show healthStoreName;
 import 'widgets/settings_widgets.dart';
 
 /// Settings — Figma frames `33_Settings` (2002:981) and `47_Log out`
@@ -69,12 +70,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
 
                 // Account card.
+                //
+                // A **minimum** height, not the artboard's 94, and that is the
+                // fix for a 7px overflow this card has always had. 94 leaves
+                // 54pt inside the padding, which is exactly the avatar and
+                // almost exactly the two lines of text beside it — 27 + 4 + 22
+                // is 53. At the 1.15x text ceiling those lines want 60 and the
+                // Row overflowed, silently, on every phone with larger type.
+                //
+                // Nothing below moves: at 1.0x the avatar is still the tallest
+                // child so the card renders at exactly 94, and at 1.15x it
+                // grows to about 100 against the 118 the next card leaves.
+                // Same remedy as `ReminderTimesCard`'s rows, which carry a
+                // minHeight for the same reason.
                 Positioned(
                   left: 20,
                   top: 143,
                   width: 388,
-                  height: 94,
                   child: Container(
+                    constraints: const BoxConstraints(minHeight: 94),
                     decoration: BoxDecoration(
                       color: AppColors.inkMuted,
                       borderRadius: BorderRadius.circular(24),
@@ -135,6 +149,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         label: 'Notification',
                         onTap: () => widget.onOpen?.call('notifications'),
                       ),
+                      // Named for the platform's own store, because "Health
+                      // sync" is not a thing anyone is looking for and
+                      // "Apple Health" is a thing they have an icon for.
+                      SettingsRow(
+                        label: healthStoreName,
+                        onTap: () => widget.onOpen?.call('health'),
+                      ),
                       SettingsRow(
                         // The artboard says "Payment Method"; the screen it
                         // opens is about the subscription, because the stores
@@ -149,9 +170,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ],
                   ),
                 ),
+                // 566 and 651 on the artboard, both +55 — one 25pt row plus
+                // the card's own 30pt gap — because the card above gained a
+                // row the design does not have. The gaps between the three
+                // cards (22pt) and the clearance under the last one are
+                // unchanged; `responsive_overflow_test` is what proves the
+                // bottom card still clears the floating tab bar.
                 Positioned(
                   left: 20,
-                  top: 566,
+                  top: 621,
                   width: 388,
                   child: SettingsCard(
                     children: [
@@ -164,7 +191,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 Positioned(
                   left: 20,
-                  top: 651,
+                  top: 706,
                   width: 388,
                   child: SettingsCard(
                     children: [

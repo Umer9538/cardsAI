@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- HealthKit. Without this entitlement every HealthKit call fails at
+	     runtime with "Missing com.apple.developer.healthkit entitlement", and
+	     nothing at build time says so.
+
+	     It also has to be enabled on the App ID in the Apple Developer portal
+	     before a provisioning profile will carry it — see HEALTH-SETUP.md.
+
+	     The clinical-records capability is deliberately absent: it reaches
+	     medical records from a healthcare provider, which is a different and
+	     far more sensitive thing, and this app writes a food diary. -->
+	<key>com.apple.developer.healthkit</key>
+	<true/>
+	<key>com.apple.developer.healthkit.access</key>
+	<array/>
+</dict>
+</plist>

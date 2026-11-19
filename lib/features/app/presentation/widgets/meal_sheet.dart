@@ -95,9 +95,15 @@ class _MealSheetState extends ConsumerState<_MealSheet> {
 
   /// Writes the corrections back to the same meal.
   void _save() => _run(
-        () => ref
-            .read(diaryRepositoryProvider)
-            .updateMeal(widget.meal.copyWith(items: _items)),
+        () async {
+          await ref
+              .read(diaryRepositoryProvider)
+              .updateMeal(widget.meal.copyWith(items: _items));
+          // A correction has to reach Apple Health too, or the figure someone
+          // just fixed stays wrong in the app they check it in. The reconcile
+          // replaces the old samples rather than adding to them.
+          unawaited(ref.read(healthSyncProvider).reconcile());
+        },
         'That could not be saved. Try again.',
       );
 
@@ -124,6 +130,7 @@ class _MealSheetState extends ConsumerState<_MealSheet> {
           ),
         );
         unawaited(ref.read(mealRemindersProvider).mealLogged());
+        unawaited(ref.read(healthSyncProvider).reconcile());
       },
       'That could not be logged. Try again.',
     );

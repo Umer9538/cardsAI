@@ -376,6 +376,7 @@ class ScanController extends AsyncNotifier<ScanResult?> {
     // median it is derived from has moved. Not awaited: the meal is already
     // written and the caller is waiting to navigate.
     unawaited(ref.read(mealRemindersProvider).mealLogged());
+    unawaited(ref.read(healthSyncProvider).reconcile());
     state = const AsyncData(null);
 
     final localPath = meal.photoPath;

@@ -2,13 +2,13 @@ import 'package:flutter/foundation.dart';
 
 /// One bout of exercise, as the person recorded it.
 ///
-/// **Logged by hand, not read off a phone or a watch.** A step count from
-/// `health`/HealthKit/Health Connect would need a plugin, two platform
-/// permission flows, and a privacy disclosure for a second category of health
-/// data leaving nothing but the device — and it answers a different question:
-/// steps are a background total, while this is "I went for a run". Manual
-/// logging also works identically on `BACKEND=local`. Reading the platform is
-/// the obvious next step, not a thing this replaces.
+/// **Logged by hand, not read off a phone or a watch.** It is *written* to
+/// HealthKit and Health Connect once that switch is on — see `HealthSync` —
+/// but nothing is read back. Reading a step count would need a second set of
+/// permissions, its own Data Safety answer and its own line in Play's health
+/// declaration, and it answers a different question anyway: steps are a
+/// background total, while this is "I went for a run". Manual logging also
+/// works identically on `BACKEND=local`, which the platform store does not.
 @immutable
 class ActivityEntry {
   const ActivityEntry({

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/main_shell.dart';
 import 'core/ads/ads_providers.dart';
 import 'core/app_config.dart';
+import 'core/health/health_service.dart';
 import 'core/notifications/device_time_zone.dart';
 import 'core/route_observer.dart';
 import 'core/providers/providers.dart';
@@ -81,6 +82,11 @@ Future<void> main() async {
       overrides: [
         jsonStoreProvider.overrideWithValue(store),
         backendProvider.overrideWithValue(backend),
+        // The real health store. The default is `NoHealthService`, so this is
+        // the one place the app talks to HealthKit or Health Connect at all —
+        // and it is why every widget test gets a service that quietly does
+        // nothing instead of a missing platform channel.
+        healthServiceProvider.overrideWithValue(PlatformHealthService()),
       ],
       child: const CarbsaiApp(),
     ),

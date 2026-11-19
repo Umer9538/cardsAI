@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -203,9 +205,13 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
                         label: 'Delete',
                         filled: false,
                         onTap: () {
-                          ref
-                              .read(activityRepositoryProvider)
-                              .remove(widget.existing!.id);
+                          final health = ref.read(healthSyncProvider);
+                          unawaited(
+                            ref
+                                .read(activityRepositoryProvider)
+                                .remove(widget.existing!.id)
+                                .then((_) => health.reconcile()),
+                          );
                           Navigator.of(context).pop();
                         },
                       ),
@@ -227,7 +233,11 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
   void _save() {
     final typed = double.tryParse(_kcal.text.trim());
     final existing = widget.existing;
-    ref.read(activityRepositoryProvider).log(
+    // Read before the sheet pops. `HealthSync` lives on the provider
+    // container rather than this widget, so holding it is safe; reading it
+    // from a callback that outlives the sheet would not be.
+    final health = ref.read(healthSyncProvider);
+    final logged = ref.read(activityRepositoryProvider).log(
           ActivityEntry(
             id: existing?.id ?? const Uuid().v4(),
             // Editing keeps the original time: the bout happened when it
@@ -238,6 +248,7 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
             kcal: typed ?? _estimate,
           ),
         );
+    unawaited(logged.then((_) => health.reconcile()));
     Navigator.of(context).pop();
   }
 }

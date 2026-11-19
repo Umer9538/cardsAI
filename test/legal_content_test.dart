@@ -46,9 +46,21 @@ void main() {
     expect(text, contains('firebase'));
     expect(text, contains('admob'));
 
-    // And no longer claims integrations that do not exist.
+    // Apple Health and Health Connect are real now — the diary is written to
+    // them when the switch in Settings is on. They were previously asserted
+    // *absent*, because the generated policy claimed integrations this app did
+    // not have; the test's subject was never the words, it was whether the
+    // policy describes the app. So the assertion flips with the feature, and
+    // the qualifier comes with it: an unconditional claim would be the old bug
+    // in a new place.
+    expect(text, contains('apple health'));
+    expect(text, contains('health connect'));
+    expect(text, contains('only if you switch that on'));
+
+    // Google Fit is still gone, and still has to be: the package dropped
+    // support for it outright in v11, and the API stopped taking sign-ups in
+    // May 2024.
     expect(text, isNot(contains('google fit')));
-    expect(text, isNot(contains('apple health')));
   });
 
   test('both documents name the operator', () {

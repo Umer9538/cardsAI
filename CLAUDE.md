@@ -522,6 +522,82 @@ the one the shipped app points at.
 Prices must come from the store once products exist — `_merge()` already does this.
 Hardcoded "$4.99" shown to someone paying in another currency is a rejection.
 
+### Apple Health and Google Health Connect
+
+The diary is **written** into the phone's own health store, and that is the whole
+feature: Carbsai has no watch app, and neither platform puts nutrition on a wrist by
+itself. What a Galaxy Watch, a Fitbit, a Zepp or a HealthKit-reading watch app shows is
+whatever is in the phone's health store — so the way to be on someone's watch is to be
+in that store. It is also what stops the diary being a dead end when somebody tries a
+different tracker. `HEALTH-SETUP.md` has the console work and the honest version of the
+watch claim, in the words the settings screen uses.
+
+Meals (energy, carbs, protein, fat, fibre, sugar), water, weight and logged exercise.
+**Nothing is read** — no read permission is declared on either platform and
+`health_platform_test.dart` asserts it, because reading steps is a separate feature with
+its own disclosure, its own Data Safety answer and its own line in Play's Health Apps
+declaration, and bundling it in quietly is how that declaration gets refused.
+
+The split is the one `ReminderSchedule`/`ReminderService` makes: `health_records.dart`
+is pure and exactly tested, `health_service.dart` ends at the plugin, `health_sync.dart`
+owns the triggers. A wrong number here is a wrong number in an app the person trusts
+more than this one, with nothing on screen to say where it came from, so the pure half
+gets the exact tests.
+
+**The reconcile is a diff, not an append, and it has to be.** Writing on every log would
+be correct exactly once. The pass reads the window's diary, compares each entry's
+fingerprint against a ledger of what was already written, and then writes what is
+missing, rewrites what changed and removes what the diary no longer has — so running it
+twice is running it once, and a write path added later that forgets to call it is caught
+by the next resume anyway. It is called from the log sites so a meal lands while someone
+is still looking at it, and from `MainShell` on launch and resume as the net.
+
+**`clientRecordId` works on one platform only, and that asymmetry is the thing to
+remember.** Health Connect treats a second write with the same `clientRecordId` as an
+update. HealthKit has no such key and the plugin drops the field on iOS — so on iPhone
+the ledger is the only thing between a corrected portion and a day that reads 4,000 kcal
+in Apple Health. Hence: delete the old samples, *then* write, and **never write if the
+delete failed**. A stale figure is the better of the two wrong answers.
+
+Two windows, and the reason is Firestore's read quota. `HealthWindows.reconcile` is two
+days because the pass runs on every resume and thirty days of diary is up to ninety reads
+against a 50,000-a-day tier shared with every screen; `HealthWindows.backfill` is thirty
+days and runs **once**, when the switch is turned on, so the health app has something in
+it immediately instead of looking broken. The cost is that an edit to a meal older than
+two days never reaches the store.
+
+Platform details that are invisible until a device:
+
+- **`MainActivity` must extend `FlutterFragmentActivity`.** Health Connect asks for
+  permissions through `registerForActivityResult`, which only exists on a
+  `ComponentActivity`; with a plain `FlutterActivity` the cast fails and the sheet never
+  appears, silently, on every phone that ships Health Connect in the system.
+- **minSdk is 26, not Flutter's 24** — `connect-client` declares it and the merger
+  refuses below it. `tools:overrideLibrary` would build an APK that crashes on exactly
+  the phones it was meant to keep.
+- **Workout type names differ per platform.** Strength training is
+  `TRADITIONAL_STRENGTH_TRAINING` on HealthKit and `STRENGTH_TRAINING` on Health Connect,
+  and `writeWorkoutData` **throws** on the other one. `WorkoutKind` is our own enum for
+  that reason, translated once in the service.
+- **A workout's energy is a second record on Health Connect** (`TotalCaloriesBurnedRecord`)
+  and a field on the session in HealthKit — so Android needs
+  `WRITE_TOTAL_CALORIES_BURNED` as well, and a delete has to take both.
+- **`HealthPolicyActivity` must stay pointed at `LegalOperator.privacyUrl`.** Both the
+  Android 13 rationale action and the Android 14 permission-usage screen link to it, and
+  Google checks that link when it approves the declaration. The Kotlin hardcodes the
+  string because Android cannot read a Dart constant; `health_platform_test.dart` fails
+  when the two drift.
+- **HealthKit cannot answer "do I have permission".** Requesting `NUTRITION` expands to
+  its whole dietary family, so `hasPermissions` returns false unless every one of forty
+  nutrients was granted. `HealthService.hasPermissions` returns `bool?` and iOS always
+  answers null; only an explicit `false` turns the switch off.
+
+**Turning the switch off does not delete what was written**, and the settings copy says
+so. Those samples are the person's, in their health app; an app quietly removing weeks of
+meals from Apple Health because a switch moved is not a thing this one gets to do. The
+privacy policy says the same, under "Where your data goes" and again under how long data
+is kept.
+
 ### Metric and imperial
 
 `'cm'` and `'kg'` were hardcoded inside the quiz — the app's highest drop-off surface — and
@@ -574,10 +650,10 @@ says so. Consumer estimates of exercise energy are widely off; an app that hands
 kcal for a run it guessed at is inventing a number and then inviting someone to eat it. The
 ring stays what `TargetCalculator` computed and the deficit stays real.
 
-Reading steps out of HealthKit / Health Connect is the obvious next step and is **not** what
-this replaces: a step count is a background total, this is "I went for a run". Manual logging
-also needs no plugin, no second platform permission flow, and works identically on
-`BACKEND=local`.
+Logged bouts are now **written** to HealthKit / Health Connect — see the health section
+below. *Reading* steps back is still the open half and is **not** what manual logging
+replaces: a step count is a background total, this is "I went for a run". Manual logging
+also works identically on `BACKEND=local`, which the platform store does not.
 
 **`ActivityCard.reserveFor` is a function, so Home's `_extrasShift` had to become one too.**
 Every other addition to Home has a fixed height; this card grows with the day's bouts, so a

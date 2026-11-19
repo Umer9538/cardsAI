@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -307,7 +309,16 @@ class HomeScreen extends ConsumerWidget {
               onSecondary: () => Navigator.of(dialogContext).pop(),
               onPrimary: () {
                 Navigator.of(dialogContext).pop();
-                ref.read(diaryRepositoryProvider).deleteMeal(meal.id);
+                // Removed here, removed in Apple Health: the reconcile sees
+                // the ledger holding a meal the diary no longer has. Chained
+                // so it cannot read the diary before the meal has left it.
+                final health = ref.read(healthSyncProvider);
+                unawaited(
+                  ref
+                      .read(diaryRepositoryProvider)
+                      .deleteMeal(meal.id)
+                      .then((_) => health.reconcile()),
+                );
               },
             ),
           ],

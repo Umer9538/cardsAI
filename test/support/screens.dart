@@ -8,6 +8,7 @@
 /// clips without overflowing, so the first suite cannot see the second one.
 library;
 
+import 'package:carbsai/core/health/health_service.dart';
 import 'package:carbsai/core/models/models.dart';
 import 'package:carbsai/features/analysis/presentation/analysis_screen.dart';
 import 'package:carbsai/features/app/presentation/home_screen.dart';
@@ -27,6 +28,8 @@ import 'package:carbsai/features/premium/presentation/premium_plans_screen.dart'
 import 'package:carbsai/features/premium/presentation/review_summary_screen.dart';
 import 'package:carbsai/features/scan/presentation/scan_result_screen.dart';
 import 'package:carbsai/features/scan/presentation/scanning_screen.dart';
+import 'package:carbsai/features/settings/presentation/health_sync_screen.dart';
+import 'package:carbsai/features/settings/presentation/settings_screen.dart';
 import 'package:carbsai/features/splash/presentation/splash_screen.dart';
 import 'package:flutter/material.dart';
 
@@ -70,5 +73,21 @@ List<(String, Widget)> appScreens() => [
       plan: SubscriptionPlan.catalogue[0],
       showSuccessInitially: true,
     ),
+  ),
+  // Settings was never in this sweep, which mattered the moment its list grew
+  // a row the artboard does not have: the two cards below it are `Positioned`
+  // at fixed tops, so a sixth row in the card above is an overlap unless both
+  // move. The sweep is what proves the bottom one still clears the tab bar.
+  ('settings', const SettingsScreen()),
+  // Both states of the health screen. The second is the one with the extra
+  // "Get Health Connect" button, which is the tallest it ever gets and is
+  // unreachable on a device that has Health Connect — hence the override.
+  (
+    'health sync',
+    const HealthSyncScreen(preview: HealthAvailability.ready),
+  ),
+  (
+    'health sync without health connect',
+    const HealthSyncScreen(preview: HealthAvailability.notInstalled),
   ),
 ];

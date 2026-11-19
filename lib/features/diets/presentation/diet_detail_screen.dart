@@ -583,6 +583,7 @@ class _PlannedMealCardState extends ConsumerState<_PlannedMealCard> {
             ),
           );
       unawaited(ref.read(mealRemindersProvider).mealLogged());
+      unawaited(ref.read(healthSyncProvider).reconcile());
       if (!mounted) return;
       setState(() => _logged = true);
       messenger.showSnackBar(

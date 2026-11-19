@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -47,6 +49,7 @@ class WaterCard extends ConsumerWidget {
     // here is an overlap on Home. Without it a refused read looks exactly like
     // a day nobody drank on, and every quick-add appears to do nothing.
     final failed = preview == null && ref.watch(waterFailedProvider);
+    final health = ref.read(healthSyncProvider);
 
     return Positioned(
       left: 20,
@@ -94,16 +97,29 @@ class WaterCard extends ConsumerWidget {
                       label: '+${units.formatVolume(ml)}',
                       onTap: preview != null
                           ? null
-                          : () => ref.read(waterRepositoryProvider).log(ml),
+                          : () => unawaited(
+                                ref
+                                    .read(waterRepositoryProvider)
+                                    .log(ml)
+                                    // Chained, not fired alongside: the
+                                    // reconcile reads the diary, so starting
+                                    // it first would copy the day as it was a
+                                    // moment ago and leave this glass for the
+                                    // next resume.
+                                    .then((_) => health.reconcile()),
+                              ),
                     ),
                   ),
                 ],
                 const SizedBox(width: 10),
                 _Undo(
                   enabled: !log.isEmpty && preview == null,
-                  onTap: () => ref
-                      .read(waterRepositoryProvider)
-                      .removeLast(ref.read(selectedDateProvider)),
+                  onTap: () => unawaited(
+                    ref
+                        .read(waterRepositoryProvider)
+                        .removeLast(ref.read(selectedDateProvider))
+                        .then((_) => health.reconcile()),
+                  ),
                 ),
               ],
             ),

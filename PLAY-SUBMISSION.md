@@ -399,6 +399,30 @@ everyone who does not.
 
 ---
 
+## Health apps declaration — **NEW, and required**
+
+The app now writes the diary into Google Health Connect, so it requests five
+`android.permission.health.*` permissions. **Play requires a declaration for
+those, and will reject the release without one.**
+
+Policy → App content → **Health apps**. Declare the five write permissions
+(`WRITE_NUTRITION`, `WRITE_HYDRATION`, `WRITE_WEIGHT`, `WRITE_EXERCISE`,
+`WRITE_TOTAL_CALORIES_BURNED`) and paste the use case from `HEALTH-SETUP.md`,
+which also lists what a reviewer checks. No read permission is requested, which
+makes this the short version of the form.
+
+Two consequences for this page:
+
+- **Data Safety does not change.** The data goes to a store on the user's own
+  device and is not transmitted to us, so nothing new is *collected*.
+- **minSdk went 24 → 26**, because Health Connect's client library requires it.
+  Play will report fewer supported devices on this release: Android 7.0 and 7.1,
+  which is under 1% and falling.
+
+Approval is not instant. Submit it before you need it.
+
+---
+
 ## Before you press publish
 
 Not Play Console tasks, but each one is a live problem in the build you would
@@ -411,6 +435,7 @@ ship.
 | **Store products + credentials** | Create `monthly` and `annual`, then set `PLAY_SERVICE_ACCOUNT`. Until then every purchase is refused — after the customer is charged. |
 | **App Check enforcement** | Register Play Integrity, watch the metrics until the verified share settles, then enforce. Enforcing first locks out real devices. |
 | **Upload an App Bundle, not an APK** | `tool/build_release.sh appbundle`. Play splits it per device and serves roughly 25 MB instead of 79. |
+| **Health apps declaration submitted** | Five Health Connect write permissions are in the manifest. The release is rejected until the declaration is approved — see the section above. |
 
 ---
 
