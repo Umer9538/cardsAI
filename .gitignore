@@ -96,3 +96,7 @@ goldie-ipad/goldie.design.json
 # is safe for one of these.
 *.p8
 AuthKey_*.p8
+
+# iOS signing and App Store Connect API credentials. Same rule as the Android
+# one above: it names real keys, so it stays out of the repository.
+ios/SIGNING-CREDENTIALS.md
