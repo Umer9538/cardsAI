@@ -18,29 +18,44 @@
 -->
 <plist version="1.0">
 <dict>
-  <!-- No ad network reaches this app's data for tracking without the ATT
-       prompt, and a refusal is honoured. AdMob itself declares its own
-       tracking domains in the SDK's manifest. -->
-  <!-- True because the app serves AdMob ads and requests ATT. The Google
-       Mobile Ads SDK's own manifest declares NSPrivacyCollectedDataTypeDeviceID
-       with Tracking=true, so declaring false here contradicts an SDK that is
-       bundled in this binary. Requesting ATT at all is the admission that the
-       app tracks; NSUserTrackingUsageDescription has been in Info.plist since
-       ads were added. -->
-  <key>NSPrivacyTracking</key>
-  <true/>
+  <!-- FALSE, because this build does not track and cannot.
+       `ADS_ENABLED` is off, so `adsEnabledProvider` is false, the app gets
+       `NoAdsService`, and `AdMobService` - the only caller of
+       `requestTrackingAuthorization()` - is never constructed. The iOS Google
+       Mobile Ads SDK also needs an explicit `start()` that never runs, so no
+       advert is requested and the IDFA is never read.
 
-  <!-- Apple requires at least one domain once NSPrivacyTracking is true.
+       This was true, on the reasoning that an app requesting ATT is admitting
+       it tracks. That reasoning was correct and its premise is not: nothing
+       requests ATT. Declaring tracking while never presenting the ATT prompt
+       is a mismatch App Review looks for, and it puts a "Data Used to Track
+       You" label on the listing for tracking that does not happen.
+
+       Known tension: the bundled AdMob SDK ships its own manifest declaring
+       DeviceID with Tracking=true, so Apple's aggregated privacy report may
+       still surface it. That is a dormant SDK's declaration, not this app's
+       behaviour, and under-declaring behaviour the app performs is the far
+       worse error.
+
+       **Set this back to true in the same release that sets
+       `ADS_ENABLED=true`**, and restore NSPrivacyTrackingDomains below with
+       it. NSUserTrackingUsageDescription stays in Info.plist either way: it is
+       inert without an ATT call and is needed the moment adverts return. -->
+  <key>NSPrivacyTracking</key>
+  <false/>
+
+  <!-- Deliberately absent. Apple requires at least one domain only when
+       NSPrivacyTracking is true, and a domain listed here has its requests
+       fail when ATT is denied - so listing one while nothing tracks is pure
+       downside. Restore alongside NSPrivacyTracking when adverts ship:
+
+         <key>NSPrivacyTrackingDomains</key>
+         <array><string>googleads.g.doubleclick.net</string></array>
+
        Google publishes no official AdMob tracking-domain list - their own SDK
-       team has said so on the developer forum - so this names the primary ad
-       request endpoint the SDK contacts and nothing else. A domain listed here
-       is documented to make requests to it fail when ATT is denied, so each
-       extra entry is non-personalised ad revenue wagered on a guess about
-       Google's infrastructure. Add one only with evidence the SDK uses it. -->
-  <key>NSPrivacyTrackingDomains</key>
-  <array>
-    <string>googleads.g.doubleclick.net</string>
-  </array>
+       team has said so on the developer forum - so that one entry is the
+       primary ad request endpoint and nothing else. Add another only with
+       evidence the SDK uses it. -->
 
   <key>NSPrivacyAccessedAPITypes</key>
   <array>
@@ -142,16 +157,22 @@
       </array>
     </dict>
 
-    <!-- AdMob, on free accounts only. Premium never initialises the SDK, so
-         nothing here is collected for a subscriber. -->
+    <!-- Kept, but re-attributed. This used to be the advertising identifier
+         for AdMob; with adverts off the IDFA is never read. What remains is
+         Crashlytics' own installation identifier, which is a device-level id
+         under Apple's definition and is collected for diagnostics - not for
+         advertising, and not for tracking.
+
+         Restore Tracking=true and the ThirdPartyAdvertising purpose when
+         `ADS_ENABLED=true` ships. -->
     <dict>
       <key>NSPrivacyCollectedDataType</key>
       <string>NSPrivacyCollectedDataTypeDeviceID</string>
       <key>NSPrivacyCollectedDataTypeLinked</key><false/>
-      <key>NSPrivacyCollectedDataTypeTracking</key><true/>
+      <key>NSPrivacyCollectedDataTypeTracking</key><false/>
       <key>NSPrivacyCollectedDataTypePurposes</key>
       <array>
-        <string>NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising</string>
+        <string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
       </array>
     </dict>
     <dict>

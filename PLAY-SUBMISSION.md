@@ -177,7 +177,8 @@ each repository.
 | App activity → In-app search history | Yes | No | App functionality | Optional |
 | Financial info → Purchase history | Yes | No | App functionality | Optional |
 | Device or other IDs | Yes | **Yes** | Advertising or marketing | Required |
-| App info → Crash logs, Diagnostics | **No** | No | — | — |
+| App info → Crash logs | **Yes** | No | App functionality, Analytics | Required |
+| App info → Diagnostics | **Yes** | No | App functionality, Analytics | Required |
 | Location (any) | **No** | No | — | — |
 | Contacts, Messages, Calendar, Files | **No** | No | — | — |
 
@@ -191,6 +192,29 @@ by app code: `MobileAdsInitProvider` and
 put there by the dependency, and app measurement starts at launch without any
 Dart call. Under-declaring here is what gets apps suspended. See the Ads
 section for the one-line manifest change that would make No the honest answer.
+
+### Crash logs are collected, and this form used to say they were not
+
+`firebase_crashlytics` is a real dependency and `_startCrashReporting()` in
+`main.dart` calls `setCrashlyticsCollectionEnabled(!kDebugMode)`, so **every
+release build reports crashes**. This table declared "No" against it while the
+store-compliance section further down this same document ticked Crashlytics as
+present. Under-declaring is what gets apps suspended, so the rows above now say
+Yes.
+
+Two details that shape the answers:
+
+- **Not shared.** Google's own Firebase guidance treats Crashlytics as a
+  service provider processing on your behalf, which Play's definition of
+  *sharing* excludes. This is the opposite call to the one made for OpenRouter
+  below, and deliberately so: there the app's own in-app disclosure tells the
+  user their photo goes to a third party, and a form contradicting that is the
+  mismatch. Nothing is disclosed to the user about crash reporting because
+  nothing identifying leaves.
+- **Not linked to the user.** `setUserIdentifier` is deliberately never called
+  — the reasoning is in `main.dart` — so a crash record carries a stack trace
+  and device state, not an account. Answer "no" if Play asks whether this data
+  is linked to a user's identity.
 
 ### The one judgement call: is the AI provider "sharing"?
 
