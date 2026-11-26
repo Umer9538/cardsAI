@@ -78,15 +78,41 @@ live.
 
 ---
 
-## Ads — **READY**
+## Ads — **READY, and the answer is No**
 
-The APK ships the Google Mobile Ads SDK and declares
-`com.google.android.gms.permission.AD_ID`. Answering "no" here is a policy
-violation.
+**This build shows no adverts.** `AdConfig.enabled` is
+`bool.fromEnvironment('ADS_ENABLED')`, the release script does not pass that
+define, so `adsEnabledProvider` is false, the app gets `NoAdsService`, and
+`MobileAds.instance.initialize()` is never called. No ad is ever requested and
+none can be displayed.
 
 | Field | Answer |
 |---|---|
-| Contains ads | **Yes** — AdMob rewarded video and app-open. No banners, no interstitials. |
+| Contains ads | **No** |
+
+Declaring "yes" would put a **Contains ads** badge on the listing in exchange
+for nothing, on a build that serves none.
+
+**Flip this to Yes in the same release that sets `ADS_ENABLED=true`**, which
+also needs real AdMob unit ids and Server-Side Verification. The two must move
+together: adverts serving under a "no ads" declaration is a suspension, and the
+declaration is a one-field edit while the build is not.
+
+> **The AdMob SDK is still linked, and that is a different question.** The
+> merged release manifest carries `com.google.android.gms.permission.AD_ID` and
+> `MobileAdsInitProvider` — both merged in by `google_mobile_ads`, neither
+> written by us — so app measurement starts at launch whatever Dart does. That
+> is why **Device or other IDs stays "collected" under Data safety** even
+> though nothing here displays an advert. *Contains ads* is about what the user
+> sees; *Device or other IDs* is about what the binary collects. They disagree
+> in this build, and both answers above are correct.
+>
+> To answer No to both, add
+> `<meta-data android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT" android:value="true" />`
+> beside the `APPLICATION_ID` entry in `AndroidManifest.xml`. It holds
+> measurement until `MobileAds.initialize()` runs, which only `AdMobService`
+> does — so it is correct whether adverts are on or off. Not done here: it is a
+> behaviour change, not a form answer.
 
 ---
 
@@ -106,7 +132,7 @@ this app is consistent.
 | Users interact / share content | No | No social layer, no user-to-user anything |
 | Shares user location | No | No location permission in the manifest |
 | Allows purchase of digital goods | **Yes** | Monthly and annual subscriptions |
-| Contains ads | **Yes** | AdMob |
+| Contains ads | **No** | `ADS_ENABLED` is off; no advert is requested or shown. Must flip with the build that turns adverts on. |
 | Shares personal info with third parties | **Yes** | Meal photos and profile figures go to the AI provider |
 
 Expected outcome: rated for everyone in most territories.
@@ -156,8 +182,15 @@ each repository.
 | Contacts, Messages, Calendar, Files | **No** | No | — | — |
 
 "Health info" here means weight, height, date of birth, gender, activity level,
-goal, and the food diary. "Device or other IDs" is the advertising ID, collected
-by the AdMob SDK — not by app code.
+goal, and the food diary.
+
+**"Device or other IDs" stays Yes even though this build shows no adverts.** It
+is the advertising ID, and it is collected by the linked AdMob SDK rather than
+by app code: `MobileAdsInitProvider` and
+`com.google.android.gms.permission.AD_ID` are in the merged release manifest,
+put there by the dependency, and app measurement starts at launch without any
+Dart call. Under-declaring here is what gets apps suspended. See the Ads
+section for the one-line manifest change that would make No the honest answer.
 
 ### The one judgement call: is the AI provider "sharing"?
 
@@ -294,7 +327,7 @@ WHAT YOU SHOULD KNOW
   told before it happens, and nothing is used to train AI models.
 • Free accounts include a limited number of AI scans. Barcode scanning, food
   search and typing a meal in by hand are unlimited and always free.
-• Premium removes ads and lifts the scan limit.
+• Premium lifts the scan limit.
 
 Metric or imperial, whichever you think in. Your diary, your plans and your
 history all work offline.
@@ -302,6 +335,12 @@ history all work offline.
 
 ~2,300 / 4,000 characters. Play indexes this text, so the keyword repetition is
 deliberate.
+
+> The premium bullet used to read *"Premium removes ads and lifts the scan
+> limit."* It no longer does, because this build has no adverts to remove — a
+> listing that sells the removal of something absent is a false claim on the
+> one screen a reviewer reads first. Put "removes ads and" back in the same
+> release that sets `ADS_ENABLED=true`.
 
 ### Graphics you still need
 

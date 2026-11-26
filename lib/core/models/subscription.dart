@@ -56,10 +56,15 @@ class SubscriptionPlan {
       // promised weekly AI progress reports and exclusive diet programs,
       // neither of which exists — selling a feature that is not there is an
       // Apple 2.3.1 rejection and, worse, a refund request.
+      //
+      // 'No ads, anywhere' was removed by the same rule. It was true of
+      // premium and worthless as a benefit: `ADS_ENABLED` is off, so the free
+      // tier has no adverts either, and a paywall bullet selling their
+      // removal tells someone the free app is worse than it is. Restore it in
+      // the release that sets `ADS_ENABLED=true`, not before.
       features: [
         '300 AI meal scans a month',
         'Meal plans built around your taste',
-        'No ads, anywhere',
         'Photo, barcode and text logging',
         'Full macro and fibre breakdown',
       ],
@@ -72,7 +77,6 @@ class SubscriptionPlan {
       features: [
         '300 AI meal scans a month',
         'Meal plans built around your taste',
-        'No ads, anywhere',
         'Photo, barcode and text logging',
         'Two months free vs monthly',
       ],
