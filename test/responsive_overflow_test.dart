@@ -33,6 +33,29 @@ const List<(String, Size)> _devices = [
   ('Landscape phone', Size(852, 393)),
 ];
 
+/// The same phones, with the space the system actually takes.
+///
+/// Every sweep above runs with **zero** safe-area insets, because
+/// `tester.view.physicalSize` sets the display and nothing sets the padding.
+/// No real phone is like that: a status bar, a notch or a hole-punch eats the
+/// top, and a gesture bar or button row eats the bottom. On the devices below
+/// that is 58-93pt of height the other tests hand the layout for free — which
+/// is exactly the margin a bottom-anchored CTA lives in.
+///
+/// Insets are in logical pixels, and `devicePixelRatio` is pinned to 1.0 in
+/// these tests, so they are also the physical values [FakeViewPadding] wants.
+const List<(String, Size, double, double)> _devicesWithInsets = [
+  // Status bar + 3-button nav. The smallest screen with the largest furniture.
+  ('iPhone SE / 8 (bars)', Size(375, 667), 20, 44),
+  // Hole-punch + gesture bar. This is the handset the app is being tested on.
+  ('Pixel 4a (cutout)', Size(393, 851), 24, 24),
+  // Dynamic Island + home indicator — the tallest top inset Apple ships.
+  ('iPhone 15 Pro (island)', Size(393, 852), 59, 34),
+  ('iPhone 15 Pro Max (island)', Size(430, 932), 59, 34),
+  // Landscape puts the home indicator on the bottom and the island on a side.
+  ('Landscape phone (island)', Size(852, 393), 0, 21),
+];
+
 void main() {
   setUpAll(loadDesignFonts);
 
@@ -153,4 +176,36 @@ void main() {
     }
     addTearDown(tester.view.reset);
   });
+
+  // The sweep above proves the artboard fits the *display*. This one proves it
+  // fits the part of the display the app is actually given. Nothing else in
+  // the suite sets padding, so until this existed a screen could clear every
+  // viewport in CI and still have its last row under the gesture bar.
+  for (final (deviceName, size, top, bottom) in _devicesWithInsets) {
+    testWidgets('no overflow on $deviceName with safe-area insets', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = size;
+      tester.view.viewPadding = FakeViewPadding(top: top, bottom: bottom);
+      tester.view.padding = FakeViewPadding(top: top, bottom: bottom);
+      addTearDown(tester.view.reset);
+
+      final scope = await designScopeBuilder();
+
+      for (final (screenName, screen) in appScreens()) {
+        await tester.pumpWidget(
+          scope(MaterialApp(debugShowCheckedModeBanner: false, home: screen)),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '$screenName overflowed on $deviceName '
+              '(insets top=$top bottom=$bottom)',
+        );
+      }
+    });
+  }
 }
