@@ -491,7 +491,11 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				/* iPhone only. The UI is a fixed 428x926 artboard capped at 1.15x,
+				   so on an iPad it is a scaled phone column adrift in the middle of
+				   the screen. Apple reviews on iPad if you claim it: a routine 2.4.1
+				   rejection. Shipping iPad means designing for it, not declaring it. */
+				TARGETED_DEVICE_FAMILY = 1;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Profile;
@@ -622,7 +626,11 @@
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				/* iPhone only. The UI is a fixed 428x926 artboard capped at 1.15x,
+				   so on an iPad it is a scaled phone column adrift in the middle of
+				   the screen. Apple reviews on iPad if you claim it: a routine 2.4.1
+				   rejection. Shipping iPad means designing for it, not declaring it. */
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -675,7 +683,11 @@
 				SUPPORTED_PLATFORMS = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				TARGETED_DEVICE_FAMILY = "1,2";
+				/* iPhone only. The UI is a fixed 428x926 artboard capped at 1.15x,
+				   so on an iPad it is a scaled phone column adrift in the middle of
+				   the screen. Apple reviews on iPad if you claim it: a routine 2.4.1
+				   rejection. Shipping iPad means designing for it, not declaring it. */
+				TARGETED_DEVICE_FAMILY = 1;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
