@@ -37,10 +37,28 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
   /// Rebuilds the guide on every keystroke. A strength meter that only moves
   /// when the form is submitted is a verdict, not guidance.
+  ///
+  /// It also **clears a submit-time error once the password is no longer
+  /// wrong**. Without that, submitting a bad password and then fixing it left
+  /// the red border and the old message sitting directly above a checklist
+  /// that had gone fully green and a bar reading "Strong" — the field
+  /// contradicting its own guide, telling someone to fix the one thing they
+  /// just fixed. Found on a device: the message said the password contained
+  /// the name while all three checks were ticked.
+  ///
+  /// Only ever cleared here, never set. The checklist is the guidance before
+  /// submitting; raising an error mid-typing would scold someone for a
+  /// password they have not finished writing.
   @override
   void initState() {
     super.initState();
-    _password.addListener(() => setState(() {}));
+    _password.addListener(() {
+      if (_passwordError != null && _check.error == null) {
+        setState(() => _passwordError = null);
+      } else {
+        setState(() {});
+      }
+    });
   }
 
   /// The live verdict, judged against the name and email on this same form —

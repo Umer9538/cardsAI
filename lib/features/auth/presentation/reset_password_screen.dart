@@ -42,11 +42,20 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   String? _confirmError;
   late bool _showSuccess = widget.showSuccessInitially;
 
-  /// Rebuilds the guide on every keystroke, like Sign Up.
+  /// Rebuilds the guide on every keystroke, like Sign Up — and clears a
+  /// submit-time error once the password is no longer wrong, for the same
+  /// reason. See the note on `SignUpScreen.initState`; this screen had the
+  /// identical defect and it is fixed the identical way.
   @override
   void initState() {
     super.initState();
-    _password.addListener(() => setState(() {}));
+    _password.addListener(() {
+      if (_passwordError != null && _check.error == null) {
+        setState(() => _passwordError = null);
+      } else {
+        setState(() {});
+      }
+    });
   }
 
   /// The same rules Sign Up applies. Neither a name nor an email is on this
