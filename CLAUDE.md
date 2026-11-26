@@ -566,6 +566,13 @@ days and runs **once**, when the switch is turned on, so the health app has some
 it immediately instead of looking broken. The cost is that an edit to a meal older than
 two days never reaches the store.
 
+Both windows end at the **start of tomorrow, not at `DateTime.now()`**. Cutting at the
+instant made the four kinds disagree — water is read as whole calendar days, so a drink
+at 23:00 was in while a meal or a bout at 23:00 was out until the clock reached it — and
+it made the pass depend on the hour it ran at, which is how two tests came to pass only
+after 18:00. No user could reach it, because every log site stamps `DateTime.now()` and
+nothing in the app dates an entry forward; `health_sync_test.dart` pins it anyway.
+
 Platform details that are invisible until a device:
 
 - **`MainActivity` must extend `FlutterFragmentActivity`.** Health Connect asks for

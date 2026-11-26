@@ -285,6 +285,32 @@ void main() {
       );
     });
 
+    test('an entry dated later today reaches the store before the clock does',
+        () async {
+      // The pass used to end its window at `DateTime.now()`, which made it
+      // depend on the hour it ran at: the two tests around this one log at
+      // 18:00 and passed only in the evening. Nothing in the app can date an
+      // entry forward — every log site stamps `DateTime.now()` — so no user
+      // ever lost anything to it. It is pinned because day-end is not an
+      // obvious bound, and tidying it back to `now` breaks a suite that then
+      // only fails before dark, which is the worst way for a test to fail.
+      await container.read(waterRepositoryProvider).log(250, at: today(23));
+      await container.read(activityRepositoryProvider).log(
+            ActivityEntry(
+              id: 'late',
+              at: today(23),
+              name: 'Walking',
+              minutes: 20,
+              kcal: 80,
+            ),
+          );
+
+      await sync.setEnabled(enabled: true);
+
+      expect(health.of(HealthKind.water), hasLength(1));
+      expect(health.of(HealthKind.workout), hasLength(1));
+    });
+
     test('editing one bout does not quietly delete the one it overlaps',
         () async {
       // Neither store deletes by id — the delete is by type and time range —

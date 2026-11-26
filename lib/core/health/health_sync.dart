@@ -148,12 +148,26 @@ class HealthSync {
     final now = DateTime.now();
     final from = DateTime(now.year, now.month, now.day)
         .subtract(window - const Duration(days: 1));
+    // The window ends at the start of tomorrow, not at this instant.
+    //
+    // Cutting it at `now` made the four kinds disagree: [_water] reads whole
+    // calendar days, so a drink at 23:00 was in, while a meal or a bout at
+    // 23:00 was out until the clock reached it. Nothing in the app can date an
+    // entry forward today — every log site stamps `DateTime.now()` — so that
+    // difference was invisible, which is exactly what makes it worth closing
+    // before something *can*. Day-end is also the only bound that does not
+    // make this pass depend on the hour it runs at.
+    //
+    // `day + 1` rather than a `Duration`: `DateTime` normalises an
+    // out-of-range day field, so this stays right across a month, a year and
+    // a daylight-saving boundary, where adding 24 hours does not.
+    final to = DateTime(now.year, now.month, now.day + 1);
 
     final wanted = <HealthKind, Map<String, HealthWrite>>{
-      HealthKind.meal: await _meals(from, now),
-      HealthKind.water: await _water(from, now),
-      HealthKind.weight: await _weights(from, now),
-      HealthKind.workout: await _workouts(from, now),
+      HealthKind.meal: await _meals(from, to),
+      HealthKind.water: await _water(from, to),
+      HealthKind.weight: await _weights(from, to),
+      HealthKind.workout: await _workouts(from, to),
     };
 
     var ledger = HealthLedger.fromJson(_store.readMap(StoreKeys.healthLedger));
@@ -184,7 +198,7 @@ class HealthSync {
     // land on a record this pass has just rewritten.
     for (final kind in HealthKind.values) {
       final live = wanted[kind]!.keys.toSet();
-      for (final id in ledger.idsIn(kind, from, now).toList()) {
+      for (final id in ledger.idsIn(kind, from, to).toList()) {
         if (live.contains(id)) continue;
         final entry = ledger[id];
         if (entry == null || !await _service.remove(entry)) continue;
@@ -272,7 +286,9 @@ class HealthSync {
     // or 01:00 and the day after that is then skipped or read twice.
     // `DateTime` normalises an out-of-range day field, so this cannot.
     final first = DateTime(from.year, from.month, from.day);
-    final days = to.difference(first).inDays + 1;
+    // `to` is exclusive — the start of tomorrow — so the difference is already
+    // the number of days to walk and must not be incremented.
+    final days = to.difference(first).inDays;
     for (var i = 0; i < days; i++) {
       final day = DateTime(first.year, first.month, first.day + i);
       try {
