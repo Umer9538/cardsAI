@@ -86,3 +86,13 @@ goldie-ipad/goldie.design.json
 # Local tooling scratch
 .argent/
 *.bak-goldie
+
+# App Store Connect API keys. A .p8 is a private key: it authenticates to App
+# Store Connect as you, and uploading a build is the least it can do. One was
+# dropped in the repo root on 26 Nov 2026 and reached a local commit before it
+# was caught — unpushed, so it never left the machine, but only just.
+#
+# Anywhere in the tree, not just the root, because the point is that no path
+# is safe for one of these.
+*.p8
+AuthKey_*.p8
