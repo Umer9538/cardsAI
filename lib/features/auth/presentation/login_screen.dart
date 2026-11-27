@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../data/firebase/firebase_auth_repository.dart';
@@ -62,9 +63,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   /// message under the field it belongs to.
   Future<void> _submit() async {
     setState(() {
-      _emailError = _email.text.trim().isEmpty ? 'Please enter your email' : null;
-      _passwordError =
-          _password.text.isEmpty ? 'Please enter your password' : null;
+      _emailError = _email.text.trim().isEmpty
+          ? 'Please enter your email'
+          : null;
+      _passwordError = _password.text.isEmpty
+          ? 'Please enter your password'
+          : null;
     });
     if (_emailError != null || _passwordError != null) return;
 
@@ -112,6 +116,76 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final busy = ref.watch(authControllerProvider).isLoading;
 
+    final wide = DesignSpread.wanted(context);
+    final fields = <Widget>[
+      AuthTextField(
+        label: 'Email',
+        hint: 'Enter Email',
+        controller: _email,
+        errorText: _emailError,
+        keyboardType: TextInputType.emailAddress,
+        textInputAction: TextInputAction.next,
+      ),
+      const SizedBox(height: 20),
+      AuthTextField(
+        label: 'Password',
+        hint: 'Enter Password',
+        controller: _password,
+        errorText: _passwordError,
+        obscure: true,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _submit(),
+      ),
+      const SizedBox(height: 12),
+      SizedBox(
+        height: 25,
+        child: GestureDetector(
+          onTap: widget.onForgotPassword,
+          behavior: HitTestBehavior.opaque,
+          child: Text(
+            'Forgot Password?',
+            style: AppTypography.body(),
+            textAlign: TextAlign.right,
+          ),
+        ),
+      ),
+    ];
+    final social = <Widget>[
+      const OrDivider(),
+      const SizedBox(height: 32),
+      SocialButton(
+        icon: 'assets/images/auth/icon_google.png',
+        label: 'Continue with Google',
+        onPressed: busy
+            ? null
+            : () => _submitProvider(
+                ref.read(authControllerProvider.notifier).signInWithGoogle,
+              ),
+      ),
+      if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+        const SizedBox(height: 20),
+        SocialButton(
+          icon: 'assets/images/auth/icon_apple.png',
+          label: 'Continue with Apple',
+          onPressed: busy
+              ? null
+              : () => _submitProvider(
+                  ref.read(authControllerProvider.notifier).signInWithApple,
+                ),
+        ),
+      ],
+    ];
+    final logIn = PrimaryButton(
+      label: 'Log In',
+      onPressed: _submit,
+      busy: busy,
+    );
+    final footer = AuthFooterLink(
+      text: 'Don’t have an account? ',
+      actionText: 'Sign Up',
+      onTap: widget.onSignUp,
+    );
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
@@ -133,6 +207,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         resizeToAvoidBottomInset: true,
         body: DesignCanvas(
           background: AppColors.background,
+          width: wide ? DesignSpread.width : DesignCanvas.designWidth,
+          height: wide ? _wideHeight : DesignCanvas.designHeight,
           children: [
             // Figma reports these two boxes as 321pt wide, but both text
             // nodes are textAutoResize: WIDTH_AND_HEIGHT — the box is sized to
@@ -160,115 +236,89 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             // auto-layout column in Figma, anchored at y=254. Laying it out as
             // a Column is what reproduces the 46pt downward shift the error
             // artboard shows when both fields are invalid.
-            Positioned(
-              left: 20,
-              top: 254,
-              width: 388,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AuthTextField(
-                    label: 'Email',
-                    hint: 'Enter Email',
-                    controller: _email,
-                    errorText: _emailError,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                  ),
-                  const SizedBox(height: 20),
-                  AuthTextField(
-                    label: 'Password',
-                    hint: 'Enter Password',
-                    controller: _password,
-                    errorText: _passwordError,
-                    obscure: true,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => _submit(),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    height: 25,
-                    child: GestureDetector(
-                      onTap: widget.onForgotPassword,
-                      behavior: HitTestBehavior.opaque,
-                      child: Text(
-                        'Forgot Password?',
-                        style: AppTypography.body(),
-                        textAlign: TextAlign.right,
-                      ),
-                    ),
-                  ),
-                  // The design's own block, restored: divider, Google, Apple,
-                  // at the design's spacing. They were removed while neither
-                  // provider was configured, because a button that only ever
-                  // errors is an Apple 2.1 rejection.
-                  //
-                  // Apple appears on iPhone only. Guideline 4.8 requires it
-                  // there because Google is offered; Play has no such rule,
-                  // and Apple on Android needs portal setup that does not
-                  // exist yet. Google is on both.
-                  const SizedBox(height: 32),
-                  const OrDivider(),
-                  const SizedBox(height: 32),
-                  SocialButton(
-                    icon: 'assets/images/auth/icon_google.png',
-                    label: 'Continue with Google',
-                    onPressed: busy
-                        ? null
-                        : () => _submitProvider(
-                              ref
-                                  .read(authControllerProvider.notifier)
-                                  .signInWithGoogle,
-                            ),
-                  ),
-                  if (defaultTargetPlatform == TargetPlatform.iOS) ...[
-                    const SizedBox(height: 20),
-                    SocialButton(
-                      icon: 'assets/images/auth/icon_apple.png',
-                      label: 'Continue with Apple',
-                      onPressed: busy
-                          ? null
-                          : () => _submitProvider(
-                                ref
-                                    .read(authControllerProvider.notifier)
-                                    .signInWithApple,
-                              ),
-                    ),
+            if (!wide) ...[
+              Positioned(
+                left: 20,
+                top: 254,
+                width: 388,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ...fields,
+                    // The design's own block, restored: divider, Google,
+                    // Apple, at the design's spacing. They were removed while
+                    // neither provider was configured, because a button that
+                    // only ever errors is an Apple 2.1 rejection.
+                    //
+                    // Apple appears on iPhone only. Guideline 4.8 requires it
+                    // there because Google is offered; Play has no such rule,
+                    // and Apple on Android needs portal setup that does not
+                    // exist yet. Google is on both.
+                    const SizedBox(height: 32),
+                    ...social,
                   ],
-                ],
+                ),
               ),
-            ),
 
-            // Pinned to the artboard bottom: unlike the form above it, this
-            // block stays at y=761 in every state.
-            Positioned(
-              left: 20,
-              top: 761,
-              width: 388,
-              height: 50,
-              child: PrimaryButton(
-                label: 'Log In',
-                onPressed: _submit,
-                busy: busy,
+              // Pinned to the artboard bottom: unlike the form above it, this
+              // block stays at y=761 in every state.
+              Positioned(
+                left: 20,
+                top: 761,
+                width: 388,
+                height: 50,
+                child: logIn,
               ),
-            ),
-            Positioned(
-              left: 20,
-              top: 835,
-              width: 388,
-              height: 25,
-              child: AuthFooterLink(
-                text: 'Don’t have an account? ',
-                actionText: 'Sign Up',
-                onTap: widget.onSignUp,
+              Positioned(
+                left: 20,
+                top: 835,
+                width: 388,
+                height: 25,
+                child: footer,
               ),
-            ),
+            ] else ...[
+              // A wide window — the open iPhone Duo — is 669 tall, and the
+              // phone's Log In at 761 was a scroll below the form it submits.
+              // The form keeps its column and Log In follows it directly;
+              // Google and Apple take the second column, level with the
+              // email field, so the whole screen is on the glass at once.
+              Positioned(
+                left: 20,
+                top: 254,
+                width: 388,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ...fields,
+                    const SizedBox(height: 32),
+                    SizedBox(height: 50, child: logIn),
+                    const SizedBox(height: 24),
+                    SizedBox(height: 25, child: footer),
+                  ],
+                ),
+              ),
+              Positioned(
+                left: DesignSpread.column + 20,
+                top: 254,
+                width: 388,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: social,
+                ),
+              ),
+            ],
           ],
         ),
       ),
     );
   }
+
+  /// The form column's height when both fields carry an error, which is the
+  /// tallest it gets, so an error never pushes Log In off the end.
+  static const double _wideHeight = 700;
 }
 
 class _Title extends StatelessWidget {
@@ -285,6 +335,5 @@ class _Subtitle extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) =>
-      Text(text, style: AppTypography.body());
+  Widget build(BuildContext context) => Text(text, style: AppTypography.body());
 }

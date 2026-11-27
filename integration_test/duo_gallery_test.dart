@@ -1,4 +1,5 @@
 import 'package:carbsai/core/app_config.dart';
+import 'package:carbsai/core/models/models.dart';
 import 'package:carbsai/core/providers/providers.dart';
 import 'package:carbsai/core/theme/app_colors.dart';
 import 'package:carbsai/data/local/json_store.dart';
@@ -11,6 +12,7 @@ import 'package:carbsai/features/diets/presentation/diet_detail_screen.dart';
 import 'package:carbsai/features/favorites/presentation/favorites_screen.dart';
 import 'package:carbsai/features/scan/presentation/describe_meal_screen.dart';
 import 'package:carbsai/features/scan/presentation/food_search_screen.dart';
+import 'package:carbsai/features/scan/presentation/scan_result_screen.dart';
 import 'package:carbsai/features/scan/presentation/widgets/ai_disclosure.dart';
 import 'package:carbsai/features/scan/presentation/widgets/barcode_entry_sheet.dart';
 import 'package:carbsai/features/scan/presentation/widgets/item_edit_sheet.dart';
@@ -91,9 +93,10 @@ void _checkStatusColumn(WidgetTester tester, String name) {
       w is EditableText;
 
   final seen = <String>{};
-  for (final element in find
-      .byWidgetPredicate((w) => w is RichText || interactive(w))
-      .evaluate()) {
+  for (final element
+      in find
+          .byWidgetPredicate((w) => w is RichText || interactive(w))
+          .evaluate()) {
     final object = element.renderObject;
     if (object is! RenderBox || !object.attached || !object.hasSize) continue;
     if (object.size.isEmpty) continue;
@@ -109,8 +112,10 @@ void _checkStatusColumn(WidgetTester tester, String name) {
           ? widget.text.toPlainText().replaceAll('\n', ' ')
           : widget.runtimeType.toString();
       if (seen.add(label)) {
-        _issues.add('$name: "$label" reaches ${rect.right.toStringAsFixed(0)} '
-            'into the status column at ${edge.toStringAsFixed(0)}');
+        _issues.add(
+          '$name: "$label" reaches ${rect.right.toStringAsFixed(0)} '
+          'into the status column at ${edge.toStringAsFixed(0)}',
+        );
       }
     }
   }
@@ -119,8 +124,9 @@ void _checkStatusColumn(WidgetTester tester, String name) {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('every screen, sheet and dialog on this Duo display',
-      (tester) async {
+  testWidgets('every screen, sheet and dialog on this Duo display', (
+    tester,
+  ) async {
     final store = await JsonStore.open();
     final size = tester.view.physicalSize / tester.view.devicePixelRatio;
     debugPrint('>>> DISPLAY ${size.width.toInt()}x${size.height.toInt()}');
@@ -144,6 +150,18 @@ void main() {
       ('food search results', FoodSearchScreen(results: SeedData.scannedFoods)),
       ('diet detail', DietDetailScreen(plan: SeedData.dietPlans.first)),
       (
+        'scan result filled',
+        ScanResultScreen(
+          result: ScanResult(
+            id: 'preview',
+            capturedAt: DateTime(2026, 8, 27, 13),
+            items: SeedData.scannedFoods,
+            photoPath: 'assets/images/app/scan_food.webp',
+            confidence: FoodConfidence.medium,
+          ),
+        ),
+      ),
+      (
         'privacy policy',
         const LegalPageScreen(title: 'Privacy Policy', blocks: privacyPolicy),
       ),
@@ -156,7 +174,17 @@ void main() {
       ('dialog ai disclosure', _Opens((c, r) => confirmAiDisclosure(c, r))),
     ];
 
+    // `--dart-define=ONLY=scanning,scan result` shows just those, for
+    // checking one screen at a time without sitting through all fifty.
+    const only = String.fromEnvironment('ONLY');
+    final wanted = only.isEmpty
+        ? null
+        : only.split(',').map((n) => n.trim()).toSet();
+
+    var shown = 0;
     for (final (name, screen) in entries) {
+      if (wanted != null && !wanted.contains(name)) continue;
+      shown++;
       await tester.pumpWidget(
         ProviderScope(
           // A fresh tree per entry, so a sheet left open by the previous one
@@ -187,7 +215,9 @@ void main() {
     for (final issue in _issues) {
       debugPrint('>>> ISSUE $issue');
     }
-    debugPrint('>>> GALLERY DONE, ${entries.length} shown, '
-        '${_issues.length} issues');
+    debugPrint(
+      '>>> GALLERY DONE, $shown shown, '
+      '${_issues.length} issues',
+    );
   });
 }

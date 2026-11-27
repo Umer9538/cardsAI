@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../auth/presentation/widgets/auth_widgets.dart';
@@ -76,130 +77,150 @@ class _DescribeMealScreenState extends ConsumerState<DescribeMealScreen> {
   @override
   Widget build(BuildContext context) {
     final busy = ref.watch(scanControllerProvider).isLoading;
+    final wide = DesignSpread.wanted(context);
+
+    final entry = <Widget>[
+      PremiumTopBar(title: 'Describe', onBack: widget.onBack),
+
+      Positioned(
+        left: 20,
+        top: 147,
+        width: 388,
+        child: Text(
+          'Say what you ate, in your own words. The more detail — how much, '
+          'how it was cooked, what was on it — the closer the estimate.',
+          style: AppTypography.socialLabel(color: AppColors.placeholder),
+        ),
+      ),
+
+      Positioned(
+        left: 20,
+        top: 235,
+        width: 388,
+        height: 160,
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.inkMuted,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: _error == null ? AppColors.outline : AppColors.error,
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(15, 13, 15, 13),
+          child: TextField(
+            controller: _text,
+            autofocus: true,
+            // The Worker clamps this too — an unbounded description is an
+            // unbounded bill against one quota unit — but there is no
+            // reason to send a megabyte to find that out.
+            maxLength: 300,
+            buildCounter:
+                (_, {required currentLength, required isFocused, maxLength}) =>
+                    null,
+            maxLines: null,
+            expands: true,
+            textAlignVertical: TextAlignVertical.top,
+            style: AppTypography.body(),
+            cursorColor: AppColors.primary,
+            textInputAction: TextInputAction.newline,
+            decoration: InputDecoration.collapsed(
+              hintText: 'e.g. two eggs on toast with butter',
+              hintStyle: AppTypography.body(color: AppColors.placeholder),
+            ),
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+          ),
+        ),
+      ),
+
+      if (_error != null)
+        Positioned(
+          left: 20,
+          top: 403,
+          width: 388,
+          height: 40,
+          child: Text(_error!, style: AppTypography.errorMessage()),
+        ),
+    ];
+
+    final examples = <Widget>[
+      Positioned(
+        left: 20,
+        top: 455,
+        width: 388,
+        height: 25,
+        child: Text('Try something like', style: AppTypography.label()),
+      ),
+
+      // Tapping an example fills the field. Staring at an empty box is the
+      // main reason this kind of input goes unused.
+      //
+      // A Column, not one Positioned per chip: an example long enough to
+      // wrap makes its chip taller than any fixed step, and fixed steps had
+      // the first two sitting flush against each other.
+      Positioned(
+        left: 20,
+        top: 492,
+        width: 388,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, example) in _examples.indexed) ...[
+              if (i > 0) const SizedBox(height: 12),
+              _ExampleChip(
+                text: example,
+                onTap: () => setState(() {
+                  _text.text = example;
+                  _error = null;
+                }),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ];
+
+    Widget analyse(double top) => Positioned(
+      left: 20,
+      top: top,
+      width: 388,
+      height: 50,
+      child: PrimaryButton(label: 'Analyse', onPressed: _analyse, busy: busy),
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
       resizeToAvoidBottomInset: true,
       body: DesignCanvas(
         background: AppColors.background,
-        children: [
-          PremiumTopBar(title: 'Describe', onBack: widget.onBack),
-
-          Positioned(
-            left: 20,
-            top: 147,
-            width: 388,
-            child: Text(
-              'Say what you ate, in your own words. The more detail — how much, '
-              'how it was cooked, what was on it — the closer the estimate.',
-              style: AppTypography.socialLabel(color: AppColors.placeholder),
-            ),
-          ),
-
-          Positioned(
-            left: 20,
-            top: 235,
-            width: 388,
-            height: 160,
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppColors.inkMuted,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: _error == null ? AppColors.outline : AppColors.error,
-                ),
-              ),
-              padding: const EdgeInsets.fromLTRB(15, 13, 15, 13),
-              child: TextField(
-                controller: _text,
-                autofocus: true,
-                // The Worker clamps this too — an unbounded description is an
-                // unbounded bill against one quota unit — but there is no
-                // reason to send a megabyte to find that out.
-                maxLength: 300,
-                buildCounter:
-                    (
-                      _, {
-                      required currentLength,
-                      required isFocused,
-                      maxLength,
-                    }) => null,
-                maxLines: null,
-                expands: true,
-                textAlignVertical: TextAlignVertical.top,
-                style: AppTypography.body(),
-                cursorColor: AppColors.primary,
-                textInputAction: TextInputAction.newline,
-                decoration: InputDecoration.collapsed(
-                  hintText: 'e.g. two eggs on toast with butter',
-                  hintStyle: AppTypography.body(color: AppColors.placeholder),
-                ),
-                onChanged: (_) {
-                  if (_error != null) setState(() => _error = null);
-                },
-              ),
-            ),
-          ),
-
-          if (_error != null)
-            Positioned(
-              left: 20,
-              top: 403,
-              width: 388,
-              height: 40,
-              child: Text(_error!, style: AppTypography.errorMessage()),
-            ),
-
-          Positioned(
-            left: 20,
-            top: 455,
-            width: 388,
-            height: 25,
-            child: Text('Try something like', style: AppTypography.label()),
-          ),
-
-          // Tapping an example fills the field. Staring at an empty box is the
-          // main reason this kind of input goes unused.
-          //
-          // A Column, not one Positioned per chip: an example long enough to
-          // wrap makes its chip taller than any fixed step, and fixed steps had
-          // the first two sitting flush against each other.
-          Positioned(
-            left: 20,
-            top: 492,
-            width: 388,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final (i, example) in _examples.indexed) ...[
-                  if (i > 0) const SizedBox(height: 12),
-                  _ExampleChip(
-                    text: example,
-                    onTap: () => setState(() {
-                      _text.text = example;
-                      _error = null;
-                    }),
-                  ),
-                ],
-              ],
-            ),
-          ),
-
-          Positioned(
-            left: 20,
-            top: 810,
-            width: 388,
-            height: 50,
-            child: PrimaryButton(
-              label: 'Analyse',
-              onPressed: _analyse,
-              busy: busy,
-            ),
-          ),
-        ],
+        width: wide ? DesignSpread.width : DesignCanvas.designWidth,
+        height: wide
+            ? DesignSpread.heightFor(
+                leftEnd: _wideButtonTop + 50 + 20,
+                rightFrom: 455,
+                rightTo: 147,
+                height: DesignCanvas.designHeight,
+              )
+            : DesignCanvas.designHeight,
+        children: wide
+            ? DesignSpread.children(
+                left: [...entry, analyse(_wideButtonTop)],
+                right: examples,
+                rightFrom: 455,
+                rightTo: 147,
+                height: DesignCanvas.designHeight,
+              )
+            : [...entry, ...examples, analyse(810)],
       ),
     );
   }
+
+  /// Where Analyse sits on a wide window: directly under the text box, in the
+  /// left column, rather than at the phone's 810 — on a display 669 tall that
+  /// is a scroll below the box it submits. The examples have the right
+  /// column to themselves.
+  static const double _wideButtonTop = 455;
 }
 
 class _ExampleChip extends StatelessWidget {

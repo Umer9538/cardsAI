@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ads/ad_config.dart';
 import '../../../core/ads/ads_providers.dart';
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/widgets/favourite_button.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/providers.dart';
@@ -181,6 +183,154 @@ class ScanResultScreen extends ConsumerWidget {
     final foods = scan?.items ?? const <FoodItem>[];
     final targets = ref.watch(targetsProvider);
 
+    // While a scan runs there is no result yet, so the hero shows what is
+    // being analysed rather than nothing.
+    final photoPath = loading
+        ? ref.read(scanControllerProvider.notifier).pendingPhotoPath
+        : scan?.photoPath;
+
+    final header = <Widget>[
+      Positioned(
+        left: 20,
+        top: 71,
+        width: 40,
+        height: 40,
+        child: GestureDetector(
+          onTap: onBack,
+          behavior: HitTestBehavior.opaque,
+          child: Image.asset(
+            'assets/images/auth/back_button.png',
+            width: 40,
+            height: 40,
+            filterQuality: FilterQuality.high,
+          ),
+        ),
+      ),
+      Positioned(
+        left: 117,
+        top: 73,
+        width: 200,
+        height: 36,
+        child: Text(_titleFor(scan?.input), style: AppTypography.topBarTitle()),
+      ),
+      Positioned(
+        left: 368,
+        top: 71,
+        width: 40,
+        height: 40,
+        child: FavouriteButton(saved: false, onTap: onFavourite),
+      ),
+    ];
+
+    final body = <Widget>[
+      // 2x2 macro grid: 184pt columns 20pt apart, 100pt rows 12 apart.
+      for (final (i, macro) in _macros(
+        scan?.nutrition ?? Nutrition.zero,
+        targets,
+      ).indexed)
+        Positioned(
+          left: 20 + (i.isOdd ? 204 : 0),
+          top: _gridTop + (i >= 2 ? 112 : 0),
+          width: 184,
+          height: 100,
+          child: MacroTile(stat: macro),
+        ),
+
+      for (final (i, food) in foods.indexed)
+        Positioned(
+          left: 20,
+          top: _gridTop + _gridHeight + _gap + i * (_itemHeight + _gap),
+          width: 388,
+          child: _FoodItemCard(
+            food: food,
+            // A preview has no controller behind it, so its controls
+            // render but do nothing.
+            portion: result != null
+                ? 1
+                : ref.read(scanControllerProvider.notifier).portionOf(food.id),
+            onPortion: result != null
+                ? null
+                : (factor) => ref
+                      .read(scanControllerProvider.notifier)
+                      .adjustPortion(food.id, factor),
+            onRemove: result != null
+                ? null
+                : () => ref
+                      .read(scanControllerProvider.notifier)
+                      .removeItem(food.id),
+            onEdit: result != null ? null : () => _editItem(context, ref, food),
+          ),
+        ),
+
+      // Nothing was recognised.
+      //
+      // The model correctly returns no items for a photo with no
+      // food in it — but the screen used to render its shell around
+      // that: a 0 kcal card, four empty macro bars and a live-looking
+      // CTA, with nothing saying what had happened. Seen on a device
+      // by photographing a carpet. An estimate of nothing is the one
+      // result that has to explain itself, because the alternative
+      // reads as the app having failed.
+      if (foods.isEmpty && !state.isLoading && !state.hasError)
+        Positioned(
+          left: 20,
+          top: _gridTop + _gridHeight + _gap,
+          width: 388,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _emptyTitleFor(scan?.input),
+                style: AppTypography.cardTitle(),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                scan?.clarifyingQuestion ?? _emptyHintFor(scan?.input),
+                style: AppTypography.socialLabel(color: AppColors.placeholder),
+              ),
+            ],
+          ),
+        ),
+
+      // The design has no low-confidence treatment, so this sits
+      // under the list rather than on the items themselves.
+      //
+      // The model's own question, when it asked one, is more useful
+      // than the generic caveat — it names the thing that would
+      // actually change the numbers.
+      if (foods.isNotEmpty &&
+          scan != null &&
+          scan.confidence != FoodConfidence.high)
+        Positioned(
+          left: 20,
+          top:
+              _gridTop +
+              _gridHeight +
+              _gap +
+              foods.length * (_itemHeight + _gap) -
+              4,
+          width: 388,
+          height: 38,
+          child: Text(
+            scan.clarifyingQuestion ?? _footnoteFor(scan.input),
+            style: AppTypography.meta(color: AppColors.placeholder),
+          ),
+        ),
+    ];
+
+    final cta =
+        // Pinned to the viewport so it stays reachable as the list grows,
+        // on a band so the item it lands on fades out behind it rather than
+        // being sliced in half.
+        PinnedCta(
+          child: PrimaryButton(
+            label: 'Add to My Diet',
+            busy: state.isLoading,
+            onPressed: foods.isEmpty ? null : () => _add(ref),
+          ),
+        );
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
@@ -191,187 +341,35 @@ class ScanResultScreen extends ConsumerWidget {
         backgroundColor: AppColors.background,
         body: Stack(
           children: [
-            DesignCanvas(
-              background: AppColors.background,
-              height: _contentHeight(foods.length),
-              children: [
-                // While a scan runs there is no result yet, so the hero
-                // shows what is being analysed rather than nothing.
-                _CaptureImage(
-                  path: loading
-                      ? ref
-                            .read(scanControllerProvider.notifier)
-                            .pendingPhotoPath
-                      : scan?.photoPath,
-                ),
-                // Sheet, overlapping the photo's lower third.
-                Positioned(
-                  left: 0,
-                  top: 320,
-                  width: 428,
-                  height: _contentHeight(foods.length) - 320,
-                  child: const DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: AppColors.background,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(32),
+            if (DesignSpread.wanted(context))
+              _wide(context, foods, photoPath, header, body, cta)
+            else ...[
+              DesignCanvas(
+                background: AppColors.background,
+                height: _contentHeight(foods.length),
+                children: [
+                  _CaptureImage(path: photoPath),
+                  // Sheet, overlapping the photo's lower third.
+                  Positioned(
+                    left: 0,
+                    top: 320,
+                    width: 428,
+                    height: _contentHeight(foods.length) - 320,
+                    child: const DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppColors.background,
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(32),
+                        ),
                       ),
                     ),
                   ),
-                ),
-
-                Positioned(
-                  left: 20,
-                  top: 71,
-                  width: 40,
-                  height: 40,
-                  child: GestureDetector(
-                    onTap: onBack,
-                    behavior: HitTestBehavior.opaque,
-                    child: Image.asset(
-                      'assets/images/auth/back_button.png',
-                      width: 40,
-                      height: 40,
-                      filterQuality: FilterQuality.high,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 117,
-                  top: 73,
-                  width: 200,
-                  height: 36,
-                  child: Text(
-                    _titleFor(scan?.input),
-                    style: AppTypography.topBarTitle(),
-                  ),
-                ),
-                Positioned(
-                  left: 368,
-                  top: 71,
-                  width: 40,
-                  height: 40,
-                  child: FavouriteButton(saved: false, onTap: onFavourite),
-                ),
-
-                // 2x2 macro grid: 184pt columns 20pt apart, 100pt rows 12 apart.
-                for (final (i, macro) in _macros(
-                  scan?.nutrition ?? Nutrition.zero,
-                  targets,
-                ).indexed)
-                  Positioned(
-                    left: 20 + (i.isOdd ? 204 : 0),
-                    top: _gridTop + (i >= 2 ? 112 : 0),
-                    width: 184,
-                    height: 100,
-                    child: MacroTile(stat: macro),
-                  ),
-
-                for (final (i, food) in foods.indexed)
-                  Positioned(
-                    left: 20,
-                    top:
-                        _gridTop +
-                        _gridHeight +
-                        _gap +
-                        i * (_itemHeight + _gap),
-                    width: 388,
-                    child: _FoodItemCard(
-                      food: food,
-                      // A preview has no controller behind it, so its controls
-                      // render but do nothing.
-                      portion: result != null
-                          ? 1
-                          : ref
-                                .read(scanControllerProvider.notifier)
-                                .portionOf(food.id),
-                      onPortion: result != null
-                          ? null
-                          : (factor) => ref
-                                .read(scanControllerProvider.notifier)
-                                .adjustPortion(food.id, factor),
-                      onRemove: result != null
-                          ? null
-                          : () => ref
-                                .read(scanControllerProvider.notifier)
-                                .removeItem(food.id),
-                      onEdit: result != null
-                          ? null
-                          : () => _editItem(context, ref, food),
-                    ),
-                  ),
-
-                // Nothing was recognised.
-                //
-                // The model correctly returns no items for a photo with no
-                // food in it — but the screen used to render its shell around
-                // that: a 0 kcal card, four empty macro bars and a live-looking
-                // CTA, with nothing saying what had happened. Seen on a device
-                // by photographing a carpet. An estimate of nothing is the one
-                // result that has to explain itself, because the alternative
-                // reads as the app having failed.
-                if (foods.isEmpty && !state.isLoading && !state.hasError)
-                  Positioned(
-                    left: 20,
-                    top: _gridTop + _gridHeight + _gap,
-                    width: 388,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _emptyTitleFor(scan?.input),
-                          style: AppTypography.cardTitle(),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          scan?.clarifyingQuestion ??
-                              _emptyHintFor(scan?.input),
-                          style: AppTypography.socialLabel(
-                            color: AppColors.placeholder,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                // The design has no low-confidence treatment, so this sits
-                // under the list rather than on the items themselves.
-                //
-                // The model's own question, when it asked one, is more useful
-                // than the generic caveat — it names the thing that would
-                // actually change the numbers.
-                if (foods.isNotEmpty &&
-                    scan != null &&
-                    scan.confidence != FoodConfidence.high)
-                  Positioned(
-                    left: 20,
-                    top:
-                        _gridTop +
-                        _gridHeight +
-                        _gap +
-                        foods.length * (_itemHeight + _gap) -
-                        4,
-                    width: 388,
-                    height: 38,
-                    child: Text(
-                      scan.clarifyingQuestion ?? _footnoteFor(scan.input),
-                      style: AppTypography.meta(color: AppColors.placeholder),
-                    ),
-                  ),
-              ],
-            ),
-
-            // Pinned to the viewport so it stays reachable as the list grows,
-            // on a band so the item it lands on fades out behind it rather than
-            // being sliced in half.
-            PinnedCta(
-              child: PrimaryButton(
-                label: 'Add to My Diet',
-                busy: state.isLoading,
-                onPressed: foods.isEmpty ? null : () => _add(ref),
+                  ...header,
+                  ...body,
+                ],
               ),
-            ),
+              cta,
+            ],
 
             if (loading)
               _AnalysingOverlay(
@@ -391,6 +389,83 @@ class ScanResultScreen extends ConsumerWidget {
                 onUpgrade: onUpgrade,
               ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// Scan result on a window wider than tall — the open iPhone Duo.
+  ///
+  /// On the phone the photograph is a band across the top and the numbers
+  /// scroll up over it. Centred on the open Duo that was a phone-sized strip
+  /// with a black margin either side. Here the photograph gets a column of its
+  /// own, full height, with the back button, title and heart over it as on the
+  /// phone; the macros and the food list take the other column and scroll on
+  /// their own, with "Add to My Diet" pinned beneath them. Every piece is the
+  /// phone's own, positioned by the phone's numbers — the right column is the
+  /// phone's list moved up to start level with the header.
+  Widget _wide(
+    BuildContext context,
+    List<FoodItem> foods,
+    String? photoPath,
+    List<Widget> header,
+    List<Widget> body,
+    Widget cta,
+  ) {
+    // The list's first row lines up with the header's.
+    const shift = _gridTop - 71;
+    final listHeight = _contentHeight(foods.length);
+    return Padding(
+      padding: DesignCanvas.sideInsets(context),
+      child: MediaQuery.removePadding(
+        context: context,
+        removeLeft: true,
+        removeRight: true,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // One column's height in artboard units, so the photograph fills
+            // it exactly and never scrolls.
+            final column =
+                DesignCanvas.designWidth * box.maxHeight / (box.maxWidth / 2);
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: DesignCanvas(
+                    background: AppColors.background,
+                    height: column,
+                    children: [
+                      _CaptureImage(path: photoPath, height: column),
+                      ...header,
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Stack(
+                    children: [
+                      DesignCanvas(
+                        background: AppColors.background,
+                        height: math.max(listHeight - shift, column),
+                        children: [
+                          Positioned(
+                            left: 0,
+                            top: -shift,
+                            width: DesignCanvas.designWidth,
+                            height: listHeight,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: body,
+                            ),
+                          ),
+                        ],
+                      ),
+                      cta,
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -457,9 +532,13 @@ class ScanResultScreen extends ConsumerWidget {
 /// A scan carries a file path from the device; the design's own photograph is
 /// what shows in tests and previews, where there is no capture.
 class _CaptureImage extends StatelessWidget {
-  const _CaptureImage({this.path});
+  const _CaptureImage({this.path, this.height = 351});
 
   final String? path;
+
+  /// The artboard's 351 on a phone; the whole column on a wide window, where
+  /// the photograph has a column of its own.
+  final double height;
 
   /// The artboard's own photograph, used wherever there is nothing better.
   /// What stands in when there is no photograph.
@@ -491,7 +570,7 @@ class _CaptureImage extends StatelessWidget {
         left: 0,
         top: 0,
         width: 428,
-        height: 351,
+        height: height,
         // `contain`, not `cover`, and on the app's own ground.
         //
         // This is a packshot — a jar photographed against white — not a scene.
@@ -535,7 +614,7 @@ class _CaptureImage extends StatelessWidget {
         left: 0,
         top: 0,
         width: 428,
-        height: 351,
+        height: height,
         child: _standIn(),
       );
     }
@@ -545,19 +624,19 @@ class _CaptureImage extends StatelessWidget {
       left: 0,
       top: 0,
       width: 428,
-      height: 351,
+      height: height,
       child: isAsset
           ? Image.asset(
               path!,
               width: 428,
-              height: 351,
+              height: height,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.high,
             )
           : Image.file(
               File(path!),
               width: 428,
-              height: 351,
+              height: height,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.high,
               // A capture can be deleted from under us. The neutral panel,

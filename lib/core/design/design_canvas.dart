@@ -63,6 +63,7 @@ class DesignCanvas extends StatelessWidget {
     this.height = designHeight,
     this.maxScale = defaultMaxScale,
     this.safeHeight = designHeight,
+    this.bleed = false,
   });
 
   static const double designWidth = 428;
@@ -95,6 +96,15 @@ class DesignCanvas extends StatelessWidget {
   /// It has no effect under [DesignFit.fit], which degrades to a scroll instead
   /// of to a crop and therefore never strands anything.
   final double safeHeight;
+
+  /// Draw under the side insets rather than inside them.
+  ///
+  /// For an artboard that leaves the Duo's status column empty itself — the
+  /// camera's wide composition, whose picture should run to the glass edge
+  /// under the clock rather than stop at a flat band beside it. Everything
+  /// that can be read or tapped on such an artboard must keep clear of that
+  /// edge on its own; nothing here does it for it.
+  final bool bleed;
 
   /// How much of the artboard's height [DesignFit.cover] can show in [viewport].
   ///
@@ -157,7 +167,7 @@ class DesignCanvas extends StatelessWidget {
     return ColoredBox(
       color: background,
       child: Padding(
-        padding: sideInsets(context),
+        padding: bleed ? EdgeInsets.zero : sideInsets(context),
         child: MediaQuery.removePadding(
           context: context,
           removeLeft: true,
@@ -231,8 +241,7 @@ class DesignCanvas extends StatelessWidget {
           // iPhone Duo's landscape onboarding is 714 — was being shrunk to
           // keep 926 units on screen that it does not have, which floated
           // the tab under the Next button off the bottom edge.
-          final reachable =
-              availableHeight / math.min(safeHeight, height);
+          final reachable = availableHeight / math.min(safeHeight, height);
           final scale = math.min(math.min(fill, reachable), maxScale);
           final scaledWidth = width * scale;
           final scaledHeight = height * scale;

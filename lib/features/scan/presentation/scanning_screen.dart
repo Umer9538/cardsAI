@@ -12,6 +12,7 @@ import '../../../core/ads/ads_providers.dart';
 import '../../../core/app_config.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/repositories/repositories.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -66,7 +67,7 @@ class ScanningScreen extends ConsumerStatefulWidget {
   /// and the design's stand-in is being analysed instead — and the note the
   /// person added, if any.
   final void Function(ScanMode mode, String? imagePath, String? hint)?
-      onCaptured;
+  onCaptured;
 
   /// A barcode was read. Separate from [onCaptured] because it produces a
   /// product code rather than a photo, and needs no shutter press.
@@ -161,7 +162,6 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
   bool _choosingSource = false;
 
   /// Viewfinder window, in artboard coordinates.
-  static const Rect _window = Rect.fromLTWH(44, 180, 341, 412);
   static const double _windowRadius = 32;
 
   /// Takes the shot, or picks one, and hands the path up.
@@ -205,8 +205,9 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
       widget.onCaptured?.call(_mode, path, _hint);
     } on RepositoryException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(appToast(e.message, tone: ToastTone.error));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(appToast(e.message, tone: ToastTone.error));
     } catch (error, stack) {
       // A shutter tap that does nothing at all is the worst failure this screen
       // has: there is no message, nothing to retry against, and no way to tell
@@ -243,8 +244,7 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
     if (mode == _mode) return;
 
     // Either direction across the barcode boundary swaps camera packages.
-    final swapsCamera =
-        mode == ScanMode.barcode || _mode == ScanMode.barcode;
+    final swapsCamera = mode == ScanMode.barcode || _mode == ScanMode.barcode;
 
     setState(() {
       _mode = mode;
@@ -322,8 +322,9 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
       widget.onCaptured?.call(ScanMode.gallery, path, _hint);
     } on RepositoryException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(appToast(e.message, tone: ToastTone.error));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(appToast(e.message, tone: ToastTone.error));
     } catch (error, stack) {
       debugPrint('pick failed: $error\n$stack');
       if (!mounted) return;
@@ -370,6 +371,9 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final g = DesignSpread.wanted(context)
+        ? _ScanGeometry.wide
+        : _ScanGeometry.tall;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
@@ -382,6 +386,9 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
           background: AppColors.background,
           // Full-bleed preview, and nothing sits at the very bottom edge.
           fit: DesignFit.cover,
+          width: g.width,
+          height: g.height,
+          bleed: g.bleed,
           children: [
             // Not in barcode mode, and this is the whole reason barcode
             // scanning never worked.
@@ -436,7 +443,7 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
             // which is also what it looks like in the design.
             Positioned.fill(
               child: ClipPath(
-                clipper: const _WindowCutout(_window, _windowRadius),
+                clipper: _WindowCutout(g.window, _windowRadius),
                 child: BackdropFilter(
                   filter: ui.ImageFilter.blur(sigmaX: 15, sigmaY: 15),
                   child: const ColoredBox(color: Color(0x80000000)),
@@ -446,7 +453,7 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
             // Barcode is a different camera package, so it does get its own
             // view inside the window — ours is released before this appears.
             Positioned.fromRect(
-              rect: _window,
+              rect: g.window,
               child: _Viewfinder(
                 sweeping: _mode == ScanMode.barcode,
                 waking: _switching,
@@ -459,36 +466,25 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
             // and the mode sheet. Collapsed to a pill until it has something to
             // say, so the camera stays a camera.
             if (_mode != ScanMode.barcode)
-              Positioned(
-                left: 44,
-                top: 604,
-                width: 341,
-                height: 34,
-                child: _NoteChip(
-                  note: _hint,
-                  onTap: _editNote,
-                ),
+              Positioned.fromRect(
+                rect: g.note,
+                child: _NoteChip(note: _hint, onTap: _editNote),
               ),
 
             // Sheet holding the mode tiles and shutter.
-            Positioned(
-              left: 0,
-              top: 651,
-              width: 428,
-              height: 275,
+            Positioned.fromRect(
+              rect: g.sheet,
               child: DecoratedBox(
-                decoration: const BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(16),
-                  ),
+                decoration: BoxDecoration(
+                  color: g.sheetColor,
+                  borderRadius: g.sheetRadius,
                 ),
               ),
             ),
 
             Positioned(
-              left: 20,
-              top: 73,
+              left: g.title.dx,
+              top: g.title.dy,
               width: 300,
               height: 36,
               child: Text(_mode.label, style: AppTypography.topBarTitle()),
@@ -503,23 +499,23 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
             // Gallery has no camera of its own, so no light to offer.
             if (_mode == ScanMode.barcode && _scanner != null)
               Positioned(
-                left: 316,
-                top: 71,
+                left: g.close.dx - 52,
+                top: g.close.dy,
                 width: 40,
                 height: 40,
                 child: _ScannerTorch(controller: _scanner!),
               )
             else if (_mode == ScanMode.camera)
-              const Positioned(
-                left: 316,
-                top: 71,
+              Positioned(
+                left: g.close.dx - 52,
+                top: g.close.dy,
                 width: 40,
                 height: 40,
-                child: _CameraTorch(),
+                child: const _CameraTorch(),
               ),
             Positioned(
-              left: 368,
-              top: 71,
+              left: g.close.dx,
+              top: g.close.dy,
               width: 40,
               height: 40,
               child: GestureDetector(
@@ -538,8 +534,8 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
             // white at 40% over a 6pt blur.
             for (final (i, m) in ScanMode.values.indexed)
               Positioned(
-                left: 20 + i * 133.5,
-                top: m == _mode ? 676 : 674,
+                left: g.tiles.dx + i * 133.5,
+                top: g.tiles.dy + (m == _mode ? 2 : 0),
                 width: 121,
                 height: 78,
                 child: _ModeTile(
@@ -551,8 +547,8 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
 
             if (_mode == ScanMode.barcode)
               Positioned(
-                left: 40,
-                top: 770,
+                left: g.barcode.dx,
+                top: g.barcode.dy,
                 width: 348,
                 height: 88,
                 child: Column(
@@ -589,8 +585,8 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
               )
             else
               Positioned(
-                left: 187,
-                top: 789,
+                left: g.shutter.dx,
+                top: g.shutter.dy,
                 width: 56,
                 height: 56,
                 child: GestureDetector(
@@ -608,8 +604,8 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
             // photos fail often enough in restaurants and low light that
             // leaving them unreachable was the bigger problem.
             Positioned(
-              left: 20,
-              top: 862,
+              left: g.actions.dx,
+              top: g.actions.dy,
               width: 388,
               height: 25,
               child: Row(
@@ -617,7 +613,10 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
                 children: [
                   _TextAction(label: 'Describe it', onTap: widget.onDescribe),
                   const SizedBox(width: 12),
-                  Text('·', style: AppTypography.body(color: AppColors.textSecondary)),
+                  Text(
+                    '·',
+                    style: AppTypography.body(color: AppColors.textSecondary),
+                  ),
                   const SizedBox(width: 12),
                   _TextAction(label: 'Search foods', onTap: widget.onSearch),
                 ],
@@ -639,8 +638,8 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
               // to its own text rather than to a number that a font metric can
               // quietly overflow.
               Positioned(
-                left: 20,
-                bottom: DesignCanvas.designHeight - 640,
+                left: g.source.dx,
+                bottom: g.height - g.source.dy,
                 width: 388,
                 child: _SourceSheet(onPick: _pickFrom),
               ),
@@ -650,6 +649,109 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
       ),
     );
   }
+}
+
+/// Where everything on the camera screen goes, in artboard units.
+///
+/// [tall] is the design's own artboard, number for number. [wide] is the same
+/// screen for a window wider than tall — the open iPhone Duo — where the phone
+/// composition was a small camera in the middle of a black screen, which is
+/// the one screen that most has to look like a camera. There the picture
+/// fills the whole display, the window is large on the left, and the bottom
+/// sheet becomes a panel down the right: the camera held sideways. The
+/// controls inside the panel keep their phone spacing, so the panel is the
+/// phone's sheet, rotated into place rather than redrawn.
+class _ScanGeometry {
+  const _ScanGeometry({
+    required this.width,
+    required this.height,
+    required this.window,
+    required this.note,
+    required this.sheet,
+    required this.sheetRadius,
+    required this.sheetColor,
+    required this.title,
+    required this.close,
+    required this.tiles,
+    required this.barcode,
+    required this.shutter,
+    required this.actions,
+    required this.source,
+    this.bleed = false,
+  });
+
+  /// Whether the picture runs under the Duo's status column; see
+  /// [DesignCanvas.bleed]. Only the wide composition reserves that strip.
+  final bool bleed;
+
+  final double width;
+  final double height;
+  final Rect window;
+  final Rect note;
+  final Rect sheet;
+  final BorderRadius sheetRadius;
+
+  /// Solid on the phone, as designed. Translucent on the wide screen, where a
+  /// solid panel was half the display in flat black: there the blurred
+  /// picture shows through it, so the whole display reads as the camera.
+  final Color sheetColor;
+  final Offset title;
+
+  /// The close button; the torch sits 52 to its left, as on Home's header.
+  final Offset close;
+
+  /// The first mode tile, unselected; the selected one sits 2 lower.
+  final Offset tiles;
+  final Offset barcode;
+  final Offset shutter;
+  final Offset actions;
+
+  /// The source chooser's left edge, and the line its bottom rests on.
+  final Offset source;
+
+  static const tall = _ScanGeometry(
+    width: DesignCanvas.designWidth,
+    height: DesignCanvas.designHeight,
+    window: Rect.fromLTWH(44, 180, 341, 412),
+    note: Rect.fromLTWH(44, 604, 341, 34),
+    sheet: Rect.fromLTWH(0, 651, 428, 275),
+    sheetRadius: BorderRadius.vertical(top: Radius.circular(16)),
+    sheetColor: AppColors.background,
+    title: Offset(20, 73),
+    close: Offset(368, 71),
+    tiles: Offset(20, 674),
+    barcode: Offset(40, 770),
+    shutter: Offset(187, 789),
+    actions: Offset(20, 862),
+    source: Offset(20, 640),
+  );
+
+  /// The panel's left edge: one phone column in from the right.
+  static const double _panel = 926 - 428;
+
+  static const wide = _ScanGeometry(
+    // The open Duo's whole window, status column included (951x669 is
+    // 1016x715 at this scale), so `cover` fills it with almost nothing
+    // cropped. Everything to read or tap stays left of 926; the last 90 is
+    // the column, which only the picture and the panel's ground reach.
+    width: 1016,
+    height: 715,
+    bleed: true,
+    window: Rect.fromLTWH(49, 92, 400, 484),
+    note: Rect.fromLTWH(49, 588, 400, 34),
+    sheet: Rect.fromLTWH(_panel, 0, 518, 715),
+    sheetRadius: BorderRadius.horizontal(left: Radius.circular(16)),
+    sheetColor: Color(0x8C121212), // AppColors.background at 55%
+    title: Offset(49, 38),
+    close: Offset(_panel + 368, 36),
+    // The tiles, shutter and links as one block centred down the panel,
+    // keeping the phone's spacing between them.
+    tiles: Offset(_panel + 20, 236),
+    barcode: Offset(_panel + 40, 346),
+    shutter: Offset(_panel + 187, 362),
+    actions: Offset(_panel + 20, 452),
+    source: Offset(_panel + 20, 600),
+  );
 }
 
 /// The two ways into a photo already on the phone.
@@ -794,13 +896,19 @@ class _Preview extends ConsumerWidget {
     if (controller == null || !controller.value.isInitialized) {
       return Image.asset(
         'assets/images/app/camera_feed.webp',
-        width: DesignCanvas.designWidth,
-        height: DesignCanvas.designHeight,
+        width: double.infinity,
+        height: double.infinity,
         fit: BoxFit.cover,
         filterQuality: FilterQuality.high,
       );
     }
 
+    return LayoutBuilder(
+      builder: (context, box) => _cover(controller, box.biggest),
+    );
+  }
+
+  Widget _cover(CameraController controller, Size frame) {
     // Cover the frame by hand rather than with FittedBox.
     //
     // FittedBox has to measure its child, and CameraPreview is a Texture with
@@ -808,8 +916,10 @@ class _Preview extends ConsumerWidget {
     // not match what the plugin actually draws. The result was a ~20pt strip of
     // bare background down one edge of the viewfinder. OverflowBox sizes the
     // preview explicitly instead, and never has to guess.
-    const frameAspect =
-        DesignCanvas.designWidth / DesignCanvas.designHeight;
+    // The frame, not the phone artboard: on the open Duo the frame is wider
+    // than tall, and covering a 428x926 box there left the picture tall,
+    // narrow and centred.
+    final frameAspect = frame.width / frame.height;
 
     // previewSize is reported in sensor orientation, which is landscape even
     // when the phone is not, so the axes are swapped here.
@@ -821,17 +931,13 @@ class _Preview extends ConsumerWidget {
     final wider = previewAspect > frameAspect;
 
     return SizedBox(
-      width: DesignCanvas.designWidth,
-      height: DesignCanvas.designHeight,
+      width: frame.width,
+      height: frame.height,
       child: ClipRect(
         child: OverflowBox(
           alignment: Alignment.center,
-          maxWidth: wider
-              ? DesignCanvas.designHeight * previewAspect
-              : DesignCanvas.designWidth,
-          maxHeight: wider
-              ? DesignCanvas.designHeight
-              : DesignCanvas.designWidth / previewAspect,
+          maxWidth: wider ? frame.height * previewAspect : frame.width,
+          maxHeight: wider ? frame.height : frame.width / previewAspect,
           child: CameraPreview(controller),
         ),
       ),
@@ -952,9 +1058,8 @@ class _ViewfinderState extends State<_Viewfinder>
           Positioned.fill(
             child: AnimatedBuilder(
               animation: _controller,
-              builder: (context, _) => CustomPaint(
-                painter: _SweepPainter(_controller.value),
-              ),
+              builder: (context, _) =>
+                  CustomPaint(painter: _SweepPainter(_controller.value)),
             ),
           ),
 
@@ -995,8 +1100,10 @@ class _ViewfinderState extends State<_Viewfinder>
             builder: (context, _) {
               // Breathing only while waking, and only if motion is allowed.
               final breathe = widget.waking && !still
-                  ? 0.45 + 0.55 * (0.5 - 0.5 * math.cos(
-                      _controller.value * 2 * math.pi))
+                  ? 0.45 +
+                        0.55 *
+                            (0.5 -
+                                0.5 * math.cos(_controller.value * 2 * math.pi))
                   : 1.0;
               return CustomPaint(
                 painter: _BracketPainter(
@@ -1061,8 +1168,9 @@ class _SweepPainter extends CustomPainter {
     canvas.drawRect(
       Rect.fromLTWH(0, y - 1, size.width, 2),
       Paint()
-        ..color = AppColors.accentGreen
-            .withValues(alpha: 0.9 * edge.clamp(0.0, 1.0)),
+        ..color = AppColors.accentGreen.withValues(
+          alpha: 0.9 * edge.clamp(0.0, 1.0),
+        ),
     );
   }
 
@@ -1154,12 +1262,19 @@ class _ModeTile extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Image.asset(mode.icon,
-              width: 24, height: 24, filterQuality: FilterQuality.high),
+          Image.asset(
+            mode.icon,
+            width: 24,
+            height: 24,
+            filterQuality: FilterQuality.high,
+          ),
           const SizedBox(height: 8),
-          Text(mode.label,
-              style: AppTypography.label(color: AppColors.ink)
-                  .copyWith(fontWeight: FontWeight.w400)),
+          Text(
+            mode.label,
+            style: AppTypography.label(
+              color: AppColors.ink,
+            ).copyWith(fontWeight: FontWeight.w400),
+          ),
         ],
       ),
     );
@@ -1226,8 +1341,8 @@ class _ShutterButton extends StatelessWidget {
     final inner = busy
         ? 32.0
         : pressed
-            ? 36.0
-            : 44.0;
+        ? 36.0
+        : 44.0;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 90),
@@ -1318,8 +1433,9 @@ class _NoteSheet extends StatefulWidget {
 }
 
 class _NoteSheetState extends State<_NoteSheet> {
-  late final TextEditingController _controller =
-      TextEditingController(text: widget.initial ?? '');
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initial ?? '',
+  );
 
   static const List<String> _examples = [
     'Fried in 2 tbsp oil',
@@ -1338,8 +1454,9 @@ class _NoteSheetState extends State<_NoteSheet> {
     final current = _controller.text.trim();
     setState(() {
       _controller.text = current.isEmpty ? example : '$current, $example';
-      _controller.selection =
-          TextSelection.collapsed(offset: _controller.text.length);
+      _controller.selection = TextSelection.collapsed(
+        offset: _controller.text.length,
+      );
     });
   }
 
@@ -1402,11 +1519,13 @@ class _NoteSheetState extends State<_NoteSheet> {
                   // The Worker clamps the hint too — an unbounded string is an
                   // unbounded bill — but there is no reason to send it first.
                   maxLength: 200,
-                  buildCounter: (_, {
-                    required currentLength,
-                    required isFocused,
-                    maxLength,
-                  }) => null,
+                  buildCounter:
+                      (
+                        _, {
+                        required currentLength,
+                        required isFocused,
+                        maxLength,
+                      }) => null,
                   textCapitalization: TextCapitalization.sentences,
                   style: AppTypography.body(),
                   cursorColor: AppColors.primary,
@@ -1450,8 +1569,7 @@ class _NoteSheetState extends State<_NoteSheet> {
                 width: double.infinity,
                 child: PrimaryButton(
                   label: 'Done',
-                  onPressed: () =>
-                      Navigator.of(context).pop(_controller.text),
+                  onPressed: () => Navigator.of(context).pop(_controller.text),
                 ),
               ),
             ],
@@ -1495,9 +1613,7 @@ class TorchButton extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: on ? AppColors.white : AppColors.ink.withValues(alpha: 0.45),
-            border: Border.all(
-              color: on ? AppColors.white : AppColors.outline,
-            ),
+            border: Border.all(color: on ? AppColors.white : AppColors.outline),
           ),
           alignment: Alignment.center,
           child: CustomPaint(

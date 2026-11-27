@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/models/models.dart';
 import '../../../core/nutrition/recent_foods.dart';
 import '../../../core/providers/providers.dart';
@@ -190,8 +192,177 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
         : bottom;
   }
 
+  /// The two-column artboard's height on a wide window: the search column
+  /// or the list, whichever ends lower, with the list starting level with the
+  /// search box. Never less than the open Duo shows at once, so a short list
+  /// sits at the top rather than floating in the middle.
+  double get _wideHeight {
+    final shift = _listTop - 147;
+    final listEnd = _rows.isEmpty
+        ? _listTop + 420
+        : _listTop +
+              _rows.length * _rowPitch -
+              12 +
+              (_picked.isEmpty ? 20 : _ctaClearance);
+    return math.max(660, listEnd - shift);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final wide = DesignSpread.wanted(context);
+    final head = <Widget>[
+      PremiumTopBar(title: 'Search Foods', onBack: widget.onBack),
+
+      Positioned(
+        left: 20,
+        top: 147,
+        width: 388,
+        height: 50,
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.inkMuted,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.outline),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _query,
+                  focusNode: _focus,
+                  style: AppTypography.body(),
+                  cursorColor: AppColors.primary,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration.collapsed(
+                    hintText: 'Search a food or brand',
+                    hintStyle: AppTypography.body(color: AppColors.placeholder),
+                  ),
+                  onChanged: _onQueryChanged,
+                ),
+              ),
+              if (_searching)
+                const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.placeholder,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+
+      Positioned(
+        left: 20,
+        top: 215,
+        width: 388,
+        height: 60,
+        child: Text(
+          _showingRecent && _recent.isNotEmpty
+              ? 'Foods you log often. Tap to add one again, or search '
+                    'for something else.'
+              // Named the wrong database. Search reads the USDA
+              // FoodData Central mirror first and only falls through to
+              // Open Food Facts when that has nothing — so the line
+              // credited the last resort and explained the wrong gaps.
+              : 'Results come from USDA FoodData Central, the '
+                    'lab-analysed reference database. Packaged products '
+                    'are easier to find by barcode.',
+          style: AppTypography.meta(color: AppColors.textSecondary),
+        ),
+      ),
+
+      if (_picked.isNotEmpty)
+        Positioned(
+          left: 20,
+          top: 292,
+          width: 388,
+          height: 30,
+          child: Text(
+            '${_picked.length} added · ${NutritionFormat.calories(Nutrition.sum(_picked.map((f) => f.nutrition)).calories)}',
+            style: AppTypography.label(color: AppColors.accentGreen),
+          ),
+        ),
+    ];
+    final list = <Widget>[
+      if (_error != null && !_showingRecent)
+        Positioned(
+          left: 20,
+          top: _listTop,
+          width: 388,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _error!,
+                style: AppTypography.socialLabel(color: AppColors.placeholder),
+              ),
+              // A search that found nothing is not the end of the
+              // road, and saying so is the whole point: these two
+              // databases are reference tables of mostly Western and
+              // packaged food, and the model handles everything they
+              // do not. Offering it here turns the most common dead
+              // end in the app into one tap.
+              if (widget.onDescribe != null) ...[
+                const SizedBox(height: 14),
+                Text(
+                  'These databases are strongest on packaged and '
+                  'Western foods. For a home-cooked dish, describe it '
+                  'instead — that goes to the AI, which knows it.',
+                  style: AppTypography.meta(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 14),
+                _DescribeInstead(
+                  onTap: () => widget.onDescribe!(_query.text.trim()),
+                ),
+              ],
+            ],
+          ),
+        ),
+
+      // Nothing typed and nothing logged yet — a brand-new account
+      // lands here, and it used to be a title, a caption and 700pt of
+      // black. These are the foods that actually resolve in the
+      // reference tables, so a first tap returns something.
+      if (_showingRecent && _recent.isEmpty && !_searching)
+        Positioned(
+          left: 20,
+          top: _listTop,
+          width: 388,
+          child: _Suggestions(
+            onPick: (term) {
+              _query.text = term;
+              _onQueryChanged(term);
+            },
+          ),
+        ),
+
+      for (final (i, food) in _rows.indexed)
+        Positioned(
+          left: 20,
+          top: _listTop + i * _rowPitch,
+          width: 388,
+          child: _ResultRow(
+            food: food,
+            added: _picked.any((f) => f.name == food.name),
+            onTap: () => setState(() {
+              final existing = _picked.indexWhere((f) => f.name == food.name);
+              if (existing >= 0) {
+                _picked.removeAt(existing);
+              } else {
+                _picked.add(food);
+              }
+            }),
+          ),
+        ),
+    ];
+
     return Scaffold(
       backgroundColor: AppColors.background,
       resizeToAvoidBottomInset: true,
@@ -199,164 +370,17 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
         children: [
           DesignCanvas(
             background: AppColors.background,
-            height: _contentHeight,
-            children: [
-              PremiumTopBar(title: 'Search Foods', onBack: widget.onBack),
-
-              Positioned(
-                left: 20,
-                top: 147,
-                width: 388,
-                height: 50,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.inkMuted,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.outline),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _query,
-                          focusNode: _focus,
-                          style: AppTypography.body(),
-                          cursorColor: AppColors.primary,
-                          textInputAction: TextInputAction.search,
-                          decoration: InputDecoration.collapsed(
-                            hintText: 'Search a food or brand',
-                            hintStyle: AppTypography.body(
-                              color: AppColors.placeholder,
-                            ),
-                          ),
-                          onChanged: _onQueryChanged,
-                        ),
-                      ),
-                      if (_searching)
-                        const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              AppColors.placeholder,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-
-              Positioned(
-                left: 20,
-                top: 215,
-                width: 388,
-                height: 60,
-                child: Text(
-                  _showingRecent && _recent.isNotEmpty
-                      ? 'Foods you log often. Tap to add one again, or search '
-                            'for something else.'
-                      // Named the wrong database. Search reads the USDA
-                      // FoodData Central mirror first and only falls through to
-                      // Open Food Facts when that has nothing — so the line
-                      // credited the last resort and explained the wrong gaps.
-                      : 'Results come from USDA FoodData Central, the '
-                            'lab-analysed reference database. Packaged products '
-                            'are easier to find by barcode.',
-                  style: AppTypography.meta(color: AppColors.textSecondary),
-                ),
-              ),
-
-              if (_picked.isNotEmpty)
-                Positioned(
-                  left: 20,
-                  top: 292,
-                  width: 388,
-                  height: 30,
-                  child: Text(
-                    '${_picked.length} added · ${NutritionFormat.calories(Nutrition.sum(_picked.map((f) => f.nutrition)).calories)}',
-                    style: AppTypography.label(color: AppColors.accentGreen),
-                  ),
-                ),
-
-              if (_error != null && !_showingRecent)
-                Positioned(
-                  left: 20,
-                  top: _listTop,
-                  width: 388,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _error!,
-                        style: AppTypography.socialLabel(
-                          color: AppColors.placeholder,
-                        ),
-                      ),
-                      // A search that found nothing is not the end of the
-                      // road, and saying so is the whole point: these two
-                      // databases are reference tables of mostly Western and
-                      // packaged food, and the model handles everything they
-                      // do not. Offering it here turns the most common dead
-                      // end in the app into one tap.
-                      if (widget.onDescribe != null) ...[
-                        const SizedBox(height: 14),
-                        Text(
-                          'These databases are strongest on packaged and '
-                          'Western foods. For a home-cooked dish, describe it '
-                          'instead — that goes to the AI, which knows it.',
-                          style: AppTypography.meta(color: AppColors.textSecondary),
-                        ),
-                        const SizedBox(height: 14),
-                        _DescribeInstead(
-                          onTap: () => widget.onDescribe!(_query.text.trim()),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-
-              // Nothing typed and nothing logged yet — a brand-new account
-              // lands here, and it used to be a title, a caption and 700pt of
-              // black. These are the foods that actually resolve in the
-              // reference tables, so a first tap returns something.
-              if (_showingRecent && _recent.isEmpty && !_searching)
-                Positioned(
-                  left: 20,
-                  top: _listTop,
-                  width: 388,
-                  child: _Suggestions(
-                    onPick: (term) {
-                      _query.text = term;
-                      _onQueryChanged(term);
-                    },
-                  ),
-                ),
-
-              for (final (i, food) in _rows.indexed)
-                Positioned(
-                  left: 20,
-                  top: _listTop + i * _rowPitch,
-                  width: 388,
-                  child: _ResultRow(
-                    food: food,
-                    added: _picked.any((f) => f.name == food.name),
-                    onTap: () => setState(() {
-                      final existing = _picked.indexWhere(
-                        (f) => f.name == food.name,
-                      );
-                      if (existing >= 0) {
-                        _picked.removeAt(existing);
-                      } else {
-                        _picked.add(food);
-                      }
-                    }),
-                  ),
-                ),
-            ],
+            width: wide ? DesignSpread.width : DesignCanvas.designWidth,
+            height: wide ? _wideHeight : _contentHeight,
+            children: wide
+                ? DesignSpread.children(
+                    left: head,
+                    right: list,
+                    rightFrom: _listTop,
+                    rightTo: 147,
+                    height: _contentHeight,
+                  )
+                : [...head, ...list],
           ),
 
           // Pinned to the viewport, not to the canvas. On the canvas it sat at
@@ -370,6 +394,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
           // results visible — covering the exact thing the screen is for.
           if (_picked.isNotEmpty)
             PinnedCta(
+              rightColumn: wide,
               child: PrimaryButton(
                 label: 'Add ${_picked.length} to My Diet',
                 onPressed: _done,

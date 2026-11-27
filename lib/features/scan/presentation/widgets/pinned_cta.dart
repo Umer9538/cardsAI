@@ -18,10 +18,16 @@ import '../../../../core/theme/app_colors.dart';
 /// continuously — a hard line would look like the end of the content, and there
 /// is more of it.
 class PinnedCta extends StatelessWidget {
-  const PinnedCta({super.key, required this.child});
+  const PinnedCta({super.key, required this.child, this.rightColumn = false});
 
   /// The button itself, drawn at the artboard's 388 x 50.
   final Widget child;
+
+  /// Centre the button under the right half of the window rather than the
+  /// whole of it — for a two-column layout on a wide window, where the list
+  /// the button acts on is the right column and a button across the seam
+  /// belongs to neither.
+  final bool rightColumn;
 
   /// Artboard y of the button's top edge.
   static const double top = 832;
@@ -31,8 +37,7 @@ class PinnedCta extends StatelessWidget {
 
   /// Room a scrolling canvas owes beneath its content so the last row can rise
   /// clear of the band rather than stopping behind it.
-  static const double clearance =
-      DesignCanvas.designHeight - top + 16;
+  static const double clearance = DesignCanvas.designHeight - top + 16;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +70,13 @@ class PinnedCta extends StatelessWidget {
           // insets so it centres on the canvas above it and, on iPhone Duo,
           // stays out of the status bar column.
           Positioned(
-            left: DesignCanvas.sideInsets(context).left,
+            left:
+                DesignCanvas.sideInsets(context).left +
+                (rightColumn
+                    ? (MediaQuery.sizeOf(context).width -
+                              DesignCanvas.sideInsets(context).horizontal) /
+                          2
+                    : 0),
             right: DesignCanvas.sideInsets(context).right,
             bottom: DesignCanvas.designHeight - top - 50,
             child: Center(

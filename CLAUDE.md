@@ -1870,9 +1870,28 @@ submissions need iPhone Duo screenshots.
   refuses to create a Duo. In Xcode 27 the simulator window is **Device Hub**
   (`Xcode.app/Contents/Applications/DeviceHub.app`), and folding is only in its controls.
 
-Not done — Level 2, and the same work as real iPad support: layouts that use the inner
-display's width on every screen. Today every screen but the demo is a phone column
-centred on it.
+**Wide layouts, screen by screen.** On the open display a phone column centred on 951pt
+reads as a small phone with the background colour filling the rest, so screens get a
+real composition for windows wider than tall (`DesignSpread.wanted`, decided from the
+window, never the device). Done: onboarding (art left, words and the Next tab right),
+the demo, Home (`DesignSpread`: the phone's own pieces flowed into two columns), the
+camera (picture full-bleed, window left, the mode sheet as a translucent panel right),
+scan result (photo a full-height column, list and pinned button right), describe and
+search (input left, examples or results right), and Log In (form and Log In left,
+Google and Apple right — Log In was below the fold there). Still a centred column:
+splash, sign up and the other auth forms, Analysis, Diets, Settings and its pages,
+premium, diet detail, the quiz and taste quiz, sheets.
+
+- **Keep the phone's numbers.** A wide layout reuses the phone's widgets and offsets;
+  it moves blocks, it does not redraw them, so a change to the phone layout is a change
+  to both. `duo_layout_test.dart` checks each wide screen *and* that phones are unchanged.
+- **`DesignCanvas.bleed`** draws under the side insets, for a full-bleed picture that
+  should run under the status column — the camera. Everything readable or tappable on
+  such an artboard has to keep clear of that strip itself.
+- **`PinnedCta.rightColumn`** centres the pinned button under the right half, so a
+  button that acts on the right column's list does not straddle the seam.
+- `integration_test/duo_gallery_test.dart` takes `--dart-define=ONLY=login,scanning` to
+  show only the named screens.
 
 ## Android package name
 

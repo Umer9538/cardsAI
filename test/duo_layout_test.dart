@@ -1,8 +1,16 @@
 import 'package:carbsai/core/design/design_canvas.dart';
 import 'package:carbsai/features/app/presentation/home_screen.dart';
 import 'package:carbsai/features/app/presentation/widgets/bottom_nav.dart';
+import 'package:carbsai/features/auth/presentation/login_screen.dart';
 import 'package:carbsai/features/auth/presentation/widgets/auth_widgets.dart';
 import 'package:carbsai/features/onboarding/presentation/how_it_works_screen.dart';
+import 'package:carbsai/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:carbsai/core/models/models.dart';
+import 'package:carbsai/data/local/seed_data.dart';
+import 'package:carbsai/features/scan/presentation/describe_meal_screen.dart';
+import 'package:carbsai/features/scan/presentation/food_search_screen.dart';
+import 'package:carbsai/features/scan/presentation/scan_result_screen.dart';
+import 'package:carbsai/features/scan/presentation/scanning_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -167,5 +175,124 @@ void main() {
     final calories = tester.getRect(find.text('Count Your Daily Calories'));
     final dietPlan = tester.getRect(find.text('Diet Plan'));
     expect(dietPlan.top, greaterThan(calories.bottom));
+  });
+
+  testWidgets('the camera on the open Duo fills the glass, controls clear of the clock', (
+    tester,
+  ) async {
+    const size = Size(951, 669);
+    await pump(tester, const ScanningScreen(), size: size, right: 84, bottom: 34);
+    final picture = tester.getRect(find.byType(BackdropFilter).first);
+    expect(picture.right, closeTo(size.width, 1),
+        reason: 'the picture stops short of the glass under the clock');
+    final shutter = tester.getRect(find.text('Describe it'));
+    final camera = tester.getRect(find.text('AI Camera').first);
+    expect(shutter.left, greaterThan(size.width / 2),
+        reason: 'the controls should be a panel beside the window');
+    expect(camera.top, lessThan(size.height / 2));
+    for (final label in ['Describe it', 'Search foods', 'AI Gallery']) {
+      expect(tester.getRect(find.text(label)).right,
+          lessThanOrEqualTo(size.width - 84),
+          reason: '$label reaches into the status column');
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the camera on a phone keeps the sheet under the window', (
+    tester,
+  ) async {
+    await pump(tester, const ScanningScreen(),
+        size: const Size(393, 852), bottom: 34);
+    final describe = tester.getRect(find.text('Describe it'));
+    expect(describe.top, greaterThan(852 * 0.8));
+  });
+
+  testWidgets('onboarding on the open Duo puts the words beside the art', (
+    tester,
+  ) async {
+    const size = Size(951, 669);
+    await pump(tester, OnboardingScreen(onFinished: () {}),
+        size: size, right: 84, bottom: 34);
+    final next = tester.getRect(find.text('Next'));
+    expect(next.left, greaterThan((size.width - 84) / 2),
+        reason: 'the button should sit in the right-hand column');
+    expect(next.bottom, lessThanOrEqualTo(size.height));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a scan result on the open Duo puts the photo beside the list', (
+    tester,
+  ) async {
+    const size = Size(951, 669);
+    await pump(
+      tester,
+      ScanResultScreen(
+        result: ScanResult(
+          id: 'preview',
+          capturedAt: DateTime(2026, 8, 27, 13),
+          items: SeedData.scannedFoods,
+          photoPath: 'assets/images/app/scan_food.webp',
+          confidence: FoodConfidence.high,
+        ),
+      ),
+      size: size,
+      right: 84,
+      bottom: 34,
+    );
+    final photo = tester.getRect(find.byType(Image).first);
+    expect(photo.height, closeTo(size.height, 2),
+        reason: 'the photograph should fill its column top to bottom');
+    final calories = tester.getRect(find.text('Calories'));
+    expect(calories.left, greaterThan(photo.right - 1));
+    final add = tester.getRect(find.text('Add to My Diet'));
+    expect(add.left, greaterThan(photo.right - 1),
+        reason: 'the button belongs under the list, not across the photo');
+    expect(add.right, lessThanOrEqualTo(size.width - 84));
+    expect(add.bottom, lessThanOrEqualTo(size.height));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('describe on the open Duo keeps Analyse under the box', (
+    tester,
+  ) async {
+    const size = Size(951, 669);
+    await pump(tester, const DescribeMealScreen(),
+        size: size, right: 84, bottom: 34);
+    final analyse = tester.getRect(find.text('Analyse'));
+    final examples = tester.getRect(find.text('Try something like'));
+    expect(examples.left, greaterThan(analyse.right),
+        reason: 'the examples should have the right column');
+    expect(analyse.bottom, lessThan(size.height),
+        reason: 'Analyse should be on screen without scrolling');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('search on the open Duo lists results beside the box', (
+    tester,
+  ) async {
+    const size = Size(951, 669);
+    await pump(tester, FoodSearchScreen(results: SeedData.scannedFoods),
+        size: size, right: 84, bottom: 34);
+    final box = tester.getRect(find.text('Search a food or brand'));
+    final first = tester.getRect(find.text(SeedData.scannedFoods.first.name));
+    expect(first.left, greaterThan(box.right));
+    expect(first.top, lessThan(box.bottom + 20),
+        reason: 'the list should start level with the search box');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('log in on the open Duo is all on the glass without scrolling', (
+    tester,
+  ) async {
+    const size = Size(951, 669);
+    await pump(tester, const LoginScreen(), size: size, right: 84, bottom: 34);
+    final logIn = tester.getRect(find.text('Log In'));
+    final google = tester.getRect(find.text('Continue with Google'));
+    expect(logIn.bottom, lessThanOrEqualTo(size.height),
+        reason: 'Log In is below the fold');
+    expect(google.left, greaterThan(logIn.right),
+        reason: 'Google and Apple should take the second column');
+    expect(google.right, lessThanOrEqualTo(size.width - 84));
+    expect(tester.takeException(), isNull);
   });
 }
