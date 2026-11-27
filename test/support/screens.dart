@@ -20,6 +20,7 @@ import 'package:carbsai/features/auth/presentation/sign_up_screen.dart';
 import 'package:carbsai/features/auth/presentation/verification_screen.dart';
 import 'package:carbsai/features/diets/presentation/diets_screen.dart';
 import 'package:carbsai/features/diets/presentation/taste_quiz_screen.dart';
+import 'package:carbsai/features/onboarding/presentation/how_it_works_screen.dart';
 import 'package:carbsai/features/onboarding/presentation/onboarding_quiz_screen.dart';
 import 'package:carbsai/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:carbsai/features/premium/presentation/plan_detail_screen.dart';
@@ -40,6 +41,11 @@ List<(String, Widget)> appScreens() => [
   // The quiz's first step. The five-option activity step is the tallest, and
   // is covered by the walk-through in navigation_flow_test — a trailing gap
   // there put it 10pt over its body and produced overflow stripes.
+  // The demonstration between onboarding and sign-up, pinned at both ends:
+  // its first frame, and the finished state with every row showing, which is
+  // the tallest it gets and which a default render never reaches.
+  ('how it works start', const HowItWorksScreen(preview: 0)),
+  ('how it works end', const HowItWorksScreen(preview: 1)),
   ('onboarding quiz', const OnboardingQuizScreen()),
   ('login', const LoginScreen()),
   ('sign up', const SignUpScreen()),

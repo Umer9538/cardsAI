@@ -20,6 +20,7 @@ import 'features/auth/presentation/forgot_password_screen.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/sign_up_screen.dart';
 import 'features/onboarding/presentation/onboarding_quiz_screen.dart';
+import 'features/onboarding/presentation/how_it_works_screen.dart';
 import 'features/onboarding/presentation/onboarding_screen.dart';
 import 'features/splash/presentation/splash_screen.dart';
 import 'firebase_options.dart';
@@ -344,7 +345,7 @@ class CarbsaiApp extends StatelessWidget {
 
 /// The pre-session stages. Past [_Stage.ready] the screen is decided by whether
 /// anyone is signed in, not by this enum.
-enum _Stage { splash, onboarding, ready }
+enum _Stage { splash, onboarding, demo, ready }
 
 /// Top-level flow: splash → onboarding (first launch only) → auth → the
 /// signed-in shell.
@@ -434,7 +435,10 @@ class _AppRootState extends ConsumerState<AppRoot> with WidgetsBindingObserver {
     await ref
         .read(jsonStoreProvider)
         .setFlag(StoreKeys.onboardingSeen, value: true);
-    if (mounted) setState(() => _stage = _Stage.ready);
+    // Straight into the demonstration, once. It has no flag of its own: it
+    // belongs to this one pass through onboarding, and somebody who quits
+    // halfway through it has seen what they were going to see.
+    if (mounted) setState(() => _stage = _Stage.demo);
   }
 
   @override
@@ -444,6 +448,10 @@ class _AppRootState extends ConsumerState<AppRoot> with WidgetsBindingObserver {
         return SplashScreen(onFinished: _afterSplash);
       case _Stage.onboarding:
         return OnboardingScreen(onFinished: _completeOnboarding);
+      case _Stage.demo:
+        return HowItWorksScreen(
+          onFinished: () => setState(() => _stage = _Stage.ready),
+        );
       case _Stage.ready:
         final auth = ref.watch(authStateProvider);
         return auth.when(

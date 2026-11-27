@@ -50,7 +50,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
   }
 
-  /// Splash self-advances after 2.5s, then onboarding needs three taps.
+  /// Splash self-advances after 2.5s, onboarding needs three taps, and the
+  /// how-it-works demonstration one more.
   Future<void> reachLogin(WidgetTester tester) async {
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
@@ -60,6 +61,13 @@ void main() {
       await tester.pumpAndSettle();
     }
     await tester.tap(find.text('Get\nStarted'));
+    await tester.pumpAndSettle();
+
+    // The demonstration sits between onboarding and sign-up. Its button is
+    // live from the first frame, which is the property this relies on — and
+    // pumpAndSettle is safe after it because the run is one shot, not a loop.
+    expect(find.text('Example meal'), findsOneWidget);
+    await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
   }
 
