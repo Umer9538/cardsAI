@@ -300,10 +300,10 @@ Carbsai: AI Calorie Counter
 ### Short description
 
 ```
-Snap your meal and get calories and macros in seconds. AI food scanner.
+Snap it or say it. AI calorie counter that knows biryani, daal and roti.
 ```
 
-70 / 80 characters — the second-most-weighted field for search, after the title.
+72 / 80 characters — the second-most-weighted field for search, after the title.
 
 ### Full description
 
