@@ -45,6 +45,6 @@ class HealthPolicyActivity : Activity() {
     }
 
     private companion object {
-        const val PRIVACY_URL = "https://carbsai.pages.dev/privacy"
+        const val PRIVACY_URL = "https://carbsai.lumylabs.co/privacy"
     }
 }

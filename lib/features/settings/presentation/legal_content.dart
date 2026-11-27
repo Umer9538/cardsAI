@@ -46,11 +46,11 @@ abstract final class LegalOperator {
   /// `HealthPolicyActivity.kt` hardcodes this string — Android has no way to
   /// read a Dart constant — and `health_platform_test.dart` fails if the two
   /// drift. A dead link there is a rejected Health Connect declaration.
-  static const String privacyUrl = 'https://carbsai.pages.dev/privacy';
+  static const String privacyUrl = 'https://carbsai.lumylabs.co/privacy';
 
   /// Shown at the top of both documents. Update whenever the copy changes —
   /// a policy whose date predates the practices it describes reads as stale.
-  static const String updated = '19 November 2026';
+  static const String updated = '27 November 2026';
 }
 
 /// One block of a legal page. [isHeading] blocks are the 17pt section titles;
@@ -217,6 +217,14 @@ const List<LegalBlock> privacyPolicy = [
   LegalBlock(
     '• Account: your email address and display name. Your password is handled '
     'by Firebase Authentication and is never visible to us.',
+  ),
+  LegalBlock(
+    '• If you continue with Google or Apple: that company tells us your name '
+    'and email address, and we receive nothing else from your Google or Apple '
+    'account — no contacts, no other data. With Apple you can choose to hide '
+    'your email, in which case we only ever see a private relay address that '
+    'Apple forwards to you. When you delete your account, we also revoke the '
+    'app’s access to your Apple ID.',
   ),
   LegalBlock(
     '• About you: age, sex, height, weight, activity level, goal and what '
