@@ -56,6 +56,15 @@ const List<(String, Size, double, double)> _devicesWithInsets = [
   ('Landscape phone (island)', Size(852, 393), 0, 21),
 ];
 
+/// iPhone Duo, as iOS reports it to the app: the window size and the 84pt
+/// status-bar column down the right edge of both displays. Measured on the
+/// Xcode 27.2 Duo simulator. The inner display is wider than it is tall even
+/// though the app asks for portrait.
+const List<(String, Size, double, double)> _duo = [
+  ('iPhone Duo folded', Size(466, 678), 84, 34),
+  ('iPhone Duo open', Size(951, 669), 84, 34),
+];
+
 void main() {
   setUpAll(loadDesignFonts);
 
@@ -181,6 +190,31 @@ void main() {
   // fits the part of the display the app is actually given. Nothing else in
   // the suite sets padding, so until this existed a screen could clear every
   // viewport in CI and still have its last row under the gesture bar.
+  for (final (deviceName, size, right, bottom) in _duo) {
+    testWidgets('no overflow on $deviceName with its status column', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = size;
+      tester.view.viewPadding = FakeViewPadding(right: right, bottom: bottom);
+      tester.view.padding = FakeViewPadding(right: right, bottom: bottom);
+      addTearDown(tester.view.reset);
+
+      final scope = await designScopeBuilder();
+      for (final (screenName, screen) in appScreens()) {
+        await tester.pumpWidget(
+          scope(MaterialApp(debugShowCheckedModeBanner: false, home: screen)),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '$screenName overflowed on $deviceName',
+        );
+      }
+    });
+  }
+
   for (final (deviceName, size, top, bottom) in _devicesWithInsets) {
     testWidgets('no overflow on $deviceName with safe-area insets', (
       tester,

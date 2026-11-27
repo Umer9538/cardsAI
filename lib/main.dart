@@ -286,6 +286,27 @@ class _MisconfiguredApp extends StatelessWidget {
   }
 }
 
+/// White status-bar text, as the default under every screen.
+///
+/// A screen's own [AnnotatedRegion] wins — the cream quiz and the coloured
+/// onboarding pages ask for dark text and get it — because the system reads the
+/// region nearest the top of the layer tree. This is what a screen gets when it
+/// asks for nothing, and ten of them asked for nothing: Profile, Change
+/// Password, More, Subscription, Notification settings, Apple Health,
+/// Favorites, Food Search, Describe and the legal pages. iOS then fell back to
+/// dark text on the app's dark ground, and the clock and battery all but
+/// vanished — on every iPhone, found while photographing every screen on an
+/// iPhone Duo. A default here means the next screen cannot ship with it.
+Widget appSystemBars(BuildContext context, Widget? child) =>
+    AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: AppColors.background,
+        systemNavigationBarIconBrightness: Brightness.light,
+      ),
+      child: child ?? const SizedBox.shrink(),
+    );
+
 class CarbsaiApp extends StatelessWidget {
   const CarbsaiApp({super.key});
 
@@ -297,6 +318,7 @@ class CarbsaiApp extends StatelessWidget {
       // See [appRouteObserver].
       navigatorObservers: [appRouteObserver],
       debugShowCheckedModeBanner: false,
+      builder: appSystemBars,
       theme: ThemeData(
         useMaterial3: true,
         fontFamily: AppTypography.fontFamily,

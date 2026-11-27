@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
@@ -66,6 +67,15 @@ class HomeScreen extends ConsumerWidget {
   /// Weight sits under the macro row: it is the outcome those inputs are for,
   /// and the app was already promising a goal date without ever asking for it.
   static const double _weightTop = _extrasTop + _extrasHeight + 14;
+
+  /// Where the left column of a spread ends: the bottom of the macro row, plus
+  /// the clearance the floating tab bar owes any column that reaches it.
+  static const double _leftEnd =
+      _extrasTop + _extrasHeight + AppBottomNav.clearance;
+
+  /// Where the right column of a spread starts: level with the header, so the
+  /// two columns begin together at the top of the display.
+  static const double _rightTo = 71;
 
   /// Water sits under weight: both are the day's other inputs, and water is
   /// the one onboarding has promised since the first build without the app
@@ -182,6 +192,92 @@ class HomeScreen extends ConsumerWidget {
     final dietPlanTop =
         _dietPlanTop(activity.entries.length, hasWeight: hasWeight);
 
+    final phoneHeight = contentHeightFor(
+      meals.length,
+      activity.entries.length,
+      hasWeight,
+    );
+    // On a window wider than tall — the open iPhone Duo — the day at a glance
+    // and the rest of Home sit side by side instead of one under the other.
+    // See DesignSpread.
+    final spread = DesignSpread.wanted(context);
+
+    // The day at a glance: everything down to the macro cards.
+    final glance = <Widget>[
+            _Header(
+              profile: profile,
+              onPremium: onPremium,
+              onNotifications: onNotifications,
+              unread: ref.watch(unreadNotificationCountProvider),
+            ),
+            _CalendarCard(
+              selected: ref.watch(selectedDateProvider),
+              onSelect: (date) =>
+                  ref.read(selectedDateProvider.notifier).select(date),
+            ),
+            _StreakChip(streak: ref.watch(streakProvider).value ?? 0),
+            const _SectionTitle(
+              text: 'Count Your Daily Calories',
+              top: 269,
+            ),
+            _CaloriesCard(log: log),
+            _MacroCard(
+              left: 20,
+              colour: AppColors.planYellow,
+              label: 'Carbs',
+              consumed: log.consumed.carbs,
+              target: log.targets.carbs,
+            ),
+            _MacroCard(
+              left: 224,
+              colour: AppColors.accentGreen,
+              label: 'Protein',
+              consumed: log.consumed.protein,
+              target: log.targets.protein,
+            ),
+            _SecondaryMacros(
+              top: _extrasTop,
+              height: _extrasHeight,
+              consumed: log.consumed,
+              targets: log.targets,
+            ),
+    ];
+
+    // Everything from the weight card down: the right column of a spread.
+    final rest = <Widget>[
+            WaterCard(top: _waterTop(hasWeight: hasWeight)),
+            ActivityCard(top: _activityTop(hasWeight: hasWeight)),
+            WeightCard(
+              top: _weightTop,
+              preview: weight,
+              onLog: () => showWeightSheet(context, ref),
+            ),
+            _MealsSection(
+              top: _mealsTop(
+                activity.entries.length,
+                hasWeight: hasWeight,
+              ),
+              date: log.date,
+              meals: meals,
+              onTap: (meal) => showMealSheet(context, ref, meal),
+              onDelete: (meal) => _confirmDelete(context, ref, meal),
+            ),
+            _SectionTitle(text: 'Diet Plan', top: dietPlanTop + shift),
+            if (plan != null)
+              _DietCard(
+                plan: plan,
+                // 56 below its own heading, which is where the artboard
+                // puts it (771 -> 827). Both shifts have to be on both, and
+                // for a while only the heading carried `_extrasShift`: the
+                // card was then drawn 212 units too high, directly over the
+                // meals section, and a logged meal simply vanished under
+                // the plan photo. Derived from the heading now so the two
+                // cannot drift apart again.
+                top: dietPlanTop + shift + 56,
+                onTap: onPlanTap == null ? null : () => onPlanTap!(plan),
+              ),
+    ];
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
@@ -194,86 +290,31 @@ class HomeScreen extends ConsumerWidget {
           children: [
             DesignCanvas(
               background: AppColors.background,
-              height: contentHeightFor(
-                meals.length,
-                activity.entries.length,
-                hasWeight,
-              ),
-              children: [
-                _Header(
-                  profile: profile,
-                  onPremium: onPremium,
-                  onNotifications: onNotifications,
-                  unread: ref.watch(unreadNotificationCountProvider),
-                ),
-                _CalendarCard(
-                  selected: ref.watch(selectedDateProvider),
-                  onSelect: (date) =>
-                      ref.read(selectedDateProvider.notifier).select(date),
-                ),
-                _StreakChip(streak: ref.watch(streakProvider).value ?? 0),
-                const _SectionTitle(
-                  text: 'Count Your Daily Calories',
-                  top: 269,
-                ),
-                _CaloriesCard(log: log),
-                _MacroCard(
-                  left: 20,
-                  colour: AppColors.planYellow,
-                  label: 'Carbs',
-                  consumed: log.consumed.carbs,
-                  target: log.targets.carbs,
-                ),
-                _MacroCard(
-                  left: 224,
-                  colour: AppColors.accentGreen,
-                  label: 'Protein',
-                  consumed: log.consumed.protein,
-                  target: log.targets.protein,
-                ),
-                _SecondaryMacros(
-                  top: _extrasTop,
-                  height: _extrasHeight,
-                  consumed: log.consumed,
-                  targets: log.targets,
-                ),
-                WaterCard(top: _waterTop(hasWeight: hasWeight)),
-                ActivityCard(top: _activityTop(hasWeight: hasWeight)),
-                WeightCard(
-                  top: _weightTop,
-                  preview: weight,
-                  onLog: () => showWeightSheet(context, ref),
-                ),
-                _MealsSection(
-                  top: _mealsTop(
-                    activity.entries.length,
-                    hasWeight: hasWeight,
-                  ),
-                  date: log.date,
-                  meals: meals,
-                  onTap: (meal) => showMealSheet(context, ref, meal),
-                  onDelete: (meal) => _confirmDelete(context, ref, meal),
-                ),
-                _SectionTitle(text: 'Diet Plan', top: dietPlanTop + shift),
-                if (plan != null)
-                  _DietCard(
-                    plan: plan,
-                    // 56 below its own heading, which is where the artboard
-                    // puts it (771 -> 827). Both shifts have to be on both, and
-                    // for a while only the heading carried `_extrasShift`: the
-                    // card was then drawn 212 units too high, directly over the
-                    // meals section, and a logged meal simply vanished under
-                    // the plan photo. Derived from the heading now so the two
-                    // cannot drift apart again.
-                    top: dietPlanTop + shift + 56,
-                    onTap: onPlanTap == null ? null : () => onPlanTap!(plan),
-                  ),
-              ],
+              width: spread ? DesignSpread.width : DesignCanvas.designWidth,
+              height: spread
+                  ? DesignSpread.heightFor(
+                      leftEnd: _leftEnd,
+                      rightFrom: _weightTop,
+                      rightTo: _rightTo,
+                      height: phoneHeight,
+                    )
+                  : phoneHeight,
+              children: spread
+                  ? DesignSpread.children(
+                      left: glance,
+                      right: rest,
+                      rightFrom: _weightTop,
+                      rightTo: _rightTo,
+                      height: phoneHeight,
+                    )
+                  : [...glance, ...rest],
             ),
             // Floats above the scrolling content, pinned to the viewport.
             Positioned(
-              left: 0,
-              right: 0,
+              // Centred on the canvas, not the window: see
+              // DesignCanvas.sideInsets.
+              left: DesignCanvas.sideInsets(context).left,
+              right: DesignCanvas.sideInsets(context).right,
               bottom: 926 - AppBottomNav.top - AppBottomNav.height,
               child: Center(
                 child: AppBottomNav(

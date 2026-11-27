@@ -29,6 +29,21 @@ enum DesignFit {
   /// bottom-anchored button. Horizontal fidelity is exact at every width; the
   /// vertical axis degrades to a scroll rather than to clipping.
   fit,
+
+  /// Scale so the *whole* artboard is on screen at once — by width or by
+  /// height, whichever is tighter — and centre it.
+  ///
+  /// For a screen that is a single composition with its control at the
+  /// bottom and nothing to type into: the how-it-works demonstration. Under
+  /// [fit] its Get Started button sat below the fold on every display shorter
+  /// than the artboard's proportions — an iPhone SE, and both screens of an
+  /// iPhone Duo — on a screen that gives no reason to scroll. Contained, it is
+  /// on the glass everywhere, at the cost of smaller type on short displays.
+  ///
+  /// The height is measured with the keyboard *added back*, so opening one
+  /// never re-scales the canvas — the same lesson the [fit] branch learned
+  /// about structure, applied to scale. Never use it for a form.
+  contain,
 }
 
 /// Lays children out on the Figma artboard's own coordinate system and maps
@@ -110,8 +125,50 @@ class DesignCanvas extends StatelessWidget {
   /// then, do not raise this without re-running the overflow suite.
   static const double maxTextScale = 1.15;
 
+  /// The horizontal insets the system reserves at the sides of the window.
+  ///
+  /// Zero on every phone held upright, which is the only way this app runs on
+  /// a phone. Not zero on iPhone Duo: on both of its displays the status bar
+  /// is a column down the right edge, and on the outer one the camera sits in
+  /// it — 84pt that iOS reports as the right inset. The canvas used to scale
+  /// to the full window width and draw straight through it, so the clock and
+  /// the Wi-Fi glyph sat on the demo's title, the quiz's progress bar and the
+  /// password field's eye button. Apple's own guidance for the Duo is to keep
+  /// content clear of that column.
+  ///
+  /// Anything pinned to the viewport outside a canvas — the floating tab bar,
+  /// [PinnedCta] — must use this too, or it centres on the full width while
+  /// the canvas above it centres on what is left.
+  static EdgeInsets sideInsets(BuildContext context) {
+    final padding = MediaQuery.paddingOf(context);
+    return EdgeInsets.only(left: padding.left, right: padding.right);
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Always wrapped, zero or not. Folding a Duo changes the insets mid-use,
+    // and a subtree that appeared only when they were non-zero would change
+    // shape at that moment and be rebuilt from scratch — taking the focused
+    // text field, and its keyboard, with it.
+    //
+    // The insets are then removed from what everything inside sees, so a
+    // canvas drawn within this one — a dialog's, a pinned bar's — does not
+    // apply them a second time.
+    return ColoredBox(
+      color: background,
+      child: Padding(
+        padding: sideInsets(context),
+        child: MediaQuery.removePadding(
+          context: context,
+          removeLeft: true,
+          removeRight: true,
+          child: Builder(builder: _scaled),
+        ),
+      ),
+    );
+  }
+
+  Widget _scaled(BuildContext context) {
     final canvas = MediaQuery.withClampedTextScaling(
       maxScaleFactor: maxTextScale,
       child: SizedBox(
@@ -169,7 +226,13 @@ class DesignCanvas extends StatelessWidget {
             availableWidth / width,
             availableHeight / height,
           );
-          final reachable = availableHeight / safeHeight;
+          // Never more than the artboard itself: [safeHeight] defaults to the
+          // phone's 926, and an artboard drawn shorter than that — the open
+          // iPhone Duo's landscape onboarding is 714 — was being shrunk to
+          // keep 926 units on screen that it does not have, which floated
+          // the tab under the Next button off the bottom edge.
+          final reachable =
+              availableHeight / math.min(safeHeight, height);
           final scale = math.min(math.min(fill, reachable), maxScale);
           final scaledWidth = width * scale;
           final scaledHeight = height * scale;
@@ -216,7 +279,17 @@ class DesignCanvas extends StatelessWidget {
             ? constraints.maxHeight
             : height;
 
-        final scale = math.min(availableWidth / width, maxScale);
+        final byWidth = math.min(availableWidth / width, maxScale);
+        final double scale;
+        if (fit == DesignFit.contain) {
+          // The keyboard is added back so that opening one cannot shrink the
+          // canvas; see [DesignFit.contain].
+          final fullHeight =
+              availableHeight + MediaQuery.viewInsetsOf(context).bottom;
+          scale = math.min(byWidth, fullHeight / height);
+        } else {
+          scale = byWidth;
+        }
         final scaledHeight = height * scale;
 
         // Aspect ratio is preserved by construction, so BoxFit.fill here is a

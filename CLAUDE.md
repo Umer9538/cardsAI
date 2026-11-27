@@ -1701,11 +1701,19 @@ forget, so a failed deletion looked identical to a successful one.
   password just confirms that Firebase's reset *link* was sent. `VerificationScreen`
   and `ResetPasswordScreen` are built and tested but not reachable — both need the
   email-code function. Restoring them means restoring two pushes in `main.dart`.
-- **Google / Apple sign-in are gone from the UI.** The repository methods still throw
-  `provider-unavailable` — the providers were never configured — and a reviewer taps every
-  button on the first screen, so a control that only ever errors is an Apple 2.1 rejection.
-  Restoring them is not just wiring the SDKs: offering Google obliges Sign in with Apple too,
-  under Guideline 4.8. Both or neither, along with the `OrDivider` that separated them.
+- **Google sign-in is on both platforms; Sign in with Apple is iPhone only.** Guideline 4.8
+  obliges Apple on iOS because Google is offered there; Play has no such rule, and Apple on
+  Android needs a Services ID and key that do not exist yet — so someone who signs up with
+  Apple on an iPhone cannot sign in on Android until that is added. Google uses
+  `google_sign_in` 7 with the client ids in `GoogleSignInConfig`, which
+  `google_sign_in_config_test.dart` checks against both Firebase config files. Android needs
+  **three** fingerprints in Firebase — upload, debug and **Play's own signing key**; without the
+  last, sign-in works for the developer and fails for everyone who installed from Play. Apple
+  uses `signInWithProvider(AppleAuthProvider())`, the `com.apple.developer.applesignin`
+  entitlement and `APPLE_ID_AUTH` on the App ID. **Deleting an Apple account revokes the Apple
+  token first** (Apple requires it), which needs a fresh confirmation from Apple's sheet; a
+  cancel there deletes nothing. Closing either provider's sheet shows no error. Verified on a
+  Pixel 4a release build for Google; Apple is untested until an iPhone build.
 - **Email verification codes need `EMAIL_API_KEY` set and the Worker deployed.**
   On `BACKEND=local` any six digits pass, by design — there is no mail server.
 - **Meal photos need an R2 public base URL.** They upload to R2 through the Worker as
@@ -1824,6 +1832,47 @@ re-add the `await`.
   rejection. Shipping iPad means designing for it, not declaring it.
 - **`ITSAppUsesNonExemptEncryption = false`** — answered in the plist so uploads stop stalling
   on the export-compliance questionnaire. Correct while the only cryptography is HTTPS.
+
+## iPhone Duo
+
+Apple's foldable (outer 5.36", inner 7.58"), on sale since 23 October 2026. Built with
+the iOS 27.1 SDK or later — Xcode 27.2 here — an app fills the whole of either display,
+and **the status bar is an 84pt column down the right edge of both**, with the outer
+display's camera in it. iOS reports it as the right safe-area inset. Measured on the
+Xcode 27.2 simulator: the outer display gives the app **466×678**, the inner **951×669**
+— wider than tall even though the app asks for portrait. From April 2027 App Store
+submissions need iPhone Duo screenshots.
+
+- **`DesignCanvas` keeps clear of the side insets** (`DesignCanvas.sideInsets`). Zero on
+  every phone held upright, so phones draw exactly as before — a test pins that. Before
+  this, the clock and Wi-Fi glyph sat on the demo's title, the quiz's progress bar and the
+  password field's eye button. Anything pinned to the viewport outside a canvas must use
+  the same insets: the floating tab bar and `PinnedCta` do, or they centre on the window
+  while the canvas centres on what is left. The padding is **always** present, zero or
+  not, because folding changes the insets mid-use and a subtree that appeared only when
+  they were non-zero would be rebuilt, taking a focused text field with it.
+- **`DesignFit.contain`** fits the whole artboard by width or height, whichever is
+  tighter, measured with the keyboard added back so it never re-scales while typing. Only
+  for a single composition with nothing to type into — the how-it-works demo, whose Get
+  Started was below the fold on an iPhone SE and both Duo displays.
+- **The demo has a wide composition** (photo left, result and button right) for windows
+  wider than tall. Chosen from the window, never the device or orientation, as Apple's
+  guidance asks; folding mid-demo swaps composition without restarting the animation.
+- **Forms still scroll on short displays.** Log In is below the fold on the Duo and on an
+  iPhone SE alike; shrinking the form to fit makes its type too small to type into.
+  Return on the keyboard logs in, and Google/Apple sit above the fold.
+- **Folding keeps your place.** `integration_test/duo_fold_test.dart` types into the
+  log-in form, waits for a person to fold and unfold in Device Hub, and checks the screen
+  and the text survive both. Passed on 27 November 2026.
+- `integration_test/duo_walk_test.dart` walks the whole app on whichever display is
+  active and flags any control that is off the glass. The Duo simulator needs the iOS 27.2
+  runtime build `24B91016s` (`SimRuntime.iOS-27-2-iPhone19-4`); the plain 27.2 runtime
+  refuses to create a Duo. In Xcode 27 the simulator window is **Device Hub**
+  (`Xcode.app/Contents/Applications/DeviceHub.app`), and folding is only in its controls.
+
+Not done — Level 2, and the same work as real iPad support: layouts that use the inner
+display's width on every screen. Today every screen but the demo is a phone column
+centred on it.
 
 ## Android package name
 

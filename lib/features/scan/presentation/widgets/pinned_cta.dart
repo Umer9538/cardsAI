@@ -61,9 +61,12 @@ class PinnedCta extends StatelessWidget {
               ),
             ),
           ),
+          // The band runs edge to edge; the button keeps clear of the side
+          // insets so it centres on the canvas above it and, on iPhone Duo,
+          // stays out of the status bar column.
           Positioned(
-            left: 0,
-            right: 0,
+            left: DesignCanvas.sideInsets(context).left,
+            right: DesignCanvas.sideInsets(context).right,
             bottom: DesignCanvas.designHeight - top - 50,
             child: Center(
               child: SizedBox(width: 388, height: 50, child: child),

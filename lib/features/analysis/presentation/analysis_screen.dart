@@ -136,8 +136,10 @@ class AnalysisScreen extends ConsumerWidget {
               ],
             ),
             Positioned(
-              left: 0,
-              right: 0,
+              // Centred on the canvas, not the window: see
+              // DesignCanvas.sideInsets.
+              left: DesignCanvas.sideInsets(context).left,
+              right: DesignCanvas.sideInsets(context).right,
               bottom: 926 - AppBottomNav.top - AppBottomNav.height,
               child: Center(
                 child: AppBottomNav(

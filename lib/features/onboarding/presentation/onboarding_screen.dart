@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import 'widgets/round_next_button.dart';
@@ -145,8 +146,19 @@ class _OnboardingPage extends StatelessWidget {
   final bool isLast;
   final VoidCallback onNext;
 
+  /// The landscape composition's artboard: the open iPhone Duo's own
+  /// proportions once its status column is set aside (867x669), so `cover`
+  /// fills it edge to edge with almost nothing cropped.
+  static const double _wideWidth = 926;
+  static const double _wideHeight = 714;
+
+  /// How much larger the illustration draws in the landscape composition.
+  /// It has the whole left half to itself there.
+  static const double _wideArt = 1.45;
+
   @override
   Widget build(BuildContext context) {
+    if (DesignSpread.wanted(context)) return _wide();
     return DesignCanvas(
       background: page.background,
       // Full-bleed illustration; nothing sits near the bottom edge.
@@ -202,6 +214,86 @@ class _OnboardingPage extends StatelessWidget {
           top: 105,
           width: page.illustrationWidth,
           height: 364,
+        ),
+      ],
+    );
+  }
+
+  /// Onboarding on a window wider than tall — the open iPhone Duo.
+  ///
+  /// The phone composition drawn there was the phone, small, in the middle of
+  /// a screen filled only by its background colour: correct, and plainly not
+  /// made for the device. This is the same page laid out for the shape: the
+  /// illustration large on the left, the words and the button on the right,
+  /// with the white tab still rising from the bottom edge as the design has
+  /// it. Every piece is the phone's own — same assets, same type, same button.
+  Widget _wide() {
+    const columnLeft = 470.0;
+    const columnWidth = 416.0;
+    const columnCentre = columnLeft + columnWidth / 2;
+    final artWidth = page.illustrationWidth * _wideArt;
+    const artHeight = 364 * _wideArt;
+
+    // The tab and the button keep the phone's offset from each other: the
+    // shape was exported with its shadow, so the button sits 56 across and 50
+    // down from the image's corner.
+    const blobLeft = columnCentre - 106;
+    const blobTop = _wideHeight - 188;
+
+    return DesignCanvas(
+      background: page.background,
+      fit: DesignFit.cover,
+      width: _wideWidth,
+      height: _wideHeight,
+      children: [
+        DesignImage(
+          asset: page.illustration,
+          left: 233 - artWidth / 2,
+          top: (_wideHeight - artHeight) / 2,
+          width: artWidth,
+          height: artHeight,
+        ),
+        // One column rather than two fixed boxes: at this width a title is
+        // one line or two depending on the page, and a body pinned 96 below
+        // the title's top left a hole under every one-line title.
+        Positioned(
+          left: columnLeft,
+          top: 200,
+          width: columnWidth,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                page.title,
+                style: AppTypography.onboardingTitle(),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 14),
+              Text(
+                page.body,
+                style: AppTypography.onboardingBody(),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+        const DesignImage(
+          asset: 'assets/images/onboarding/blob.png',
+          left: blobLeft,
+          top: blobTop,
+          width: 212,
+          height: 188,
+        ),
+        Positioned(
+          left: blobLeft + 56,
+          top: blobTop + 50,
+          width: 100,
+          height: 100,
+          child: RoundNextButton(
+            onTap: onNext,
+            label: isLast ? 'Get\nStarted' : 'Next',
+            showArrow: !isLast,
+          ),
         ),
       ],
     );
