@@ -129,7 +129,7 @@ All three must pass before the Health apps declaration is filed.
 the page it returns is titled "Carbs AI — Legal". There is no `support.html` in
 `site/`.
 
-Play requires a support **email**, not a website, and `lumylabsco@gmail.com`
+Play requires a support **email**, not a website, and `carbsai@lumylabs.co`
 satisfies that. So nothing is blocked. But if `carbsai.pages.dev/support` is
 entered in the listing's support-website field, it resolves to the legal
 homepage, which reads worse than leaving the field empty.

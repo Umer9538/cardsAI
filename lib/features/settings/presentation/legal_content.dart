@@ -35,7 +35,7 @@ abstract final class LegalOperator {
   static const String name = 'Lumy Labs';
 
   /// A monitored inbox for privacy and support requests.
-  static const String email = 'lumylabsco@gmail.com';
+  static const String email = 'carbsai@lumylabs.co';
 
   /// Whose law governs, e.g. "England and Wales", "Pakistan".
   static const String jurisdiction = 'Pakistan';

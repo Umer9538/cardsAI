@@ -12,7 +12,7 @@ Source: `com.carbsai.app` at commit `d8937cc`.
 
 ## Operator — settled
 
-`LegalOperator` is filled: **Lumy Labs**, `lumylabsco@gmail.com`, governed by
+`LegalOperator` is filled: **Lumy Labs**, `carbsai@lumylabs.co`, governed by
 **Pakistan** law. The documents are live.
 
 To change any of it: edit `legal_content.dart`, then
