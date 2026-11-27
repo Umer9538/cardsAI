@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../core/models/models.dart';
 import '../../core/repositories/repositories.dart';
 import '../worker/worker_endpoints.dart';
+import 'google_sign_in_config.dart';
 
 /// Firebase Auth behind the app's own [AuthRepository] contract.
 ///
@@ -104,20 +108,100 @@ class FirebaseAuthRepository implements AuthRepository {
     return _establish(credential.user!, name: name.trim());
   }
 
-  @override
-  Future<UserProfile> signInWithGoogle() async {
-    throw const RepositoryException(
-      'Google sign-in is not wired up yet.',
-      code: 'provider-unavailable',
+  /// The code a screen checks to stay quiet. Closing the account picker is a
+  /// choice, not a failure, and an error under the form for it would read as
+  /// the app scolding someone for changing their mind.
+  static const String cancelledCode = 'sign-in-cancelled';
+
+  bool _googleReady = false;
+
+  /// `initialize` must run exactly once before anything else on
+  /// [GoogleSignIn.instance], and it is deferred to first use rather than done
+  /// at launch: most people sign in with an email, and a plugin that wakes
+  /// Credential Manager on every cold start costs them time for nothing.
+  Future<void> _initGoogle() async {
+    if (_googleReady) return;
+    await GoogleSignIn.instance.initialize(
+      clientId: !kIsWeb && Platform.isIOS ? GoogleSignInConfig.iosClientId : null,
+      serverClientId: GoogleSignInConfig.webClientId,
     );
+    _googleReady = true;
   }
 
   @override
-  Future<UserProfile> signInWithApple() async {
-    throw const RepositoryException(
-      'Apple sign-in is not wired up yet.',
-      code: 'provider-unavailable',
+  Future<UserProfile> signInWithGoogle() async {
+    await _initGoogle();
+    final GoogleSignInAccount account;
+    try {
+      account = await GoogleSignIn.instance.authenticate();
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        throw const RepositoryException('', code: cancelledCode);
+      }
+      // The two configuration codes mean a fingerprint or client id is
+      // missing, which nobody using the app can fix — but the description is
+      // what a developer reading the crash or the log needs, so keep it.
+      debugPrint('Google sign-in failed: ${e.code.name} ${e.description}');
+      throw RepositoryException(
+        'Google sign-in did not finish. Please try again, or use your email.',
+        code: 'google-${e.code.name}',
+      );
+    }
+
+    final idToken = account.authentication.idToken;
+    if (idToken == null) {
+      // Seen when the web client id is missing on Android: the picker
+      // succeeds and returns no token. Say so rather than sending Firebase
+      // a credential it will reject with a less useful message.
+      throw const RepositoryException(
+        'Google sign-in did not finish. Please try again, or use your email.',
+        code: 'google-no-id-token',
+      );
+    }
+
+    final credential = await _guard(
+      () => _auth.signInWithCredential(
+        fb.GoogleAuthProvider.credential(idToken: idToken),
+      ),
     );
+    return _establish(credential.user!);
+  }
+
+  /// iPhone only, by decision. Guideline 4.8 obliges Sign in with Apple on
+  /// iOS because Google is offered there; Play has no such rule, and Apple on
+  /// Android needs a Services ID and a key in Apple's portal that do not
+  /// exist yet. The button is not shown off iOS, so reaching this there is a
+  /// bug — answered with a sentence rather than a crash.
+  @override
+  Future<UserProfile> signInWithApple() async {
+    if (kIsWeb || !Platform.isIOS) {
+      throw const RepositoryException(
+        'Sign in with Apple is available on iPhone.',
+        code: 'provider-unavailable',
+      );
+    }
+    final provider = fb.AppleAuthProvider()
+      ..addScope('email')
+      ..addScope('name');
+    final credential = await _guardApple(
+      () => _auth.signInWithProvider(provider),
+    );
+    return _establish(credential.user!);
+  }
+
+  /// [_guard], plus the cancel that Apple's sheet reports. The native flow
+  /// surfaces it as a [fb.FirebaseAuthException] whose code or message
+  /// carries "cancel" or Apple's error 1001, depending on the iOS release.
+  Future<T> _guardApple<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } on fb.FirebaseAuthException catch (e) {
+      final said = '${e.code} ${e.message ?? ''}'.toLowerCase();
+      if (said.contains('cancel') || said.contains('1001')) {
+        throw const RepositoryException('', code: cancelledCode);
+      }
+      throw RepositoryException(_translate(e), code: e.code);
+    }
   }
 
   @override
@@ -224,12 +308,71 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> signOut() => _auth.signOut();
+  Future<void> signOut() async {
+    // Google keeps its own session. Without signing out of it, the next
+    // "Continue with Google" skips the account picker and signs straight back
+    // into the same account, which on a shared phone is the wrong person.
+    if (_googleReady) {
+      try {
+        await GoogleSignIn.instance.signOut();
+      } catch (e) {
+        debugPrint('Google sign-out failed: $e');
+      }
+    }
+    await _auth.signOut();
+  }
 
   @override
   Future<void> deleteAccount() async {
     final user = _auth.currentUser;
     if (user == null) return;
+
+    // Sign in with Apple has to be revoked, not just forgotten. Apple requires
+    // an app offering it to revoke the user's tokens when the account is
+    // deleted, and review checks — otherwise the app stays listed under
+    // "Apps Using Apple ID" in the person's settings after the account is
+    // gone. Revoking needs a fresh authorization code, and the only source of
+    // one is Apple's sheet, so the person confirms once more. Done before
+    // anything is deleted: a cancel here must leave the account whole.
+    final viaApple = user.providerData.any((p) => p.providerId == 'apple.com');
+    if (viaApple && !kIsWeb && Platform.isIOS) {
+      final fb.UserCredential reauth;
+      try {
+        reauth = await _guardApple(
+          () => user.reauthenticateWithProvider(fb.AppleAuthProvider()),
+        );
+      } on RepositoryException catch (e) {
+        throw RepositoryException(
+          e.code == cancelledCode
+              ? 'Deleting an account made with Apple needs one more '
+                  'confirmation from Apple. Nothing has been deleted.'
+              : e.message,
+          code: e.code,
+        );
+      }
+      final code = reauth.additionalUserInfo?.authorizationCode;
+      if (code != null) {
+        try {
+          await _auth.revokeTokenWithAuthorizationCode(code);
+        } catch (e) {
+          // Not a reason to keep someone's data they asked to have deleted.
+          // The deletion below still removes the Firebase account, which ends
+          // the app's use of the Apple identity either way.
+          debugPrint('Apple token revocation failed: $e');
+        }
+      }
+    }
+
+    // A Google account is disconnected for the same reason, so the app stops
+    // appearing in the person's Google account connections. Best effort.
+    if (user.providerData.any((p) => p.providerId == 'google.com')) {
+      try {
+        await _initGoogle();
+        await GoogleSignIn.instance.disconnect();
+      } catch (e) {
+        debugPrint('Google disconnect failed: $e');
+      }
+    }
 
     // The Worker does the real deletion. It holds the service-account token,
     // so it reaches the four subcollections the rules keep from every client
@@ -351,6 +494,12 @@ class FirebaseAuthRepository implements AuthRepository {
       );
 
   String _nameFromEmail(String email) {
+    // A Hide My Email address is random letters, and "Hi, X7k2qp" is worse
+    // than the neutral greeting. Apple only sends the real name on the very
+    // first sign-in, so this is the fallback for every one after a reinstall.
+    if (email.toLowerCase().endsWith('privaterelay.appleid.com')) {
+      return 'There';
+    }
     final local = email.split('@').first;
     final words = local.split(RegExp(r'[._\-+]')).where((w) => w.isNotEmpty);
     if (words.isEmpty) return 'There';
@@ -389,8 +538,11 @@ class FirebaseAuthRepository implements AuthRepository {
         'network-request-failed' =>
           'No connection. Check your network and try again.',
         'operation-not-allowed' =>
-          'Email sign-in is not enabled for this project yet. Turn it on in '
-              'Firebase Console → Authentication → Sign-in method.',
+          'This sign-in method is not enabled for this project yet. Turn it '
+              'on in Firebase Console → Authentication → Sign-in method.',
+        'account-exists-with-different-credential' =>
+          'An account with this email already exists. Log in with your email '
+              'and password.',
         _ => e.message ?? 'Something went wrong. Please try again.',
       };
 }

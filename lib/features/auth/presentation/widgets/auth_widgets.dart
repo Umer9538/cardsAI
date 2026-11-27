@@ -417,11 +417,20 @@ class SocialButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Black with a grey hairline, rather than the artboard's #2F2F2F fill.
+    // Both providers publish rules for their buttons and this is the one
+    // style both accept: Apple's HIG allows a black button with the white
+    // logo, and Google's dark theme is a near-black fill with a #8E918F
+    // stroke. A grey fill is in neither, and Sign in with Apple is checked
+    // against the HIG in review.
     return SizedBox(
       height: 50,
       child: Material(
-        color: AppColors.outline,
-        borderRadius: BorderRadius.circular(12),
+        color: Colors.black,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: Color(0xFF8E918F)),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onPressed,

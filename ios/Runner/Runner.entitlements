@@ -16,5 +16,13 @@
 	<true/>
 	<key>com.apple.developer.healthkit.access</key>
 	<array/>
+	<!-- Sign in with Apple. Enabled on the App ID as APPLE_ID_AUTH on 27
+	     November 2026; without this entitlement the Apple sheet fails at
+	     run time with an authorization error and nothing at build time says
+	     so. -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
 </dict>
 </plist>

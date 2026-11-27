@@ -12,7 +12,36 @@
           "package_name": "com.carbsai.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "539925326951-lh9sspmndrl50e88768obqloqj9j8m07.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.carbsai.app",
+            "certificate_hash": "88cdb1ca967dbccf48cd67ccd0b362bef2d68035"
+          }
+        },
+        {
+          "client_id": "539925326951-ntkmbcp2b6716osaak5omo8t25reei2n.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.carbsai.app",
+            "certificate_hash": "73e8de9485b3d1f178a41c39be3c1d7b3b084074"
+          }
+        },
+        {
+          "client_id": "539925326951-uk49k34pjto4j1gfjdtlsmbrb84mahjj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.carbsai.app",
+            "certificate_hash": "80f009fb419316c242166c67f23c77367c585a9f"
+          }
+        },
+        {
+          "client_id": "539925326951-f9kkqp5huju1vp7oceqsv1m7e2705im7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBDzGTnrFx4oQPVjrTh5Y2G3iNnGmyK7yM"
@@ -20,7 +49,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "539925326951-f9kkqp5huju1vp7oceqsv1m7e2705im7.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "539925326951-cst9lj3ojthda384t8b7nbvep2repqnh.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.carbsai.app"
+              }
+            }
+          ]
         }
       }
     }

@@ -300,5 +300,21 @@
 			<string>3qcr597p9d.skadnetwork</string>
 		</dict>
 	</array>
+	<!-- Google sign-in returns to the app through this scheme: the iOS
+	     client id from GoogleService-Info.plist, reversed. If it does not
+	     match exactly, the Google sheet completes and has nowhere to come
+	     back to. google_sign_in_config_test.dart checks it against the
+	     plist. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.539925326951-cst9lj3ojthda384t8b7nbvep2repqnh</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

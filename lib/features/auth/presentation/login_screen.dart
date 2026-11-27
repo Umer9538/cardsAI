@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../core/design/design_canvas.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../data/firebase/firebase_auth_repository.dart';
 import 'auth_controller.dart';
 import 'widgets/auth_widgets.dart';
 
@@ -83,6 +85,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         _emailError = aboutPassword ? null : message;
         _passwordError = aboutPassword ? message : null;
       });
+    }
+  }
+
+  /// Google or Apple. A failure goes under the email field, like any other
+  /// sign-in failure — except closing the provider's sheet, which is a choice
+  /// and gets no message at all.
+  Future<void> _submitProvider(Future<bool> Function() signIn) async {
+    setState(() {
+      _emailError = null;
+      _passwordError = null;
+    });
+    final controller = ref.read(authControllerProvider.notifier);
+    final ok = await signIn();
+    if (!mounted) return;
+    if (ok) {
+      widget.onLoggedIn?.call();
+    } else if (controller.errorCode == FirebaseAuthRepository.cancelledCode) {
+      controller.clearError();
+    } else {
+      setState(() => _emailError = controller.errorMessage);
     }
   }
 
@@ -177,18 +199,43 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                   ),
-                  // Google and Apple sign-in are not here, deliberately.
+                  // The design's own block, restored: divider, Google, Apple,
+                  // at the design's spacing. They were removed while neither
+                  // provider was configured, because a button that only ever
+                  // errors is an Apple 2.1 rejection.
                   //
-                  // `signInWithGoogle` and `signInWithApple` throw
-                  // `provider-unavailable` — the providers were never
-                  // configured. A reviewer taps every button on the first
-                  // screen, and a button that only ever produces an error is a
-                  // guaranteed rejection under Apple 2.1.
-                  //
-                  // Restoring them is not just wiring the SDKs: offering Google
-                  // sign-in obliges us to offer Sign in with Apple too, under
-                  // Guideline 4.8. Bring back both, or neither, along with the
-                  // OrDivider that used to separate them from the form.
+                  // Apple appears on iPhone only. Guideline 4.8 requires it
+                  // there because Google is offered; Play has no such rule,
+                  // and Apple on Android needs portal setup that does not
+                  // exist yet. Google is on both.
+                  const SizedBox(height: 32),
+                  const OrDivider(),
+                  const SizedBox(height: 32),
+                  SocialButton(
+                    icon: 'assets/images/auth/icon_google.png',
+                    label: 'Continue with Google',
+                    onPressed: busy
+                        ? null
+                        : () => _submitProvider(
+                              ref
+                                  .read(authControllerProvider.notifier)
+                                  .signInWithGoogle,
+                            ),
+                  ),
+                  if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+                    const SizedBox(height: 20),
+                    SocialButton(
+                      icon: 'assets/images/auth/icon_apple.png',
+                      label: 'Continue with Apple',
+                      onPressed: busy
+                          ? null
+                          : () => _submitProvider(
+                                ref
+                                    .read(authControllerProvider.notifier)
+                                    .signInWithApple,
+                              ),
+                    ),
+                  ],
                 ],
               ),
             ),
