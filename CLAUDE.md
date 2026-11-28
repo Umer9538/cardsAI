@@ -1863,7 +1863,8 @@ submissions need iPhone Duo screenshots.
   Return on the keyboard logs in, and Google/Apple sit above the fold.
 - **Folding keeps your place.** `integration_test/duo_fold_test.dart` types into the
   log-in form, waits for a person to fold and unfold in Device Hub, and checks the screen
-  and the text survive both. Passed on 27 November 2026.
+  and the text survive both. Passed on 27 November 2026, and again on 28 November once screens changed layout
+  when folded.
 - `integration_test/duo_walk_test.dart` walks the whole app on whichever display is
   active and flags any control that is off the glass. The Duo simulator needs the iOS 27.2
   runtime build `24B91016s` (`SimRuntime.iOS-27-2-iPhone19-4`); the plain 27.2 runtime
@@ -1887,18 +1888,30 @@ Settings — profile, change password, notifications, subscription, More — go 
 `DesignSpread.page`: each names the y its content splits at, and both columns are
 `DesignSpread.restack`ed from under the top bar, so a button lands under its section
 (`restack` is also what `AuthScaffold` uses; a `DesignImage` counts as a box). Still a
-centred column: splash, Apple Health, the legal pages, the quiz and taste quiz, and
-the sheets. Diet detail is a spread (photo, name, targets and goal left; the rules and
+centred column: nothing — every screen now has its wide layout. The goal quiz and
+taste quiz put the question, running estimate and Continue on the left and the answers
+on the right under a full-width progress bar; the splash centres the wordmark left with
+the sticker collage rising right; Apple Health splits into what it writes and the watch
+/ turning-off notes; the legal pages flow in two columns, split at the heading nearest
+the middle. Diet detail is a spread (photo, name, targets and goal left; the rules and
 the day from the top right); the notification list and favourites run in two columns,
 and their empty states centre across both. Premium is done: plans,
 plan detail and review summary through `DesignSpread.page`, the offer by hand (art
 left, offer right, close button in the right column's corner). The success dialogs
 in review summary and reset password centre the way `ConfirmDialog` does.
 
-**Known: a dialog's scrim does not reach the status column.** It is drawn inside the
-canvas, and the canvas stops at the side inset, so on the open Duo a lighter strip
-stays undimmed down the right edge behind every dialog. Fixing it means drawing the
-scrim outside the canvas.
+**A dialog dims the status column through `SideInsetScrim`.** Its scrim is drawn
+inside the canvas, which stops at the side inset, so a lighter strip used to stand
+beside every dialog; `SideInsetScrim` draws the same dimming over just the strips, in
+the navigator's overlay. Any new full-canvas scrim owes one.
+
+**Every bottom sheet passes `useSafeArea: true`.** A sheet's own `SafeArea` otherwise
+adds the 84pt status column as padding inside a 640pt panel nowhere near it — a dead
+strip down the right of every sheet on the open Duo.
+
+Checked on 28 November 2026: all 51 screens, sheets and dialogs on both displays with
+no issues, the app walk on both (folded, Log In needs a scroll before typing — accepted,
+see below), and the fold test in both directions.
 
 - **Keep the phone's numbers.** A wide layout reuses the phone's widgets and offsets;
   it moves blocks, it does not redraw them, so a change to the phone layout is a change

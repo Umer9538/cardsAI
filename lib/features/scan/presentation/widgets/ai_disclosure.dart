@@ -24,6 +24,10 @@ Future<bool> confirmAiDisclosure(BuildContext context, WidgetRef ref) async {
 
   final agreed = await showModalBottomSheet<bool>(
     context: context,
+    // Placed inside the safe area, so on the iPhone Duo the sheet keeps
+    // clear of the status column itself and its own SafeArea adds no dead
+    // 84pt strip down the right of a sheet nowhere near it.
+    useSafeArea: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (context) => const _Sheet(),

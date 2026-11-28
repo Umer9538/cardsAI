@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 
@@ -154,50 +155,118 @@ class _SplashCanvas extends StatelessWidget {
     final pill = Curves.easeOutCubic.transform(_phase(t, 0.30, 0.34));
     final spark = Curves.easeOutBack.transform(_phase(t, 0.72, 0.28));
 
+    final cluster = <Widget>[
+      for (final (asset, left, top, w, h, start) in splashStickers)
+        _Art(
+          asset: asset,
+          left: left,
+          // Rises into place. Animating `top` rather than wrapping the image
+          // in a Transform is not a shortcut — DesignImage returns a
+          // Positioned, and wrapping one detaches it from the Stack and
+          // throws "Incorrect use of ParentDataWidget", an error that still
+          // renders plausibly enough to survive a pixel diff.
+          top: top + 46 * (1 - Curves.easeOutCubic.transform(_phase(t, start))),
+          width: w,
+          height: h,
+          opacity: _phase(t, start, 0.22),
+        ),
+      // Last, and with a little overshoot — the sparkle is the app's own
+      // mark for "the AI did something", and it is the beat the whole
+      // entrance lands on. It keeps a slow pulse afterwards while the screen
+      // is standing in for a wait.
+      _Art(
+        asset: 'spark_star.png',
+        left: 9 - 4 * breath,
+        top: 766 - 30 * (1 - spark) - 6 * breath,
+        width: 61.67 * (0.6 + 0.4 * spark),
+        height: 61.67 * (0.6 + 0.4 * spark),
+        opacity: _phase(t, 0.72, 0.2),
+      ),
+    ];
+    final brand = <Widget>[
+      // The wordmark leads, because it is the one thing on this screen that
+      // says which app just opened.
+      _Art(
+        asset: 'logo_carbsai.png',
+        left: 133,
+        top: 156 - 14 * (1 - wordmark),
+        width: 162,
+        height: 54,
+        opacity: wordmark,
+      ),
+      _Headline(reveal: headline, pill: pill),
+    ];
+
+    if (DesignSpread.wanted(context)) return _wide(brand, cluster);
     return DesignCanvas(
       background: AppColors.background,
       // Full-bleed artwork: the collage is designed to run off the frame.
       fit: DesignFit.cover,
       children: [
-        for (final (asset, left, top, w, h, start) in splashStickers)
-          _Art(
-            asset: asset,
-            left: left,
-            // Rises into place. Animating `top` rather than wrapping the image
-            // in a Transform is not a shortcut — DesignImage returns a
-            // Positioned, and wrapping one detaches it from the Stack and
-            // throws "Incorrect use of ParentDataWidget", an error that still
-            // renders plausibly enough to survive a pixel diff.
-            top:
-                top +
-                46 * (1 - Curves.easeOutCubic.transform(_phase(t, start))),
-            width: w,
-            height: h,
-            opacity: _phase(t, start, 0.22),
+        // The phone's own order: stickers, wordmark, spark, headline.
+        ...cluster.take(splashStickers.length),
+        brand.first,
+        cluster.last,
+        brand.last,
+      ],
+    );
+  }
+
+  /// The open iPhone Duo's window, status column set aside.
+  static const double _wideWidth = 926;
+  static const double _wideHeight = 714;
+
+  /// The collage's box on the phone artboard: x 0..428, y 590..926.
+  static const double _clusterTop = 590;
+  static const double _clusterHeight = DesignCanvas.designHeight - _clusterTop;
+
+  /// Splash on a window wider than tall. The phone composition — wordmark at
+  /// the top, collage along the bottom — drawn on the open Duo was a phone's
+  /// worth of splash in the middle of a black screen. Here the wordmark and
+  /// headline are centred in the left half and the collage rises from the
+  /// bottom of the right, at the same timing.
+  Widget _wide(List<Widget> brand, List<Widget> cluster) {
+    // The wordmark and headline span y 142..310 on the phone; centred here.
+    const brandShift = (_wideHeight - (142 + 310)) / 2;
+    return DesignCanvas(
+      background: AppColors.background,
+      fit: DesignFit.cover,
+      width: _wideWidth,
+      height: _wideHeight,
+      children: [
+        Positioned(
+          left: 233 - DesignCanvas.designWidth / 2,
+          top: brandShift,
+          width: DesignCanvas.designWidth,
+          height: DesignCanvas.designHeight,
+          child: Stack(clipBehavior: Clip.none, children: brand),
+        ),
+        Positioned(
+          left: _wideWidth / 2,
+          top: 0,
+          width: _wideWidth / 2,
+          height: _wideHeight,
+          child: FittedBox(
+            fit: BoxFit.contain,
+            alignment: Alignment.bottomCenter,
+            child: SizedBox(
+              width: DesignCanvas.designWidth,
+              height: _clusterHeight,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    left: 0,
+                    top: -_clusterTop,
+                    width: DesignCanvas.designWidth,
+                    height: DesignCanvas.designHeight,
+                    child: Stack(clipBehavior: Clip.none, children: cluster),
+                  ),
+                ],
+              ),
+            ),
           ),
-        // The wordmark leads, because it is the one thing on this screen that
-        // says which app just opened.
-        _Art(
-          asset: 'logo_carbsai.png',
-          left: 133,
-          top: 156 - 14 * (1 - wordmark),
-          width: 162,
-          height: 54,
-          opacity: wordmark,
         ),
-        // Last, and with a little overshoot — the sparkle is the app's own
-        // mark for "the AI did something", and it is the beat the whole
-        // entrance lands on. It keeps a slow pulse afterwards while the screen
-        // is standing in for a wait.
-        _Art(
-          asset: 'spark_star.png',
-          left: 9 - 4 * breath,
-          top: 766 - 30 * (1 - spark) - 6 * breath,
-          width: 61.67 * (0.6 + 0.4 * spark),
-          height: 61.67 * (0.6 + 0.4 * spark),
-          opacity: _phase(t, 0.72, 0.2),
-        ),
-        _Headline(reveal: headline, pill: pill),
       ],
     );
   }

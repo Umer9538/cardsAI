@@ -22,6 +22,10 @@ Future<void> showActivitySheet(
 }) {
   return showModalBottomSheet<void>(
     context: context,
+    // Placed inside the safe area, so on the iPhone Duo the sheet keeps
+    // clear of the status column itself and its own SafeArea adds no dead
+    // 84pt strip down the right of a sheet nowhere near it.
+    useSafeArea: true,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
     builder: (context) => _ActivitySheet(existing: existing),

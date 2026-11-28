@@ -189,6 +189,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _pickGender() async {
     final picked = await showModalBottomSheet<Gender>(
       context: context,
+    // Placed inside the safe area, so on the iPhone Duo the sheet keeps
+    // clear of the status column itself and its own SafeArea adds no dead
+    // 84pt strip down the right of a sheet nowhere near it.
+    useSafeArea: true,
       backgroundColor: AppColors.inkMuted,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),

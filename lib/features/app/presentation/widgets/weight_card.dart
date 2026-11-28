@@ -228,6 +228,10 @@ class _Sparkline extends CustomPainter {
 Future<void> showWeightSheet(BuildContext context, WidgetRef ref) {
   return showModalBottomSheet<void>(
     context: context,
+    // Placed inside the safe area, so on the iPhone Duo the sheet keeps
+    // clear of the status column itself and its own SafeArea adds no dead
+    // 84pt strip down the right of a sheet nowhere near it.
+    useSafeArea: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (context) => const _WeightSheet(),

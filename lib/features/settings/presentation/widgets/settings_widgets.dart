@@ -161,7 +161,12 @@ class ConfirmDialog extends StatelessWidget {
                 Positioned.fill(
                   child: BackdropFilter(
                     filter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                    child: const ColoredBox(color: Color(0x80000000)),
+                    child: const ColoredBox(
+                      color: Color(0x80000000),
+                      // The same dimming over the Duo's status column; see
+                      // SideInsetScrim.
+                      child: SideInsetScrim(),
+                    ),
                   ),
                 ),
                 Positioned(

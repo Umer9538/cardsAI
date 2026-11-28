@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/models/models.dart';
 import '../../../core/nutrition/dish_taxonomy.dart';
 import '../../../core/providers/providers.dart';
@@ -411,6 +412,7 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final wide = DesignSpread.wanted(context);
     final isBuilding = _isBuilding;
     final isNotes = _step.kind == _Kind.notes;
 
@@ -427,6 +429,12 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
         resizeToAvoidBottomInset: true,
         body: DesignCanvas(
           background: QuizPalette.ground,
+          // A window wider than tall — the open iPhone Duo — puts the
+          // question and Next in the left column and the tiles in the right,
+          // under a progress bar across both, as the goal quiz does. The
+          // phone's Next at y=796 was a scroll below the grid there.
+          width: wide ? DesignSpread.width : DesignCanvas.designWidth,
+          height: wide ? 660 : DesignCanvas.designHeight,
           children: [
             // The bar is hidden on the build step, like onboarding's: the ring
             // is the progress there, and a full bar under a spinning ring says
@@ -434,8 +442,8 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
             if (!isBuilding)
               Positioned(
                 left: 20,
-                top: 71,
-                width: 388,
+                top: wide ? 40 : 71,
+                width: wide ? DesignSpread.width - 40 : 388,
                 height: 16,
                 child: QuizProgress(
                   fraction: (_index + 1) / _steps.length,
@@ -445,18 +453,18 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
             if (!isBuilding)
               Positioned(
                 left: 20,
-                top: 96,
+                top: wide ? 65 : 96,
                 child: QuizTextButton(label: 'Back', onTap: _back),
               ),
             if (!isBuilding)
               Positioned(
                 right: 20,
-                top: 96,
+                top: wide ? 65 : 96,
                 child: QuizTextButton(label: 'Skip', onTap: _skip),
               ),
             Positioned(
               left: 20,
-              top: 148,
+              top: wide ? 150 : 148,
               width: 388,
               height: 84,
               child: QuizFade(
@@ -472,7 +480,7 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
             ),
             Positioned(
               left: 20,
-              top: 238,
+              top: wide ? 240 : 238,
               width: 388,
               height: 50,
               child: QuizFade(
@@ -490,10 +498,10 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
             // tiles with their shadows needs the room, and there is no running
             // estimate here to share it with. The CTA at 796 still clears it.
             Positioned(
-              left: 20,
-              top: 312,
+              left: wide ? DesignSpread.column + 20 : 20,
+              top: wide ? 100 : 312,
               width: 388,
-              height: 470,
+              height: wide ? 540 : 470,
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 260),
                 // Top, not centre. AnimatedSwitcher's default layout centres
@@ -524,7 +532,7 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
             if (!isBuilding)
               Positioned(
                 left: 20,
-                top: 796,
+                top: wide ? 560 : 796,
                 width: 388,
                 height: 58,
                 child: StickerButton(

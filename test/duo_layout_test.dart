@@ -10,7 +10,13 @@ import 'package:carbsai/features/auth/presentation/login_screen.dart';
 import 'package:carbsai/features/auth/presentation/sign_up_screen.dart';
 import 'package:carbsai/features/auth/presentation/widgets/auth_widgets.dart';
 import 'package:carbsai/features/onboarding/presentation/how_it_works_screen.dart';
+import 'package:carbsai/features/diets/presentation/taste_quiz_screen.dart';
+import 'package:carbsai/features/onboarding/presentation/onboarding_quiz_screen.dart';
 import 'package:carbsai/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:carbsai/features/settings/presentation/legal_content.dart';
+import 'package:carbsai/features/settings/presentation/legal_page_screen.dart';
+import 'package:carbsai/features/settings/presentation/widgets/settings_widgets.dart';
+import 'package:carbsai/features/splash/presentation/splash_screen.dart';
 import 'package:carbsai/core/models/models.dart';
 import 'package:carbsai/data/local/seed_data.dart';
 import 'package:carbsai/features/premium/presentation/premium_offer_screen.dart';
@@ -442,6 +448,97 @@ void main() {
     final first = tester.getRect(find.text(plans[0].name).first);
     final second = tester.getRect(find.text(plans[1].name).first);
     expect(second.left, greaterThan(first.right));
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final (name, screen, question, button) in [
+    ('goal quiz', const OnboardingQuizScreen(), 'What brings you here?',
+        'Continue'),
+    ('taste quiz', const TasteQuizScreen(), 'Tap what looks good', 'Next'),
+  ]) {
+    testWidgets('the $name on the open Duo puts the answers beside the question',
+        (tester) async {
+      const size = Size(951, 669);
+      await pump(tester, screen, size: size, right: 84, bottom: 34);
+      final q = tester.getRect(find.text(question));
+      final b = tester.getRect(find.text(button));
+      expect(b.bottom, lessThanOrEqualTo(size.height),
+          reason: '$button is below the fold');
+      expect(b.left, lessThan(q.right),
+          reason: '$button should sit in the question\'s column');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('the splash on the open Duo fills the display', (tester) async {
+    const size = Size(951, 669);
+    await pump(tester, const SplashScreen(), size: size, right: 84, bottom: 34);
+    await tester.pump(const Duration(seconds: 2));
+    final drawn = tester.getRect(find.byType(DesignCanvas).first);
+    expect(drawn.width, greaterThan(size.width - 84 - 1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a policy on the open Duo reads in two columns', (tester) async {
+    const size = Size(951, 669);
+    await pump(
+      tester,
+      const LegalPageScreen(title: 'Privacy Policy', blocks: privacyPolicy),
+      size: size,
+      right: 84,
+      bottom: 34,
+    );
+    final texts = find.descendant(
+      of: find.byType(DesignCanvas).first,
+      matching: find.byType(Text),
+    );
+    final lefts = {
+      for (final e in texts.evaluate())
+        (tester.getRect(find.byWidget(e.widget)).left / 100).floor(),
+    };
+    expect(lefts.length, greaterThanOrEqualTo(2),
+        reason: 'the text should start in two places across the display');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a dialog on the open Duo dims the status column too', (
+    tester,
+  ) async {
+    const size = Size(951, 669);
+    await pump(
+      tester,
+      const Scaffold(
+        body: DesignCanvas(
+          background: Colors.black,
+          children: [ConfirmDialog(title: 'Sure?', body: 'Really.', primaryLabel: 'Yes')],
+        ),
+      ),
+      size: size,
+      right: 84,
+      bottom: 34,
+    );
+    final strip = find.byWidgetPredicate(
+      (w) => w is ColoredBox && w.color == const Color(0x80000000),
+    );
+    final rects = [for (final e in strip.evaluate()) tester.getRect(find.byWidget(e.widget))];
+    expect(rects.any((r) => r.right >= size.width - 1 && r.left >= size.width - 85),
+        isTrue, reason: 'nothing dims the strip under the clock');
+  });
+
+  testWidgets('a dialog on a phone adds nothing beside the canvas', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const Scaffold(
+        body: DesignCanvas(
+          background: Colors.black,
+          children: [ConfirmDialog(title: 'Sure?', body: 'Really.', primaryLabel: 'Yes')],
+        ),
+      ),
+      size: const Size(393, 852),
+      bottom: 34,
+    );
     expect(tester.takeException(), isNull);
   });
 }

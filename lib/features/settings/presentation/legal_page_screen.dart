@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../premium/presentation/widgets/premium_widgets.dart';
@@ -56,13 +59,59 @@ class LegalPageScreen extends StatelessWidget {
   /// wraps at around 46, and the old figure only looked right because the
   /// original copy was made of short lines. Rewriting the policy into real
   /// paragraphs was exactly the case it got wrong.
-  double get _contentHeight {
-    var h = 147.0;
-    for (final b in blocks) {
-      h += b.isHeading ? 33 : 22.0 * (1 + b.text.length ~/ 44) + 12;
+  double get _contentHeight => 147.0 + _height(blocks) + 120;
+
+  static double _blockHeight(LegalBlock b) =>
+      b.isHeading ? 33 : 22.0 * (1 + b.text.length ~/ 44) + 12;
+
+  static double _height(Iterable<LegalBlock> blocks) =>
+      blocks.fold(0.0, (h, b) => h + _blockHeight(b));
+
+  /// Where a wide window's second column starts: the heading nearest the
+  /// middle of the text, so no section is split across the two columns.
+  int get _splitIndex {
+    final half = _height(blocks) / 2;
+    var best = blocks.length;
+    var bestDistance = double.infinity;
+    var h = 0.0;
+    for (final (i, b) in blocks.indexed) {
+      if (b.isHeading && i > 0 && (h - half).abs() < bestDistance) {
+        best = i;
+        bestDistance = (h - half).abs();
+      }
+      h += _blockHeight(b);
     }
-    return h + 120;
+    return best;
   }
+
+  /// Two columns of the same text on a window wider than tall — the open
+  /// iPhone Duo — so a policy reads like a printed page across the display
+  /// rather than a phone strip down the middle of it.
+  double get _wideHeight {
+    final split = _splitIndex;
+    return 147.0 +
+        math.max(
+          _height(blocks.take(split)),
+          _height(blocks.skip(split)),
+        ) +
+        120;
+  }
+
+  Widget _text(Iterable<LegalBlock> blocks) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (final (i, block) in blocks.indexed) ...[
+        if (i > 0) SizedBox(height: block.isHeading ? 12 : 8),
+        Text(
+          block.text,
+          style: block.isHeading
+              ? AppTypography.body(color: AppColors.placeholder)
+              : AppTypography.socialLabel(color: AppColors.placeholder),
+        ),
+      ],
+    ],
+  );
 
   /// Exposed so a test can check the estimate against what actually rendered.
   @visibleForTesting
@@ -80,57 +129,48 @@ class LegalPageScreen extends StatelessWidget {
       // page underneath — which it did, on the first attempt at this.
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final scale = (constraints.maxWidth / DesignCanvas.designWidth)
-              .clamp(0.0, DesignCanvas.defaultMaxScale);
+          final wide = DesignSpread.wanted(context);
+          final canvasWidth = DesignSpread.pageWidth(context);
+          // The bar's canvas scales exactly as the page's does, so the title
+          // sits over the text on every width; the side insets come off first
+          // because the canvas keeps clear of them (zero on a phone).
+          final scale =
+              ((constraints.maxWidth -
+                          DesignCanvas.sideInsets(context).horizontal) /
+                      canvasWidth)
+                  .clamp(0.0, DesignCanvas.defaultMaxScale);
           final band = _barBand * scale;
 
           return Stack(
             children: [
               DesignCanvas(
                 background: AppColors.background,
-                height: _contentHeight,
+                width: canvasWidth,
+                height: wide ? _wideHeight : _contentHeight,
                 children: [
-                  Positioned(
-                    left: 20,
-                    // Below the pinned bar, where the artboard's own bar used
-                    // to be drawn as the canvas's first child.
-                    top: 147,
-                    width: 388,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (final (i, block) in blocks.indexed) ...[
-                          if (i > 0)
-                            SizedBox(height: block.isHeading ? 12 : 8),
-                          Text(
-                            block.text,
-                            style: block.isHeading
-                                ? AppTypography.body(
-                                    color: AppColors.placeholder,
-                                  )
-                                : AppTypography.socialLabel(
-                                    color: AppColors.placeholder,
-                                  ),
-                          ),
-                        ],
-                      ],
+                  if (wide) ...[
+                    Positioned(
+                      left: 20,
+                      top: 147,
+                      width: 388,
+                      child: _text(blocks.take(_splitIndex)),
                     ),
-                  ),
+                    Positioned(
+                      left: DesignSpread.column + 20,
+                      top: 147,
+                      width: 388,
+                      child: _text(blocks.skip(_splitIndex)),
+                    ),
+                  ] else
+                    Positioned(
+                      left: 20,
+                      top: 147,
+                      width: 388,
+                      child: _text(blocks),
+                    ),
                 ],
               ),
 
-              // Pinned to the viewport, not carried by the canvas.
-              //
-              // These documents run to several screens, and the bar scrolled
-              // away with everything else — so the only way back was the
-              // system gesture, or scrolling all the way up again. The privacy
-              // policy is exactly the screen someone opens, reads a paragraph
-              // of, and wants to leave. Same debt the floating tab bar charges,
-              // at the other end of the screen.
-              //
-              // On a fading band so the text passes behind it rather than
-              // through the glyph.
               Positioned(
                 left: 0,
                 right: 0,
@@ -160,6 +200,7 @@ class LegalPageScreen extends StatelessWidget {
                 height: band,
                 child: DesignCanvas(
                   background: Colors.transparent,
+                  width: canvasWidth,
                   height: _barBand,
                   children: [PremiumTopBar(title: title, onBack: onBack)],
                 ),

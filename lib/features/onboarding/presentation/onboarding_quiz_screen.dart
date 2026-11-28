@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/models/models.dart';
 import '../../../core/nutrition/target_calculator.dart';
 import '../../../core/providers/providers.dart';
@@ -172,6 +173,15 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
   Widget build(BuildContext context) {
     final isPlan = _step == _Step.plan;
     final isBuilding = _step == _Step.building;
+    final estimating = _answers.canEstimate && !isPlan && !isBuilding;
+
+    // A window wider than tall — the open iPhone Duo. The phone stacks the
+    // question over its answers with Continue at y=796, which on a display
+    // about 660 tall was a scroll below the cards. Here the question, the
+    // running estimate and Continue take the left column and the answers the
+    // right, under a progress bar across both.
+    final wide = DesignSpread.wanted(context);
+    const answersLeft = DesignSpread.column + 20;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
@@ -183,11 +193,13 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
         backgroundColor: QuizPalette.ground,
         body: DesignCanvas(
           background: QuizPalette.ground,
+          width: wide ? DesignSpread.width : DesignCanvas.designWidth,
+          height: wide ? _wideHeight : DesignCanvas.designHeight,
           children: [
             Positioned(
               left: 20,
-              top: 71,
-              width: 388,
+              top: wide ? 40 : 71,
+              width: wide ? DesignSpread.width - 40 : 388,
               height: 16,
               child: QuizProgress(
                 fraction: (_index + 1) / _steps.length,
@@ -197,20 +209,20 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
             if (_index > 0 && !isBuilding)
               Positioned(
                 left: 20,
-                top: 96,
+                top: wide ? 65 : 96,
                 child: QuizTextButton(label: 'Back', onTap: _back),
               ),
             if (!isPlan && !isBuilding)
               Positioned(
                 right: 20,
-                top: 96,
+                top: wide ? 65 : 96,
                 child: QuizTextButton(label: 'Skip', onTap: widget.onFinished),
               ),
             // The question moves with its answers rather than snapping while
             // the cards slide, which made the two read as separate screens.
             Positioned(
               left: 20,
-              top: 148,
+              top: wide ? 150 : 148,
               width: 388,
               height: 84,
               child: QuizFade(
@@ -226,7 +238,7 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
             ),
             Positioned(
               left: 20,
-              top: 238,
+              top: wide ? 240 : 238,
               width: 388,
               height: 50,
               child: QuizFade(
@@ -246,20 +258,20 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
             // The running estimate. It moves while you answer, so the plan
             // assembles out of your own answers rather than arriving at the end
             // as an assertion.
-            if (_answers.canEstimate && !isPlan && !isBuilding)
+            if (estimating)
               Positioned(
                 left: 0,
-                right: 0,
-                top: 296,
+                right: wide ? DesignSpread.column : 0,
+                top: wide ? 330 : 296,
                 child: Center(
                   child: QuizLiveTarget(calories: _draft.targets.calories),
                 ),
               ),
             Positioned(
-              left: 20,
-              top: _answers.canEstimate && !isPlan && !isBuilding ? 348 : 312,
+              left: wide ? answersLeft : 20,
+              top: wide ? 110 : (estimating ? 348 : 312),
               width: 388,
-              height: _answers.canEstimate && !isPlan && !isBuilding ? 374 : 410,
+              height: wide ? _wideHeight - 140 : (estimating ? 374 : 410),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 260),
                 switchInCurve: Curves.easeOutCubic,
@@ -281,7 +293,7 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
             if (!isBuilding)
               Positioned(
                 left: 20,
-                top: 796,
+                top: wide ? _wideHeight - 100 : 796,
                 width: 388,
                 height: 58,
                 child: StickerButton(
@@ -296,6 +308,9 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
       ),
     );
   }
+
+  /// The open iPhone Duo shows about 660 artboard units at once.
+  static const double _wideHeight = 660;
 
   String get _title => switch (_step) {
         _Step.motivation => 'What brings you here?',

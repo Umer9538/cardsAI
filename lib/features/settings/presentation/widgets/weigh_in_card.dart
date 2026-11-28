@@ -119,6 +119,10 @@ class _WeighInRow extends ConsumerWidget {
   Future<void> _pickDay(BuildContext context, WidgetRef ref) async {
     final chosen = await showModalBottomSheet<int>(
       context: context,
+    // Placed inside the safe area, so on the iPhone Duo the sheet keeps
+    // clear of the status column itself and its own SafeArea adds no dead
+    // 84pt strip down the right of a sheet nowhere near it.
+    useSafeArea: true,
       backgroundColor: AppColors.inkMuted,
       builder: (context) => SafeArea(
         child: Column(

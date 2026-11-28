@@ -398,3 +398,66 @@ class DesignImage extends StatelessWidget {
     );
   }
 }
+
+/// Dims the strips beside the canvas while a dialog dims the canvas itself.
+///
+/// A dialog's scrim is drawn inside its screen's [DesignCanvas], and the canvas
+/// keeps clear of the side insets — so on the iPhone Duo, whose status bar is
+/// an 84pt column down the right, the scrim stopped at the column and left a
+/// lighter strip standing beside every dialog. This draws the same dimming
+/// over just those strips, in the navigator's overlay, which is outside every
+/// canvas. The strips only ever hold the plain background, so a flat [colour]
+/// matches the blurred scrim over it exactly. Zero-width on a phone held
+/// upright, where there are no side insets.
+///
+/// Put one anywhere in a dialog's subtree; it draws nothing in place.
+class SideInsetScrim extends StatefulWidget {
+  const SideInsetScrim({super.key, this.colour = const Color(0x80000000)});
+
+  /// The dialog's own scrim colour.
+  final Color colour;
+
+  @override
+  State<SideInsetScrim> createState() => _SideInsetScrimState();
+}
+
+class _SideInsetScrimState extends State<SideInsetScrim> {
+  final _portal = OverlayPortalController();
+
+  @override
+  void initState() {
+    super.initState();
+    _portal.show();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return OverlayPortal(
+      controller: _portal,
+      overlayChildBuilder: (context) {
+        final insets = DesignCanvas.sideInsets(context);
+        return Stack(
+          children: [
+            if (insets.left > 0)
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                width: insets.left,
+                child: IgnorePointer(child: ColoredBox(color: widget.colour)),
+              ),
+            if (insets.right > 0)
+              Positioned(
+                right: 0,
+                top: 0,
+                bottom: 0,
+                width: insets.right,
+                child: IgnorePointer(child: ColoredBox(color: widget.colour)),
+              ),
+          ],
+        );
+      },
+      child: const SizedBox.shrink(),
+    );
+  }
+}

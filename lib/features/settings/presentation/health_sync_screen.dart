@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/app_toast.dart';
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/health/health_service.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
@@ -96,97 +97,116 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
     final availability = _availability;
     final ready = availability == HealthAvailability.ready;
 
+    final wide = DesignSpread.wanted(context);
+    Widget column(List<Widget> children) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
+    );
+    final control = <Widget>[
+
+      SettingsCard(
+        gap: 16,
+        children: [
+          SettingsToggleRow(
+            label: 'Write to $healthStoreName',
+            value: _on,
+            onChanged: ready && !_busy ? _toggle : null,
+          ),
+          _Body(_statusLine(availability)),
+        ],
+      ),
+      const SizedBox(height: 20),
+
+      // Only on an Android phone that has no Health Connect to write
+      // to. Saying "not available" and stopping there is what makes
+      // people think the app is broken on their phone.
+      if (availability == HealthAvailability.notInstalled ||
+          availability == HealthAvailability.needsUpdate) ...[
+        SizedBox(
+          height: 52,
+          child: PrimaryButton(
+            label: availability == HealthAvailability.needsUpdate
+                ? 'Update Health Connect'
+                : 'Get Health Connect',
+            onPressed: () =>
+                ref.read(healthServiceProvider).promptInstall(),
+          ),
+        ),
+        const SizedBox(height: 20),
+      ],
+
+      const _Heading('What gets written'),
+      const _Body(
+        'Every meal you log, with its calories, carbohydrates, '
+        'protein, fat, fibre and sugar. Water, your weight, and any '
+        'exercise you log by hand. Nothing else — not your photos, '
+        'not your plans, not what you typed into the quiz.',
+      ),
+      const SizedBox(height: 16),
+      _Body(
+        'Corrections follow. Fix a portion here and the figure in '
+        '$healthStoreName is replaced, not added to. Remove a meal '
+        'here and it comes out of $healthStoreName too.',
+      ),
+      const SizedBox(height: 24),
+    ];
+    final about = <Widget>[
+      _Heading('Seeing it on a watch'),
+      _Body(
+        'Watches read $healthStoreName rather than Carbsai, so '
+        'whatever you wear picks the data up from there: '
+        '${Platform.isIOS ? "Apple Watch apps and complications that "
+            "read Health" : "Samsung Health, Fitbit, Zepp and the "
+            "other Wear OS trackers"}. Carbsai has no watch app of '
+        'its own yet.',
+      ),
+      const SizedBox(height: 24),
+
+      const _Heading('Turning it off'),
+      _Body(
+        'Nothing new is written. What is already in '
+        '$healthStoreName stays there — it is your data, in your '
+        'health app, and this app does not get to delete it. Remove '
+        'it in $healthStoreName itself, where you can see exactly '
+        'what is going.',
+      ),
+      const SizedBox(height: 16),
+      const _Body(
+        'Carbsai never reads your health data, and nothing written '
+        'here leaves your phone.',
+      ),
+    ];
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: DesignCanvas(
         background: AppColors.background,
+        width: wide ? DesignSpread.width : DesignCanvas.designWidth,
         // Generous: the body copy is the point of this screen and a short
         // canvas clips the last paragraph, which is the one about what turning
-        // it off does not undo.
-        height: 1180,
+        // it off does not undo. On a window wider than tall — the open iPhone
+        // Duo — the switch and what it writes take the left column and the
+        // watch and turning it off the right, so it is one screen, not a
+        // scroll.
+        height: wide ? 760 : 1180,
         children: [
           PremiumTopBar(title: healthStoreName, onBack: widget.onBack),
-          Positioned(
-            left: 20,
-            top: 147,
-            width: 388,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SettingsCard(
-                  gap: 16,
-                  children: [
-                    SettingsToggleRow(
-                      label: 'Write to $healthStoreName',
-                      value: _on,
-                      onChanged: ready && !_busy ? _toggle : null,
-                    ),
-                    _Body(_statusLine(availability)),
-                  ],
-                ),
-                const SizedBox(height: 20),
-
-                // Only on an Android phone that has no Health Connect to write
-                // to. Saying "not available" and stopping there is what makes
-                // people think the app is broken on their phone.
-                if (availability == HealthAvailability.notInstalled ||
-                    availability == HealthAvailability.needsUpdate) ...[
-                  SizedBox(
-                    height: 52,
-                    child: PrimaryButton(
-                      label: availability == HealthAvailability.needsUpdate
-                          ? 'Update Health Connect'
-                          : 'Get Health Connect',
-                      onPressed: () =>
-                          ref.read(healthServiceProvider).promptInstall(),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                ],
-
-                const _Heading('What gets written'),
-                const _Body(
-                  'Every meal you log, with its calories, carbohydrates, '
-                  'protein, fat, fibre and sugar. Water, your weight, and any '
-                  'exercise you log by hand. Nothing else — not your photos, '
-                  'not your plans, not what you typed into the quiz.',
-                ),
-                const SizedBox(height: 16),
-                _Body(
-                  'Corrections follow. Fix a portion here and the figure in '
-                  '$healthStoreName is replaced, not added to. Remove a meal '
-                  'here and it comes out of $healthStoreName too.',
-                ),
-                const SizedBox(height: 24),
-
-                _Heading('Seeing it on a watch'),
-                _Body(
-                  'Watches read $healthStoreName rather than Carbsai, so '
-                  'whatever you wear picks the data up from there: '
-                  '${Platform.isIOS ? "Apple Watch apps and complications that "
-                      "read Health" : "Samsung Health, Fitbit, Zepp and the "
-                      "other Wear OS trackers"}. Carbsai has no watch app of '
-                  'its own yet.',
-                ),
-                const SizedBox(height: 24),
-
-                const _Heading('Turning it off'),
-                _Body(
-                  'Nothing new is written. What is already in '
-                  '$healthStoreName stays there — it is your data, in your '
-                  'health app, and this app does not get to delete it. Remove '
-                  'it in $healthStoreName itself, where you can see exactly '
-                  'what is going.',
-                ),
-                const SizedBox(height: 16),
-                const _Body(
-                  'Carbsai never reads your health data, and nothing written '
-                  'here leaves your phone.',
-                ),
-              ],
+          if (wide) ...[
+            Positioned(left: 20, top: 147, width: 388, child: column(control)),
+            Positioned(
+              left: DesignSpread.column + 20,
+              top: 147,
+              width: 388,
+              child: column(about),
             ),
-          ),
+          ] else
+            Positioned(
+              left: 20,
+              top: 147,
+              width: 388,
+              child: column([...control, ...about]),
+            ),
         ],
       ),
     );

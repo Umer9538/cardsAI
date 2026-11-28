@@ -353,6 +353,10 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
   Future<void> _editNote() async {
     final note = await showModalBottomSheet<String>(
       context: context,
+    // Placed inside the safe area, so on the iPhone Duo the sheet keeps
+    // clear of the status column itself and its own SafeArea adds no dead
+    // 84pt strip down the right of a sheet nowhere near it.
+    useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => _NoteSheet(initial: _hint),
@@ -631,7 +635,10 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => setState(() => _choosingSource = false),
-                  child: const ColoredBox(color: Color(0x99000000)),
+                  child: const ColoredBox(
+                    color: Color(0x99000000),
+                    child: SideInsetScrim(colour: Color(0x99000000)),
+                  ),
                 ),
               ),
               // No height: the sheet is ours, not the artboard's, so it sizes
