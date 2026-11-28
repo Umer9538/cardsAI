@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../auth/presentation/widgets/auth_widgets.dart';
 import '../../premium/presentation/widgets/premium_widgets.dart';
@@ -44,10 +45,10 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   /// fields; this adds the one it is missing rather than failing at the server.
   Future<void> _save() async {
     setState(() {
-      _currentError =
-          _current.text.isEmpty ? 'Enter your current password' : null;
-      _passwordError =
-          _password.text.isEmpty ? 'Enter a new password' : null;
+      _currentError = _current.text.isEmpty
+          ? 'Enter your current password'
+          : null;
+      _passwordError = _password.text.isEmpty ? 'Enter a new password' : null;
       _confirmError = _confirm.text != _password.text
           ? 'Passwords do not match'
           : (_confirm.text.isEmpty ? 'Confirm your new password' : null);
@@ -73,7 +74,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
         final message = controller.errorMessage;
         // A rejected re-authentication belongs under the current-password
         // field; anything else is about the new one.
-        final aboutCurrent = code == 'wrong-password' ||
+        final aboutCurrent =
+            code == 'wrong-password' ||
             code == 'invalid-credential' ||
             code == 'requires-recent-login';
         _currentError = aboutCurrent ? message : null;
@@ -106,8 +108,10 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       // the button is always reachable.
       resizeToAvoidBottomInset: true,
       body: DesignCanvas(
+        width: DesignSpread.pageWidth(context),
         background: AppColors.background,
-        children: [
+        height: DesignSpread.wanted(context) ? 660 : DesignCanvas.designHeight,
+        children: DesignSpread.page(context, splitAt: 254, [
           PremiumTopBar(title: 'Change Password', onBack: widget.onBack),
           // The artboard puts New Password at 155 and Confirm at 254. Current
           // Password takes the first slot and the other two shift down by the
@@ -157,11 +161,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             top: 810,
             width: 388,
             height: 50,
-            child: PrimaryButton(
-              label: 'Save',
-              onPressed: _save,
-              busy: busy,
-            ),
+            child: PrimaryButton(label: 'Save', onPressed: _save, busy: busy),
           ),
           if (_success)
             ConfirmDialog(
@@ -170,7 +170,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
               primaryLabel: 'Go Back',
               onPrimary: widget.onDone,
             ),
-        ],
+        ]),
       ),
     );
   }

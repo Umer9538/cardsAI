@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/notifications/notification_category.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
@@ -33,14 +34,19 @@ class NotificationSettingsScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: DesignCanvas(
+        width: DesignSpread.pageWidth(context),
         background: AppColors.background,
         // Taller than the artboard: three cards of their own height cannot
         // all be pinned, so they stack in a column and the canvas scrolls to
         // fit. Taller again once the reminder times are showing. Generous on
         // purpose — surplus is background, whereas a short canvas clips the
         // last row.
-        height: remindersOn ? 1460 : 1080,
-        children: [
+        height: DesignSpread.wanted(context)
+            ? 760
+            : remindersOn
+            ? 1460
+            : 1080,
+        children: DesignSpread.page(context, splitAt: 365, [
           PremiumTopBar(title: 'Notification', onBack: onBack),
           Positioned(
             left: 20,
@@ -61,11 +67,11 @@ class NotificationSettingsScreen extends ConsumerWidget {
                     // OS silently drops every one.
                     onChanged: category == NotificationCategory.mealReminders
                         ? (v) => ref
-                            .read(mealRemindersProvider)
-                            .setEnabled(enabled: v)
+                              .read(mealRemindersProvider)
+                              .setEnabled(enabled: v)
                         : (v) => ref
-                            .read(notificationSettingsRepositoryProvider)
-                            .setEnabled(category.key, enabled: v),
+                              .read(notificationSettingsRepositoryProvider)
+                              .setEnabled(category.key, enabled: v),
                   ),
               ],
             ),
@@ -99,7 +105,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
-        ],
+        ]),
       ),
     );
   }

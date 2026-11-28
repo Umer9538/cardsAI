@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
@@ -155,7 +156,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       final height = double.tryParse(_height.text.trim());
       final weight = double.tryParse(_weight.text.trim());
 
-      await ref.read(profileRepositoryProvider).save(
+      await ref
+          .read(profileRepositoryProvider)
+          .save(
             current.copyWith(
               name: _name.text.trim(),
               // Deliberately not written — the field is read-only and the
@@ -198,7 +201,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             for (final g in Gender.values)
               ListTile(
                 title: Text(
-                  g == Gender.unspecified ? 'Prefer not to say' : _genderLabel(g),
+                  g == Gender.unspecified
+                      ? 'Prefer not to say'
+                      : _genderLabel(g),
                   style: AppTypography.body(),
                 ),
                 trailing: g == _genderValue
@@ -272,8 +277,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       // the button is always reachable.
       resizeToAvoidBottomInset: true,
       body: DesignCanvas(
+        width: DesignSpread.pageWidth(context),
         background: AppColors.background,
-        children: [
+        height: DesignSpread.wanted(context) ? 660 : DesignCanvas.designHeight,
+        children: DesignSpread.page(context, splitAt: 483, [
           PremiumTopBar(title: 'My Profile', onBack: widget.onBack),
           DesignImage(
             asset: profile?.avatar ?? 'assets/images/app/avatar.png',
@@ -348,8 +355,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               label: 'Height ($_heightUnit)',
               hint: _units.isMetric ? '175' : '69',
               controller: _height,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               // A letter cannot be typed, so "188gjfiv" cannot happen and
               // never has to be rejected afterwards.
               inputFormatters: [
@@ -366,8 +374,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               label: 'Weight ($_weightUnit)',
               hint: _units.isMetric ? '72' : '159',
               controller: _weight,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                 LengthLimitingTextInputFormatter(5),
@@ -394,7 +403,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               onPressed: _busy ? null : _save,
             ),
           ),
-        ],
+        ]),
       ),
     );
   }

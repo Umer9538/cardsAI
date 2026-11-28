@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
@@ -37,13 +38,17 @@ class PaymentMethodScreen extends ConsumerWidget {
     final plan = subscription.plan;
     // Cancelling is not something an app is allowed to do — the store owns it.
     // The repository says so by failing, and that message is the instruction.
-    final notice = ref.read(subscriptionControllerProvider.notifier).errorMessage;
+    final notice = ref
+        .read(subscriptionControllerProvider.notifier)
+        .errorMessage;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: DesignCanvas(
+        width: DesignSpread.pageWidth(context),
         background: AppColors.background,
-        children: [
+        height: DesignSpread.wanted(context) ? 660 : DesignCanvas.designHeight,
+        children: DesignSpread.page(context, splitAt: 760, [
           PremiumTopBar(title: 'Subscription', onBack: onBack),
 
           Positioned(
@@ -52,10 +57,7 @@ class PaymentMethodScreen extends ConsumerWidget {
             width: 388,
             child: SettingsCard(
               children: [
-                _Row(
-                  label: 'Plan',
-                  value: plan?.name ?? 'Free',
-                ),
+                _Row(label: 'Plan', value: plan?.name ?? 'Free'),
                 _Row(
                   label: 'Status',
                   value: switch (subscription.status) {
@@ -90,10 +92,10 @@ class PaymentMethodScreen extends ConsumerWidget {
             child: Text(
               subscription.isActive
                   ? 'Billing is handled by the App Store or Google Play. To '
-                      'change your payment method, open your store account '
-                      'settings.'
+                        'change your payment method, open your store account '
+                        'settings.'
                   : 'Upgrade to unlock more scans, full nutrient analysis and '
-                      'premium diet plans.',
+                        'premium diet plans.',
               style: AppTypography.socialLabel(color: AppColors.placeholder),
             ),
           ),
@@ -121,8 +123,9 @@ class PaymentMethodScreen extends ConsumerWidget {
                     busy: busy,
                     cancelled:
                         subscription.status == SubscriptionStatus.cancelled,
-                    onCancel: () =>
-                        ref.read(subscriptionControllerProvider.notifier).cancel(),
+                    onCancel: () => ref
+                        .read(subscriptionControllerProvider.notifier)
+                        .cancel(),
                   )
                 : PrimaryButton(
                     label: 'Upgrade to Premium',
@@ -130,7 +133,7 @@ class PaymentMethodScreen extends ConsumerWidget {
                     busy: busy,
                   ),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -199,7 +202,8 @@ class _CancelButtonState extends State<_CancelButton> {
         if (_confirming)
           ConfirmDialog(
             title: 'Cancel your \nsubscription?',
-            body: 'You will keep premium access until the end of the period '
+            body:
+                'You will keep premium access until the end of the period '
                 'you have already paid for.',
             secondaryLabel: 'Keep It',
             primaryLabel: 'Cancel It',

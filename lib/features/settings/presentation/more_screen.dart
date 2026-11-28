@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../premium/presentation/widgets/premium_widgets.dart';
 import 'widgets/settings_widgets.dart';
@@ -33,8 +34,10 @@ class _MoreScreenState extends State<MoreScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: DesignCanvas(
+        width: DesignSpread.pageWidth(context),
         background: AppColors.background,
-        children: [
+        height: DesignSpread.wanted(context) ? 660 : DesignCanvas.designHeight,
+        children: DesignSpread.page(context, splitAt: 342, [
           PremiumTopBar(title: 'More', onBack: widget.onBack),
           Positioned(
             left: 20,
@@ -50,7 +53,10 @@ class _MoreScreenState extends State<MoreScreen> {
                   label: 'Privacy Policy',
                   onTap: () => widget.onOpen?.call('privacy'),
                 ),
-                SettingsRow(label: 'Help', onTap: () => widget.onOpen?.call('help')),
+                SettingsRow(
+                  label: 'Help',
+                  onTap: () => widget.onOpen?.call('help'),
+                ),
               ],
             ),
           ),
@@ -70,14 +76,15 @@ class _MoreScreenState extends State<MoreScreen> {
           if (_confirming)
             ConfirmDialog(
               title: 'Are you sure you want \nto delete account?',
-              body: 'Permanently remove your data and close your Carbs AI '
+              body:
+                  'Permanently remove your data and close your Carbs AI '
                   'account.',
               secondaryLabel: 'Cancel',
               primaryLabel: 'Delete',
               onSecondary: () => setState(() => _confirming = false),
               onPrimary: widget.onDelete,
             ),
-        ],
+        ]),
       ),
     );
   }

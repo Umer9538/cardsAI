@@ -12,6 +12,8 @@ import 'package:carbsai/features/onboarding/presentation/onboarding_screen.dart'
 import 'package:carbsai/core/models/models.dart';
 import 'package:carbsai/data/local/seed_data.dart';
 import 'package:carbsai/features/scan/presentation/describe_meal_screen.dart';
+import 'package:carbsai/features/settings/presentation/change_password_screen.dart';
+import 'package:carbsai/features/settings/presentation/profile_screen.dart';
 import 'package:carbsai/features/settings/presentation/settings_screen.dart';
 import 'package:carbsai/features/scan/presentation/food_search_screen.dart';
 import 'package:carbsai/features/scan/presentation/scan_result_screen.dart';
@@ -356,5 +358,35 @@ void main() {
     expect(logOut.bottom, lessThan(size.height / 2),
         reason: 'Log Out should be near the top, not below the fold');
     expect(tester.takeException(), isNull);
+  });
+
+  for (final (name, screen, left, right) in [
+    ('change password', const ChangePasswordScreen(), 'Current Password',
+        'Save'),
+    ('profile', const ProfileScreen(), 'Name', 'Save'),
+  ]) {
+    testWidgets('$name on the open Duo is two columns, all on the glass', (
+      tester,
+    ) async {
+      const size = Size(951, 669);
+      await pump(tester, screen, size: size, right: 84, bottom: 34);
+      final a = tester.getRect(find.text(left));
+      final b = tester.getRect(find.text(right));
+      expect(b.left, greaterThan(a.right),
+          reason: '$right should be in the right column');
+      expect(b.bottom, lessThanOrEqualTo(size.height),
+          reason: '$right is below the fold');
+      expect(b.right, lessThanOrEqualTo(size.width - 84));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a page on a phone is unchanged', (tester) async {
+    await pump(tester, const ChangePasswordScreen(),
+        size: const Size(393, 852), bottom: 34);
+    final current = tester.getRect(find.text('Current Password'));
+    final save = tester.getRect(find.text('Save'));
+    expect(save.top, greaterThan(current.bottom + 300),
+        reason: 'the phone keeps Save at the bottom of the artboard');
   });
 }

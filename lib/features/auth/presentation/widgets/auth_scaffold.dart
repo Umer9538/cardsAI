@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -124,10 +122,7 @@ class AuthScaffold extends StatelessWidget {
 
   /// Whether every child is a plain positioned box, which is what the wide
   /// layout knows how to restack. Anything else keeps the phone layout.
-  bool get _stackable => children.every(
-    (c) =>
-        c is Positioned && c.left != null && c.top != null && c.width != null,
-  );
+  bool get _stackable => DesignSpread.stackable(children);
 
   /// A sign-in screen on a window wider than tall — the open iPhone Duo.
   ///
@@ -140,31 +135,6 @@ class AuthScaffold extends StatelessWidget {
   /// phone's own spacing. Stacked, not positioned, so an error line or the
   /// password guide pushes the button down instead of drawing under it.
   Widget _wide() {
-    final boxes = [...children.cast<Positioned>()]
-      ..sort((a, b) => a.top!.compareTo(b.top!));
-    final column = <Widget>[];
-    for (final (i, box) in boxes.indexed) {
-      if (i > 0) {
-        final before = boxes[i - 1];
-        column.add(
-          SizedBox(
-            height: i == 1 || before.height == null
-                ? 32
-                : math.max(0, box.top! - before.top! - before.height!),
-          ),
-        );
-      }
-      column.add(
-        Padding(
-          padding: EdgeInsets.only(left: box.left! - 20),
-          child: SizedBox(
-            width: box.width,
-            height: box.height,
-            child: box.child,
-          ),
-        ),
-      );
-    }
     final rise = wideHeight - DesignCanvas.designHeight;
 
     return DesignCanvas(
@@ -211,11 +181,9 @@ class AuthScaffold extends StatelessWidget {
           left: DesignSpread.column + 20,
           top: 135,
           width: 388,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: column,
-          ),
+          // The form, then the button 32 below it rather than across the
+          // phone's empty middle, then the rest at the phone's spacing.
+          child: DesignSpread.restack(children.cast<Positioned>()),
         ),
         // The dialog fills whatever stack it is given, so on the spread its
         // scrim covers both columns; its card keeps the phone's position.

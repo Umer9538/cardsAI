@@ -1882,9 +1882,13 @@ Google and Apple right — Log In was below the fold there), the other sign-in s
 (`AuthScaffold` restacks a screen's positioned children down the right column with the
 button 32 under the form, and puts the title over the splash stickers on the left),
 Analysis and Settings (`DesignSpread`), and Diets (a two-column grid of plan cards).
-`ConfirmDialog` centres its card on a canvas wider than the phone. Still a centred
-column: splash, the settings pages, premium, diet detail, notifications, favourites,
-the quiz and taste quiz, and the sheets.
+`ConfirmDialog` centres its card on a canvas wider than the phone. The pages under
+Settings — profile, change password, notifications, subscription, More — go through
+`DesignSpread.page`: each names the y its content splits at, and both columns are
+`DesignSpread.restack`ed from under the top bar, so a button lands under its section
+(`restack` is also what `AuthScaffold` uses; a `DesignImage` counts as a box). Still a
+centred column: splash, Apple Health, the legal pages, premium, diet detail, the
+notification list, favourites, the quiz and taste quiz, and the sheets.
 
 - **Keep the phone's numbers.** A wide layout reuses the phone's widgets and offsets;
   it moves blocks, it does not redraw them, so a change to the phone layout is a change
