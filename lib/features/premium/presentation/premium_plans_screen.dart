@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
@@ -29,8 +30,13 @@ class PremiumPlansScreen extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: AppColors.background,
         body: DesignCanvas(
+          width: DesignSpread.pageWidth(context),
           background: AppColors.background,
-          children: [
+          height: DesignSpread.wanted(context) ? 660 : DesignCanvas.designHeight,
+          children: DesignSpread.page(
+            context,
+            splitAt: 295,
+            [
             PremiumTopBar(title: 'Premium', onBack: onBack),
 
             // Lilac header card.
@@ -86,6 +92,7 @@ class PremiumPlansScreen extends ConsumerWidget {
               ),
             ),
           ],
+          ),
         ),
       ),
     );

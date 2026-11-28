@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/models/models.dart';
 import 'subscription_controller.dart';
 import '../../../core/theme/app_colors.dart';
@@ -72,8 +74,12 @@ class _ReviewSummaryScreenState extends ConsumerState<ReviewSummaryScreen> {
       child: Scaffold(
         backgroundColor: AppColors.background,
         body: DesignCanvas(
+          width: DesignSpread.pageWidth(context),
           background: AppColors.background,
-          children: [
+          height: DesignSpread.wanted(context)
+              ? 660
+              : DesignCanvas.designHeight,
+          children: DesignSpread.page(context, splitAt: 349, [
             PremiumTopBar(title: 'Review Summary', onBack: widget.onBack),
 
             Positioned(
@@ -152,7 +158,7 @@ class _ReviewSummaryScreenState extends ConsumerState<ReviewSummaryScreen> {
                 planName: widget.plan.name,
                 onExplore: widget.onExplore,
               ),
-          ],
+          ]),
         ),
       ),
     );
@@ -185,46 +191,62 @@ class _CongratulationDialog extends StatelessWidget {
                 child: const ColoredBox(color: Color(0x80000000)),
               ),
             ),
-            Positioned(
-              left: 20,
-              top: 332,
-              width: 388,
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 262),
-                decoration: BoxDecoration(
-                  color: AppColors.inkMuted,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.outline),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
-                  vertical: 40,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Congratulation!',
-                      style: AppTypography.cardTitle(),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      'Congrats on upgrading to the ${planName.replaceAll(' Plan', '')} '
-                      'Premium plan! Enjoy your new features.',
-                      style: AppTypography.socialLabel(),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 32),
-                    SizedBox(
-                      width: 226,
-                      child: PrimaryButton(
-                        label: 'Exploring Premium Plan',
-                        onPressed: onExplore,
+            // Centred on a canvas wider than the phone's — a two-column
+            // screen on the open iPhone Duo — rather than left in its left
+            // column; at the design's (20, 332) on a phone.
+            Positioned.fill(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final wide = box.maxWidth > DesignCanvas.designWidth + 1;
+                  return Stack(
+                    children: [
+                      Positioned(
+                        left: wide ? (box.maxWidth - 388) / 2 : 20,
+                        top: wide
+                            ? math.min(332.0, (box.maxHeight - 262) / 2)
+                            : 332,
+                        width: 388,
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 262),
+                          decoration: BoxDecoration(
+                            color: AppColors.inkMuted,
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(color: AppColors.outline),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 32,
+                            vertical: 40,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Congratulation!',
+                                style: AppTypography.cardTitle(),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 20),
+                              Text(
+                                'Congrats on upgrading to the ${planName.replaceAll(' Plan', '')} '
+                                'Premium plan! Enjoy your new features.',
+                                style: AppTypography.socialLabel(),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 32),
+                              SizedBox(
+                                width: 226,
+                                child: PrimaryButton(
+                                  label: 'Exploring Premium Plan',
+                                  onPressed: onExplore,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  );
+                },
               ),
             ),
           ],

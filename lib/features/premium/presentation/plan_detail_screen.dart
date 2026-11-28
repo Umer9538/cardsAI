@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/models/models.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -47,8 +48,13 @@ class PlanDetailScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.background,
         body: DesignCanvas(
+          width: DesignSpread.pageWidth(context),
           background: AppColors.background,
-          children: [
+          height: DesignSpread.wanted(context) ? 700 : DesignCanvas.designHeight,
+          children: DesignSpread.page(
+            context,
+            splitAt: 382,
+            [
             PremiumTopBar(title: plan.name, onBack: onBack),
             const DesignImage(
               asset: 'assets/images/premium/illus_upgrade.png',
@@ -133,6 +139,7 @@ class PlanDetailScreen extends StatelessWidget {
               ),
             ),
           ],
+          ),
         ),
       ),
     );

@@ -1,8 +1,10 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/design/design_canvas.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/auth/password_strength.dart';
@@ -191,46 +193,65 @@ class _PasswordChangedDialog extends StatelessWidget {
                 child: const ColoredBox(color: Color(0x80000000)),
               ),
             ),
-            Positioned(
-              left: 20,
-              top: 332,
-              width: 388,
-              // 262 is the artboard height and what this resolves to when the
-              // copy fits two lines. Constraining rather than fixing it lets a
-              // wider font cut wrap to three without overflowing the card.
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 262),
-                decoration: BoxDecoration(
-                  color: AppColors.inkMuted,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.outline),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
-                  vertical: 40,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Password changed',
-                      style: AppTypography.cardTitle(),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      'Your password has been updated! You can now log in '
-                      'with your new credentials.',
-                      style: AppTypography.socialLabel(),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 32),
-                    SizedBox(
-                      width: 226,
-                      child: PrimaryButton(label: 'Log In', onPressed: onLogIn),
-                    ),
-                  ],
-                ),
+            // Centred on a canvas wider than the phone's — a two-column
+            // screen on the open iPhone Duo — rather than left in its left
+            // column; at the design's (20, 332) on a phone.
+            Positioned.fill(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final wide = box.maxWidth > DesignCanvas.designWidth + 1;
+                  return Stack(
+                    children: [
+                      Positioned(
+                        left: wide ? (box.maxWidth - 388) / 2 : 20,
+                        top: wide
+                            ? math.min(332.0, (box.maxHeight - 262) / 2)
+                            : 332,
+                        width: 388,
+                        // 262 is the artboard height and what this resolves to when the
+                        // copy fits two lines. Constraining rather than fixing it lets a
+                        // wider font cut wrap to three without overflowing the card.
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 262),
+                          decoration: BoxDecoration(
+                            color: AppColors.inkMuted,
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(color: AppColors.outline),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 32,
+                            vertical: 40,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Password changed',
+                                style: AppTypography.cardTitle(),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 20),
+                              Text(
+                                'Your password has been updated! You can now log in '
+                                'with your new credentials.',
+                                style: AppTypography.socialLabel(),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 32),
+                              SizedBox(
+                                width: 226,
+                                child: PrimaryButton(
+                                  label: 'Log In',
+                                  onPressed: onLogIn,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ],

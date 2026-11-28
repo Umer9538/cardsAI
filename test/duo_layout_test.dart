@@ -11,6 +11,9 @@ import 'package:carbsai/features/onboarding/presentation/how_it_works_screen.dar
 import 'package:carbsai/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:carbsai/core/models/models.dart';
 import 'package:carbsai/data/local/seed_data.dart';
+import 'package:carbsai/features/premium/presentation/premium_offer_screen.dart';
+import 'package:carbsai/features/premium/presentation/premium_plans_screen.dart';
+import 'package:carbsai/features/premium/presentation/review_summary_screen.dart';
 import 'package:carbsai/features/scan/presentation/describe_meal_screen.dart';
 import 'package:carbsai/features/settings/presentation/change_password_screen.dart';
 import 'package:carbsai/features/settings/presentation/profile_screen.dart';
@@ -389,4 +392,27 @@ void main() {
     expect(save.top, greaterThan(current.bottom + 300),
         reason: 'the phone keeps Save at the bottom of the artboard');
   });
+
+  for (final (name, screen, left, right) in [
+    ('premium offer', const PremiumOfferScreen(), 'One Time Offer',
+        'Go With Premium'),
+    ('premium plans', const PremiumPlansScreen(),
+        'Take Nutrition to the Next Level', 'Annual Plan'),
+    ('review summary', ReviewSummaryScreen(plan: SubscriptionPlan.catalogue[0]),
+        'Your Plan', 'Payment Method'),
+  ]) {
+    testWidgets('$name on the open Duo is two columns, all on the glass', (
+      tester,
+    ) async {
+      const size = Size(951, 669);
+      await pump(tester, screen, size: size, right: 84, bottom: 34);
+      final a = tester.getRect(find.text(left));
+      final b = tester.getRect(find.text(right));
+      expect(b.left, greaterThan(a.right),
+          reason: '$right should be in the right column');
+      expect(b.bottom, lessThanOrEqualTo(size.height));
+      expect(b.right, lessThanOrEqualTo(size.width - 84));
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

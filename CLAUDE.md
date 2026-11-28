@@ -1887,8 +1887,16 @@ Settings — profile, change password, notifications, subscription, More — go 
 `DesignSpread.page`: each names the y its content splits at, and both columns are
 `DesignSpread.restack`ed from under the top bar, so a button lands under its section
 (`restack` is also what `AuthScaffold` uses; a `DesignImage` counts as a box). Still a
-centred column: splash, Apple Health, the legal pages, premium, diet detail, the
-notification list, favourites, the quiz and taste quiz, and the sheets.
+centred column: splash, Apple Health, the legal pages, diet detail, the notification
+list, favourites, the quiz and taste quiz, and the sheets. Premium is done: plans,
+plan detail and review summary through `DesignSpread.page`, the offer by hand (art
+left, offer right, close button in the right column's corner). The success dialogs
+in review summary and reset password centre the way `ConfirmDialog` does.
+
+**Known: a dialog's scrim does not reach the status column.** It is drawn inside the
+canvas, and the canvas stops at the side inset, so on the open Duo a lighter strip
+stays undimmed down the right edge behind every dialog. Fixing it means drawing the
+scrim outside the canvas.
 
 - **Keep the phone's numbers.** A wide layout reuses the phone's widgets and offsets;
   it moves blocks, it does not redraw them, so a change to the phone layout is a change
