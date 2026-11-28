@@ -1,0 +1,8 @@
+scanning|Point. Shoot. Counted.|Your camera reads the plate so you don’t have to.
+scan-result-filled|Every macro, in seconds|Calories, protein, carbs and fat, per item.
+home|Your day, adding up|The ring tells you what is left, not what you spent.
+analysis|See the week, not just the day|Trends, your macro split, and the days with a full picture.
+diets-all|A plan that fits the goal|Mediterranean, keto, or something shaped around you.
+diet-detail|Know what you are signing up for|Targets spelled out before you commit to a plan.
+food-search|Can’t photograph it? Search it.|A full food database, and the meals you log often.
+describe-meal|Just describe the meal|Type what you ate and Carbsai works out the rest.
