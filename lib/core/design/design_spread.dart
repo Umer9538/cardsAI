@@ -40,6 +40,34 @@ abstract final class DesignSpread {
     return usable > size.height;
   }
 
+  /// The width-derived scale a phone canvas draws at in this window.
+  static double scaleFor(BuildContext context) {
+    final usable =
+        MediaQuery.sizeOf(context).width -
+        DesignCanvas.sideInsets(context).horizontal;
+    return math.min(
+      usable / DesignCanvas.designWidth,
+      DesignCanvas.defaultMaxScale,
+    );
+  }
+
+  /// How much of a phone artboard's height this window shows at once, in
+  /// artboard units. Taken from the window, not the viewport, so a keyboard
+  /// coming up does not change it — a layout that switched shape when the
+  /// keyboard opened would rebuild the field being typed into.
+  static double visibleHeight(BuildContext context) =>
+      MediaQuery.sizeOf(context).height / scaleFor(context);
+
+  /// Whether a phone-shaped window is too short for the 926 artboard: the
+  /// folded iPhone Duo shows about 760 of it, an iPhone SE about 761. There
+  /// a screen that pins its button near the bottom of the artboard drew an
+  /// empty middle with the button below the fold, so such screens stack
+  /// their content instead and put the button under it. Every current
+  /// iPhone held upright shows the whole artboard and is not short.
+  static bool short(BuildContext context) =>
+      !wanted(context) &&
+      visibleHeight(context) < DesignCanvas.designHeight - 1;
+
   /// The spread's children.
   ///
   /// [right] holds pieces positioned in phone coordinates from [rightFrom]
@@ -94,10 +122,17 @@ abstract final class DesignSpread {
   /// Boxes that share a top are one row, side by side at their phone offsets.
   /// Every box needs `left`, `top` and `width`; [stackable] says whether a
   /// list qualifies.
+  ///
+  /// Pass the screen's [owner] context and each box keeps one identity for
+  /// the life of that screen: folding moves a field between the one column of
+  /// the folded Duo and a side column of the open one, and without it Flutter
+  /// rebuilt the field from scratch — the keyboard closed on whoever was
+  /// typing, and a revealed password hid itself again.
   static Widget restack(
     List<Positioned> boxes, {
     double gap = 32,
     double maxGap = 80,
+    BuildContext? owner,
   }) {
     final sorted = [...boxes]..sort((a, b) => a.top!.compareTo(b.top!));
     final rows = <List<Positioned>>[];
@@ -128,7 +163,13 @@ abstract final class DesignSpread {
       for (final box in row) {
         if (box.left! > x) cells.add(SizedBox(width: box.left! - x));
         cells.add(
-          SizedBox(width: box.width, height: box.height, child: box.child),
+          SizedBox(
+            width: box.width,
+            height: box.height,
+            child: owner == null
+                ? box.child
+                : KeyedSubtree(key: _keyFor(owner, box), child: box.child),
+          ),
         );
         x = box.left! + box.width!;
       }
@@ -149,6 +190,15 @@ abstract final class DesignSpread {
     );
   }
 
+  static final Expando<Map<String, GlobalKey>> _keys = Expando();
+
+  /// One key per box per screen, by where the phone puts it.
+  static GlobalKey _keyFor(BuildContext owner, Positioned box) =>
+      (_keys[owner] ??= {}).putIfAbsent(
+        '${box.left}:${box.top}',
+        GlobalKey.new,
+      );
+
   /// Whether [restack] can take these: plain positioned boxes with a left,
   /// a top and a width.
   static bool stackable(List<Widget> boxes) => boxes.every(
@@ -157,6 +207,10 @@ abstract final class DesignSpread {
   );
 
   /// A page under a top bar — the settings pages, premium — as two columns.
+  ///
+  /// On a [short] phone-shaped window the boxes are stacked in one column
+  /// instead, so a button pinned near the artboard's bottom comes up under
+  /// its section.
   ///
   /// [children] is the phone list unchanged. Its positioned boxes from the
   /// top bar down are split at [splitAt]: those above go down the left column,
@@ -173,7 +227,8 @@ abstract final class DesignSpread {
     required double splitAt,
     double top = 147,
   }) {
-    if (!wanted(context)) return children;
+    final isShort = short(context);
+    if (!wanted(context) && !isShort) return children;
     // A DesignImage positions itself when it builds, so it is a box too:
     // left as it was it stayed at the phone's coordinates and drew over
     // whatever the restacking put there — Profile's photo over its Name field.
@@ -211,6 +266,22 @@ abstract final class DesignSpread {
     if (boxes.isEmpty) return children;
 
     final first = children.indexOf(boxes.first);
+    if (isShort) {
+      // One column, stacked: the same order and spacing as the phone, with
+      // the empty middle closed so the button is on the glass.
+      return [
+        for (final c in children)
+          if (!isBox(c) && children.indexOf(c) < first) c,
+        Positioned(
+          left: 20,
+          top: boxes.map((b) => b.top!).reduce(math.min),
+          width: column - 40,
+          child: restack(boxes, owner: context),
+        ),
+        for (final c in children)
+          if (!isBox(c) && children.indexOf(c) > first) c,
+      ];
+    }
     final left = boxes.where((b) => b.top! < splitAt).toList();
     final right = boxes.where((b) => b.top! >= splitAt).toList();
     final others = [
@@ -226,18 +297,29 @@ abstract final class DesignSpread {
           left: 20,
           top: top,
           width: column - 40,
-          child: restack(left),
+          child: restack(left, owner: context),
         ),
       if (right.isNotEmpty)
         Positioned(
           left: column + 20,
           top: top,
           width: column - 40,
-          child: restack(right),
+          child: restack(right, owner: context),
         ),
       ...after,
     ];
   }
+
+  /// The artboard height for a [page] whose stacked content is known to fit
+  /// a short window: exactly what the window shows, so there is no empty
+  /// scroll below it. [wide] on a window that wants a spread, the phone's 926
+  /// otherwise. Only for pages that fit — a taller one would be cut off.
+  static double pageHeight(BuildContext context, {double wide = 660}) =>
+      wanted(context)
+      ? wide
+      : short(context)
+      ? visibleHeight(context)
+      : DesignCanvas.designHeight;
 
   /// The artboard width for [page]: two columns when the window wants them.
   static double pageWidth(BuildContext context) =>

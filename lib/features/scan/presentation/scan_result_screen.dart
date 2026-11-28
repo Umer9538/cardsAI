@@ -719,61 +719,64 @@ class _AnalysingOverlayState extends State<_AnalysingOverlay>
   Widget build(BuildContext context) {
     return ColoredBox(
       color: AppColors.background.withValues(alpha: 0.94),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: 232,
-              height: 232,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(28),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    _CapturePreview(path: widget.path),
-                    // Dimmed so the sweep reads over any photograph.
-                    const ColoredBox(color: Color(0x59121212)),
-                    AnimatedBuilder(
-                      animation: _sweep,
-                      builder: (context, _) => _Sweep(t: _sweep.value),
-                    ),
-                  ],
+      child: Padding(
+        padding: DesignCanvas.sideInsets(context),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 232,
+                height: 232,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      _CapturePreview(path: widget.path),
+                      // Dimmed so the sweep reads over any photograph.
+                      const ColoredBox(color: Color(0x59121212)),
+                      AnimatedBuilder(
+                        animation: _sweep,
+                        builder: (context, _) => _Sweep(t: _sweep.value),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 28),
-            // Crossfaded, so the line changing is not mistaken for the line
-            // being replaced by an error.
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 320),
-              child: Text(
-                _stages[_stage].$1,
-                key: ValueKey(_stage),
-                style: AppTypography.cardHeading(),
+              const SizedBox(height: 28),
+              // Crossfaded, so the line changing is not mistaken for the line
+              // being replaced by an error.
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 320),
+                child: Text(
+                  _stages[_stage].$1,
+                  key: ValueKey(_stage),
+                  style: AppTypography.cardHeading(),
+                ),
               ),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < _stages.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 260),
-                    width: i == _stage ? 22 : 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      color: i <= _stage
-                          ? AppColors.accentGreen
-                          : AppColors.outline,
-                      borderRadius: BorderRadius.circular(100),
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < _stages.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 260),
+                      width: i == _stage ? 22 : 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: i <= _stage
+                            ? AppColors.accentGreen
+                            : AppColors.outline,
+                        borderRadius: BorderRadius.circular(100),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -908,74 +911,80 @@ class _ErrorOverlay extends ConsumerWidget {
 
     return ColoredBox(
       color: AppColors.background.withValues(alpha: 0.92),
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 40),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                message,
-                style: AppTypography.body(),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 28),
-              // Premium leads; the ad is the alternative, not the headline.
-              //
-              // These were the other way round, which put "Watch an ad" as the
-              // primary action at the exact moment the app had just refused to
-              // do the thing the person opened it for. Reviewers of apps that
-              // do this describe it as extortion rather than a fair exchange —
-              // *"watch an ad to save this food" thats all I should have to
-              // say* — and the anger is specifically about an ad standing
-              // between them and a core action.
-              //
-              // Running out of scans is the paywall arriving, so the paywall is
-              // the honest first offer. The ad stays because it is a real way
-              // out for someone who will not pay, but it reads as a way out
-              // rather than a toll.
-              if (outOfScans && onUpgrade != null) ...[
-                SizedBox(
-                  width: 280,
-                  height: 50,
-                  child: PrimaryButton(
-                    label: 'Go Premium',
-                    onPressed: onUpgrade,
-                  ),
+      // The wash runs edge to edge; the message keeps clear of the side
+      // insets, or on the folded iPhone Duo a long one ran under the
+      // status-bar column.
+      child: Padding(
+        padding: DesignCanvas.sideInsets(context),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  message,
+                  style: AppTypography.body(),
+                  textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 12),
-              ],
-              if (canWatch) ...[
-                SizedBox(
-                  width: 280,
-                  height: 50,
-                  child: GhostButton(
-                    // Pluralised, because the grant is 1 now — "1 scans" is
-                    // the kind of thing people screenshot.
-                    label: AdConfig.scansPerRewardedAd == 1
-                        ? 'Or watch an ad for 1 scan'
-                        : 'Or watch an ad for '
-                              '${AdConfig.scansPerRewardedAd} scans',
-                    onPressed: busy ? null : () => _watchAd(context, ref),
+                const SizedBox(height: 28),
+                // Premium leads; the ad is the alternative, not the headline.
+                //
+                // These were the other way round, which put "Watch an ad" as the
+                // primary action at the exact moment the app had just refused to
+                // do the thing the person opened it for. Reviewers of apps that
+                // do this describe it as extortion rather than a fair exchange —
+                // *"watch an ad to save this food" thats all I should have to
+                // say* — and the anger is specifically about an ad standing
+                // between them and a core action.
+                //
+                // Running out of scans is the paywall arriving, so the paywall is
+                // the honest first offer. The ad stays because it is a real way
+                // out for someone who will not pay, but it reads as a way out
+                // rather than a toll.
+                if (outOfScans && onUpgrade != null) ...[
+                  SizedBox(
+                    width: 280,
+                    height: 50,
+                    child: PrimaryButton(
+                      label: 'Go Premium',
+                      onPressed: onUpgrade,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-              ],
-              SizedBox(
-                width: 200,
-                height: 50,
-                child: GestureDetector(
-                  onTap: onDismiss,
-                  behavior: HitTestBehavior.opaque,
-                  child: Center(
-                    child: Text(
-                      'Back',
-                      style: AppTypography.body(color: AppColors.placeholder),
+                  const SizedBox(height: 12),
+                ],
+                if (canWatch) ...[
+                  SizedBox(
+                    width: 280,
+                    height: 50,
+                    child: GhostButton(
+                      // Pluralised, because the grant is 1 now — "1 scans" is
+                      // the kind of thing people screenshot.
+                      label: AdConfig.scansPerRewardedAd == 1
+                          ? 'Or watch an ad for 1 scan'
+                          : 'Or watch an ad for '
+                                '${AdConfig.scansPerRewardedAd} scans',
+                      onPressed: busy ? null : () => _watchAd(context, ref),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                SizedBox(
+                  width: 200,
+                  height: 50,
+                  child: GestureDetector(
+                    onTap: onDismiss,
+                    behavior: HitTestBehavior.opaque,
+                    child: Center(
+                      child: Text(
+                        'Back',
+                        style: AppTypography.body(color: AppColors.placeholder),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

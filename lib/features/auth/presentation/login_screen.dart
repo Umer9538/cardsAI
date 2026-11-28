@@ -236,7 +236,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             // auto-layout column in Figma, anchored at y=254. Laying it out as
             // a Column is what reproduces the 46pt downward shift the error
             // artboard shows when both fields are invalid.
-            if (!wide) ...[
+            // A short window — the folded iPhone Duo, an iPhone SE — shows
+            // about 760 of the artboard (721 above the Duo's home indicator),
+            // and Log In at 761 was below the fold. Here Log In follows the
+            // form directly, as it does on the open Duo, so it is on the glass
+            // even with both error lines showing; the Sign Up link under it,
+            // then Google and Apple.
+            if (DesignSpread.short(context))
+              Positioned(
+                left: 20,
+                top: 226,
+                width: 388,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ...fields,
+                    const SizedBox(height: 24),
+                    SizedBox(height: 50, child: logIn),
+                    const SizedBox(height: 16),
+                    SizedBox(height: 25, child: footer),
+                    const SizedBox(height: 20),
+                    ...social,
+                  ],
+                ),
+              )
+            else if (!wide) ...[
               Positioned(
                 left: 20,
                 top: 254,

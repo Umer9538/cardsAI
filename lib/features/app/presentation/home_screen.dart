@@ -337,8 +337,15 @@ class HomeScreen extends ConsumerWidget {
       barrierColor: Colors.transparent,
       builder: (dialogContext) => Material(
         type: MaterialType.transparency,
+        // The dialog's own canvas is as wide as the screen's: on the open
+        // iPhone Duo a phone-width canvas here scaled to 1.15x and left Home
+        // undimmed down both sides of it.
         child: DesignCanvas(
           background: Colors.transparent,
+          width: DesignSpread.pageWidth(dialogContext),
+          height: DesignSpread.wanted(dialogContext)
+              ? 660
+              : DesignCanvas.designHeight,
           children: [
             ConfirmDialog(
               title: 'Remove this meal?',

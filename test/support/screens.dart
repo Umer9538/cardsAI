@@ -44,8 +44,8 @@ List<(String, Widget)> appScreens() => [
   // The demonstration between onboarding and sign-up, pinned at both ends:
   // its first frame, and the finished state with every row showing, which is
   // the tallest it gets and which a default render never reaches.
-  ('how it works start', const HowItWorksScreen(preview: 0)),
-  ('how it works end', const HowItWorksScreen(preview: 1)),
+  ('how it works start', HowItWorksScreen(preview: 0, onFinished: () {})),
+  ('how it works end', HowItWorksScreen(preview: 1, onFinished: () {})),
   ('onboarding quiz', const OnboardingQuizScreen()),
   ('login', const LoginScreen()),
   ('sign up', const SignUpScreen()),

@@ -21,10 +21,12 @@
                         </subviews>
                         <!-- AppColors.background. White would hide the white half of the wordmark, and would flash before the app's own dark splash. -->
                         <color key="backgroundColor" red="0.070588235" green="0.070588235" blue="0.070588235" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <!-- Centred on the safe area, not the whole view: on iPhone Duo the status bar is an 84pt column down the right, and the app centres its own splash beside it, so centring on the full width made the logo jump sideways at hand-off. Identical on phones, whose side insets are zero. -->
                         <constraints>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="1a2-6s-vTC"/>
+                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerX" secondItem="Lsg-Sa-fE1" secondAttribute="centerX" id="1a2-6s-vTC"/>
                             <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="4X2-HB-R7a"/>
                         </constraints>
+                        <viewLayoutGuide key="safeArea" id="Lsg-Sa-fE1"/>
                     </view>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>

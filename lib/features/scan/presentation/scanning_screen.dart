@@ -265,6 +265,35 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
     });
   }
 
+  /// The window the camera was opened for; see [didChangeDependencies].
+  Size? _window;
+
+  /// Folding or unfolding an iPhone Duo moves the app to the other display,
+  /// and Apple's guidance is that a camera which faced the same way as the
+  /// interface now faces the opposite way — the session has to be chosen and
+  /// oriented again rather than carried across. With orientation locked, a
+  /// change in window size here is a fold, so the camera in use (ours or the
+  /// barcode reader) is released and reopened through the same handoff the
+  /// barcode switch uses. Never mid-capture, and never on a phone, whose
+  /// window does not change size.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final window = MediaQuery.sizeOf(context);
+    final before = _window;
+    _window = window;
+    if (before == null || before == window) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _busy || _mode == ScanMode.gallery) return;
+      setState(() => _switching = true);
+      if (_mode != ScanMode.barcode) ref.invalidate(cameraSessionProvider);
+      _handoffTimer?.cancel();
+      _handoffTimer = Timer(_handoff, () {
+        if (mounted) setState(() => _switching = false);
+      });
+    });
+  }
+
   @override
   void dispose() {
     _handoffTimer?.cancel();
@@ -353,10 +382,10 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
   Future<void> _editNote() async {
     final note = await showModalBottomSheet<String>(
       context: context,
-    // Placed inside the safe area, so on the iPhone Duo the sheet keeps
-    // clear of the status column itself and its own SafeArea adds no dead
-    // 84pt strip down the right of a sheet nowhere near it.
-    useSafeArea: true,
+      // Placed inside the safe area, so on the iPhone Duo the sheet keeps
+      // clear of the status column itself and its own SafeArea adds no dead
+      // 84pt strip down the right of a sheet nowhere near it.
+      useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => _NoteSheet(initial: _hint),
@@ -377,6 +406,8 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
   Widget build(BuildContext context) {
     final g = DesignSpread.wanted(context)
         ? _ScanGeometry.wide
+        : DesignSpread.short(context)
+        ? _ScanGeometry.compact
         : _ScanGeometry.tall;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
@@ -635,9 +666,14 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => setState(() => _choosingSource = false),
-                  child: const ColoredBox(
-                    color: Color(0x99000000),
-                    child: SideInsetScrim(colour: Color(0x99000000)),
+                  child: ColoredBox(
+                    color: const Color(0x99000000),
+                    // On the wide camera the canvas already runs under the
+                    // status column, so a second layer there would dim it
+                    // twice.
+                    child: g.bleed
+                        ? null
+                        : const SideInsetScrim(colour: Color(0x99000000)),
                   ),
                 ),
               ),
@@ -731,6 +767,30 @@ class _ScanGeometry {
     shutter: Offset(187, 789),
     actions: Offset(20, 862),
     source: Offset(20, 640),
+  );
+
+  /// A phone-shaped window too short for the 926 artboard — the folded
+  /// iPhone Duo, an iPhone SE, both showing about 760 of it. `cover` could
+  /// only keep the shutter on screen there by shrinking the whole camera,
+  /// which left black bands down both sides of the picture. This is the same
+  /// screen on a 760-tall artboard: a slightly shorter window, the sheet
+  /// raised, and the Describe / Search links ending at 709, above the Duo's
+  /// home indicator.
+  static const compact = _ScanGeometry(
+    width: DesignCanvas.designWidth,
+    height: 760,
+    window: Rect.fromLTWH(44, 104, 341, 340),
+    note: Rect.fromLTWH(44, 454, 341, 34),
+    sheet: Rect.fromLTWH(0, 500, 428, 260),
+    sheetRadius: BorderRadius.vertical(top: Radius.circular(16)),
+    sheetColor: AppColors.background,
+    title: Offset(20, 54),
+    close: Offset(368, 52),
+    tiles: Offset(20, 518),
+    barcode: Offset(40, 606),
+    shutter: Offset(187, 618),
+    actions: Offset(20, 684),
+    source: Offset(20, 490),
   );
 
   /// The panel's left edge: one phone column in from the right.

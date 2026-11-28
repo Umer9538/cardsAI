@@ -17,7 +17,13 @@ class SplashScreen extends StatefulWidget {
     super.key,
     this.onFinished,
     this.duration = const Duration(milliseconds: 1800),
+    this.intro = const Duration(milliseconds: 1500),
   });
+
+  /// How long the entrance takes. The full 1500 on a first launch, where the
+  /// splash is the brand's introduction; much less for someone opening the
+  /// app for the hundredth time, who has seen it and is waiting for Home.
+  final Duration intro;
 
   /// Invoked once the splash has been shown for [duration].
   /// Left null until the onboarding flow (frames 02–04) exists.
@@ -49,7 +55,7 @@ class _SplashScreenState extends State<SplashScreen>
   /// entrance under a wait would deal the cards out and back in forever.
   late final AnimationController _intro = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1500),
+    duration: widget.intro,
   )..forward();
 
   /// A separate, slower clock for the one element that keeps moving.

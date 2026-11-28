@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -35,7 +37,11 @@ Future<void> main() async {
   // to the short edge and scrolls, which puts the floating tab bar across the
   // middle of the content — and the two things this app is for, framing a plate
   // and logging one-handed, are both portrait actions.
-  await SystemChrome.setPreferredOrientations(const [
+  //
+  // Everything before the first frame starts at once rather than one after
+  // another: none of these needs another, and run in series their waits
+  // added up while the person looked at the launch screen.
+  final orientation = SystemChrome.setPreferredOrientations(const [
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
@@ -43,12 +49,17 @@ Future<void> main() async {
   // Opening the store is the one piece of async setup the whole app needs, so
   // it happens before the first frame and is injected rather than awaited
   // inside a provider. That keeps every repository construction synchronous.
-  final store = await JsonStore.open();
+  final opening = JsonStore.open();
   // Before the first frame, because two things read it and both are wrong
   // without it: the reminder scheduler, which otherwise builds its times in
   // UTC, and the suggested meal times, which have to answer synchronously.
-  await DeviceTimeZone.resolve();
-  final backend = await _startBackend();
+  final zone = DeviceTimeZone.resolve();
+  final starting = _startBackend();
+
+  await orientation;
+  await zone;
+  final store = await opening;
+  final backend = await starting;
 
   // Release only. Debug and profile keep the fallback, which is the whole
   // point of it — working offline with no Firebase config is a feature during
@@ -118,7 +129,11 @@ Future<AppBackend> _startBackend() async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
     await _startCrashReporting();
-    await _startAppCheck();
+    // Not awaited. App Check is verified but not enforced, the first call
+    // that carries a token is seconds away behind sign-in, and the SDK
+    // attaches the token when it has one — so waiting for it here only held
+    // the launch screen up. Its own failures are already caught inside.
+    unawaited(_startAppCheck());
     return AppBackend.firebase;
   } catch (error, stack) {
     debugPrint('Firebase failed to start; falling back to local. $error');
@@ -402,7 +417,30 @@ class _AppRootState extends ConsumerState<AppRoot> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Decode the next screens' pictures while the splash plays, so the
+    // onboarding art, the demonstration's photo and the sign-in icons are
+    // ready when they appear rather than popping in a frame or two late.
+    // Only on a first launch: a returning user goes straight past them.
+    if (!ref.read(jsonStoreProvider).flag(StoreKeys.onboardingSeen)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        for (final asset in _firstRunImages) {
+          precacheImage(AssetImage(asset), context).ignore();
+        }
+      });
+    }
   }
+
+  static const _firstRunImages = [
+    'assets/images/onboarding/illus_1.png',
+    'assets/images/onboarding/illus_2.png',
+    'assets/images/onboarding/illus_3.png',
+    'assets/images/onboarding/blob.png',
+    'assets/images/app/scan_food.webp',
+    'assets/images/auth/icon_google.png',
+    'assets/images/auth/icon_apple.png',
+    'assets/images/auth/back_button.png',
+  ];
 
   @override
   void dispose() {
@@ -467,7 +505,19 @@ class _AppRootState extends ConsumerState<AppRoot> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     switch (_stage) {
       case _Stage.splash:
-        return SplashScreen(onFinished: _afterSplash);
+        // A first launch gets the whole entrance: it is the introduction.
+        // Every launch after that holds 0.8s, not 1.8 — a beat of the brand
+        // and then Home, because a returning user is waiting for their day,
+        // and a fixed second of animation on every open is what makes an app
+        // feel slow to start.
+        final returning = ref
+            .read(jsonStoreProvider)
+            .flag(StoreKeys.onboardingSeen);
+        return SplashScreen(
+          onFinished: _afterSplash,
+          duration: Duration(milliseconds: returning ? 800 : 1800),
+          intro: Duration(milliseconds: returning ? 650 : 1500),
+        );
       case _Stage.onboarding:
         return OnboardingScreen(onFinished: _completeOnboarding);
       case _Stage.demo:

@@ -72,7 +72,7 @@ class AuthScaffold extends StatelessWidget {
         // the button is always reachable.
         resizeToAvoidBottomInset: true,
         body: DesignSpread.wanted(context) && _stackable
-            ? _wide()
+            ? _wide(context)
             : DesignCanvas(
                 background: AppColors.background,
                 children: [
@@ -112,7 +112,25 @@ class AuthScaffold extends StatelessWidget {
                     height: subtitleHeight,
                     child: Text(subtitle, style: AppTypography.body()),
                   ),
-                  ...children,
+                  // A short window — the folded iPhone Duo, an iPhone SE —
+                  // shows about 760 of the 926 artboard, which put every
+                  // button here below the fold under an empty middle. The
+                  // same children, stacked from where the form starts.
+                  if (DesignSpread.short(context) && _stackable)
+                    Positioned(
+                      left: 20,
+                      top: children
+                          .cast<Positioned>()
+                          .map((c) => c.top!)
+                          .reduce((a, b) => a < b ? a : b),
+                      width: 388,
+                      child: DesignSpread.restack(
+                        children.cast<Positioned>(),
+                        owner: context,
+                      ),
+                    )
+                  else
+                    ...children,
                   ?overlay,
                 ],
               ),
@@ -134,7 +152,7 @@ class AuthScaffold extends StatelessWidget {
   /// than across the phone's empty middle, then everything after at the
   /// phone's own spacing. Stacked, not positioned, so an error line or the
   /// password guide pushes the button down instead of drawing under it.
-  Widget _wide() {
+  Widget _wide(BuildContext context) {
     final rise = wideHeight - DesignCanvas.designHeight;
 
     return DesignCanvas(
@@ -183,7 +201,10 @@ class AuthScaffold extends StatelessWidget {
           width: 388,
           // The form, then the button 32 below it rather than across the
           // phone's empty middle, then the rest at the phone's spacing.
-          child: DesignSpread.restack(children.cast<Positioned>()),
+          child: DesignSpread.restack(
+            children.cast<Positioned>(),
+            owner: context,
+          ),
         ),
         // The dialog fills whatever stack it is given, so on the spread its
         // scrim covers both columns; its card keeps the phone's position.

@@ -183,6 +183,12 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
     final wide = DesignSpread.wanted(context);
     const answersLeft = DesignSpread.column + 20;
 
+    // A short window — the folded iPhone Duo, an iPhone SE — shows about 760
+    // of the 926 artboard, and Continue at 796 was below the fold. The header
+    // moves up into room the phone spends on air, the answers keep the 368
+    // six cards need at their 54pt floor, and Continue sits under them.
+    final short = DesignSpread.short(context);
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
@@ -198,7 +204,7 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
           children: [
             Positioned(
               left: 20,
-              top: wide ? 40 : 71,
+              top: wide ? 40 : (short ? 40 : 71),
               width: wide ? DesignSpread.width - 40 : 388,
               height: 16,
               child: QuizProgress(
@@ -209,20 +215,20 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
             if (_index > 0 && !isBuilding)
               Positioned(
                 left: 20,
-                top: wide ? 65 : 96,
+                top: wide ? 65 : (short ? 60 : 96),
                 child: QuizTextButton(label: 'Back', onTap: _back),
               ),
             if (!isPlan && !isBuilding)
               Positioned(
                 right: 20,
-                top: wide ? 65 : 96,
+                top: wide ? 65 : (short ? 60 : 96),
                 child: QuizTextButton(label: 'Skip', onTap: widget.onFinished),
               ),
             // The question moves with its answers rather than snapping while
             // the cards slide, which made the two read as separate screens.
             Positioned(
               left: 20,
-              top: wide ? 150 : 148,
+              top: wide ? 150 : (short ? 88 : 148),
               width: 388,
               height: 84,
               child: QuizFade(
@@ -238,7 +244,7 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
             ),
             Positioned(
               left: 20,
-              top: wide ? 240 : 238,
+              top: wide ? 240 : (short ? 172 : 238),
               width: 388,
               height: 50,
               child: QuizFade(
@@ -262,16 +268,24 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
               Positioned(
                 left: 0,
                 right: wide ? DesignSpread.column : 0,
-                top: wide ? 330 : 296,
+                top: wide ? 330 : (short ? 224 : 296),
                 child: Center(
                   child: QuizLiveTarget(calories: _draft.targets.calories),
                 ),
               ),
             Positioned(
               left: wide ? answersLeft : 20,
-              top: wide ? 110 : (estimating ? 348 : 312),
+              top: wide
+                  ? 110
+                  : short
+                  ? (estimating ? 272 : 228)
+                  : (estimating ? 348 : 312),
               width: 388,
-              height: wide ? _wideHeight - 140 : (estimating ? 374 : 410),
+              height: wide
+                  ? _wideHeight - 140
+                  : short
+                  ? 644 - (estimating ? 272 : 228)
+                  : (estimating ? 374 : 410),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 260),
                 switchInCurve: Curves.easeOutCubic,
@@ -293,7 +307,7 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
             if (!isBuilding)
               Positioned(
                 left: 20,
-                top: wide ? _wideHeight - 100 : 796,
+                top: wide ? _wideHeight - 100 : (short ? 652 : 796),
                 width: 388,
                 height: 58,
                 child: StickerButton(

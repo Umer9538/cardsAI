@@ -36,7 +36,7 @@ class _MoreScreenState extends State<MoreScreen> {
       body: DesignCanvas(
         width: DesignSpread.pageWidth(context),
         background: AppColors.background,
-        height: DesignSpread.wanted(context) ? 660 : DesignCanvas.designHeight,
+        height: DesignSpread.pageHeight(context),
         children: DesignSpread.page(context, splitAt: 342, [
           PremiumTopBar(title: 'More', onBack: widget.onBack),
           Positioned(

@@ -29,6 +29,7 @@ import 'package:carbsai/features/settings/presentation/settings_screen.dart';
 import 'package:carbsai/features/scan/presentation/food_search_screen.dart';
 import 'package:carbsai/features/scan/presentation/scan_result_screen.dart';
 import 'package:carbsai/features/scan/presentation/scanning_screen.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -541,4 +542,121 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  // Short windows: the folded Duo shows about 760 of the 926 artboard and an
+  // iPhone SE about 761, so a button pinned near the artboard's bottom was
+  // below the fold under an empty middle. Each must now be on the glass.
+  for (final (shape, size, right) in const [
+    ('the folded Duo', Size(466, 678), 84.0),
+    ('an iPhone SE', Size(375, 667), 0.0),
+  ]) {
+    for (final (name, screen, button) in [
+      ('log in', const LoginScreen(), 'Log In'),
+      ('sign up', const SignUpScreen(), 'Sign Up'),
+      ('forgot password', const ForgotPasswordScreen(), 'Send Reset Link'),
+      ('change password', const ChangePasswordScreen(), 'Save'),
+      ('describe', const DescribeMealScreen(), 'Analyse'),
+      ('goal quiz', const OnboardingQuizScreen(), 'Continue'),
+      ('taste quiz', const TasteQuizScreen(), 'Next'),
+    ]) {
+      testWidgets('$name on $shape has $button clear of the home indicator', (
+        tester,
+      ) async {
+        // As iOS, so Log In carries its Apple button — run as Android the
+        // stack is 70 shorter and this passed while Log In sat under the
+        // indicator on a real Duo.
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        await pump(tester, screen, size: size, right: right, bottom: 34);
+        // The whole button, not its label: the label can be on the glass
+        // while the lower half of the button is under the indicator.
+        final rect = tester.getRect(
+          find
+              .ancestor(
+                of: find.text(button).last,
+                matching: find.byWidgetPredicate(
+                  (w) => const {'PrimaryButton', 'StickerButton'}
+                      .contains(w.runtimeType.toString()),
+                ),
+              )
+              .first,
+        );
+        expect(rect.bottom, lessThanOrEqualTo(size.height - 34),
+            reason: '$button reaches under the home indicator');
+        expect(rect.right, lessThanOrEqualTo(size.width - right));
+        expect(tester.takeException(), isNull);
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+  }
+
+  // Profile is genuinely longer than a short window — eight fields — so it
+  // scrolls; what it must not do is leave the phone's empty middle above Save.
+  testWidgets('profile on the folded Duo has no gap above Save', (tester) async {
+    await pump(tester, const ProfileScreen(),
+        size: const Size(466, 678), right: 84, bottom: 34);
+    final goal = tester.getRect(find.text('Goal & targets'));
+    final save = tester.getRect(find.text('Save'));
+    // Text to text: the row's padding, the phone's gap, the button's inset.
+    expect(save.top - goal.bottom, lessThan(110),
+        reason: 'an empty band sits between the last field and Save');
+  });
+
+  testWidgets('folding mid-scan hands the camera over and lays out again', (
+    tester,
+  ) async {
+    await pump(tester, const ScanningScreen(),
+        size: const Size(466, 678), right: 84, bottom: 34);
+    final folded = tester.getRect(find.text('Describe it'));
+    tester.view.physicalSize = const Size(951, 669);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final open = tester.getRect(find.text('Describe it'));
+    expect(open.left, greaterThan(folded.left + 100),
+        reason: 'the open display should get the panel layout');
+    expect(tester.takeException(), isNull);
+  });
+
+  // Folding while typing must keep the field: its text, its focus and so its
+  // keyboard. Each of these used to rebuild the field on a fold, because the
+  // field moved between the folded and open layouts' columns.
+  for (final (name, screen, field) in [
+    ('change password', const ChangePasswordScreen(), 2),
+    ('profile', const ProfileScreen(), 4), // Height: moves column
+    ('describe', const DescribeMealScreen(), 0),
+    ('food search', const FoodSearchScreen(), 0),
+    ('log in', const LoginScreen(), 1),
+  ]) {
+    for (final (from, to) in const [
+      (Size(466, 678), Size(951, 669)),
+      (Size(951, 669), Size(466, 678)),
+    ]) {
+      testWidgets(
+          '$name keeps the field being typed in across a fold '
+          '(${from.width.toInt()} to ${to.width.toInt()})', (tester) async {
+        await pump(tester, screen, size: from, right: 84, bottom: 34);
+        final target = find.byType(EditableText).at(field);
+        await tester.tap(target, warnIfMissed: false);
+        await tester.enterText(target, '123');
+        await tester.pump();
+        final before = tester.state<EditableTextState>(target);
+        expect(before.widget.focusNode.hasFocus, isTrue);
+
+        tester.view.physicalSize = to;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        final after = find.byWidgetPredicate(
+          (w) => w is EditableText && w.controller.text == '123',
+        );
+        expect(after, findsOneWidget, reason: 'the typed text was lost');
+        final state = tester.state<EditableTextState>(after);
+        expect(state.widget.focusNode.hasFocus, isTrue,
+            reason: 'the field lost focus, so the keyboard closed');
+        expect(identical(state, before), isTrue,
+            reason: 'the field was rebuilt from scratch');
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 }

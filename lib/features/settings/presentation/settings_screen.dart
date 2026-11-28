@@ -254,19 +254,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
               ],
             ),
-            Positioned(
-              // Centred on the canvas, not the window: see
-              // DesignCanvas.sideInsets.
-              left: DesignCanvas.sideInsets(context).left,
-              right: DesignCanvas.sideInsets(context).right,
-              bottom: 926 - AppBottomNav.top - AppBottomNav.height,
-              child: Center(
-                child: AppBottomNav(
-                  current: AppTab.settings,
-                  onSelect: widget.onNavSelected,
+            // Not while the log-out confirmation is up: the bar is drawn over
+            // the canvas, so it stayed bright and tappable on top of the
+            // dialog's dimmed ground — a way to leave the screen with the
+            // question still unanswered.
+            if (!_confirming)
+              Positioned(
+                // Centred on the canvas, not the window: see
+                // DesignCanvas.sideInsets.
+                left: DesignCanvas.sideInsets(context).left,
+                right: DesignCanvas.sideInsets(context).right,
+                bottom: 926 - AppBottomNav.top - AppBottomNav.height,
+                child: Center(
+                  child: AppBottomNav(
+                    current: AppTab.settings,
+                    onSelect: widget.onNavSelected,
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),

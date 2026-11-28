@@ -59,6 +59,7 @@ class FoodSearchScreen extends ConsumerStatefulWidget {
 
 class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
   final _query = TextEditingController();
+  final _fieldKey = GlobalKey();
   final _picked = <FoodItem>[];
 
   /// The foods this person already logs, shown until they type.
@@ -218,41 +219,48 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
         top: 147,
         width: 388,
         height: 50,
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.inkMuted,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.outline),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 15),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _query,
-                  focusNode: _focus,
-                  style: AppTypography.body(),
-                  cursorColor: AppColors.primary,
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration.collapsed(
-                    hintText: 'Search a food or brand',
-                    hintStyle: AppTypography.body(color: AppColors.placeholder),
+        // One identity across the phone, short and wide layouts, so folding
+        // the iPhone Duo mid-typing keeps the field, its focus and its keyboard.
+        child: KeyedSubtree(
+          key: _fieldKey,
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.inkMuted,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.outline),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 15),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _query,
+                    focusNode: _focus,
+                    style: AppTypography.body(),
+                    cursorColor: AppColors.primary,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration.collapsed(
+                      hintText: 'Search a food or brand',
+                      hintStyle: AppTypography.body(
+                        color: AppColors.placeholder,
+                      ),
+                    ),
+                    onChanged: _onQueryChanged,
                   ),
-                  onChanged: _onQueryChanged,
                 ),
-              ),
-              if (_searching)
-                const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColors.placeholder,
+                if (_searching)
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.placeholder,
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

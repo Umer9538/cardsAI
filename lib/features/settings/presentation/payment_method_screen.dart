@@ -47,7 +47,7 @@ class PaymentMethodScreen extends ConsumerWidget {
       body: DesignCanvas(
         width: DesignSpread.pageWidth(context),
         background: AppColors.background,
-        height: DesignSpread.wanted(context) ? 660 : DesignCanvas.designHeight,
+        height: DesignSpread.pageHeight(context),
         children: DesignSpread.page(context, splitAt: 760, [
           PremiumTopBar(title: 'Subscription', onBack: onBack),
 

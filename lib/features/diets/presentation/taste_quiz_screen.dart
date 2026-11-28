@@ -413,6 +413,10 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
   @override
   Widget build(BuildContext context) {
     final wide = DesignSpread.wanted(context);
+    // A short window — the folded Duo, an iPhone SE — shows about 760 of the
+    // artboard; Next at 796 was below the fold. The header moves up and the
+    // 436 the dish grid needs ends just above Next.
+    final short = DesignSpread.short(context);
     final isBuilding = _isBuilding;
     final isNotes = _step.kind == _Kind.notes;
 
@@ -442,7 +446,7 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
             if (!isBuilding)
               Positioned(
                 left: 20,
-                top: wide ? 40 : 71,
+                top: wide ? 40 : (short ? 40 : 71),
                 width: wide ? DesignSpread.width - 40 : 388,
                 height: 16,
                 child: QuizProgress(
@@ -453,18 +457,18 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
             if (!isBuilding)
               Positioned(
                 left: 20,
-                top: wide ? 65 : 96,
+                top: wide ? 65 : (short ? 60 : 96),
                 child: QuizTextButton(label: 'Back', onTap: _back),
               ),
             if (!isBuilding)
               Positioned(
                 right: 20,
-                top: wide ? 65 : 96,
+                top: wide ? 65 : (short ? 60 : 96),
                 child: QuizTextButton(label: 'Skip', onTap: _skip),
               ),
             Positioned(
               left: 20,
-              top: wide ? 150 : 148,
+              top: wide ? 150 : (short ? 88 : 148),
               width: 388,
               height: 84,
               child: QuizFade(
@@ -480,7 +484,7 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
             ),
             Positioned(
               left: 20,
-              top: wide ? 240 : 238,
+              top: wide ? 240 : (short ? 168 : 238),
               width: 388,
               height: 50,
               child: QuizFade(
@@ -499,9 +503,9 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
             // estimate here to share it with. The CTA at 796 still clears it.
             Positioned(
               left: wide ? DesignSpread.column + 20 : 20,
-              top: wide ? 100 : 312,
+              top: wide ? 100 : (short ? 210 : 312),
               width: 388,
-              height: wide ? 540 : 470,
+              height: wide ? 540 : (short ? 438 : 470),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 260),
                 // Top, not centre. AnimatedSwitcher's default layout centres
@@ -532,7 +536,7 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
             if (!isBuilding)
               Positioned(
                 left: 20,
-                top: wide ? 560 : 796,
+                top: wide ? 560 : (short ? 656 : 796),
                 width: 388,
                 height: 58,
                 child: StickerButton(

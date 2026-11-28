@@ -41,6 +41,7 @@ class DescribeMealScreen extends ConsumerStatefulWidget {
 
 class _DescribeMealScreenState extends ConsumerState<DescribeMealScreen> {
   late final _text = TextEditingController(text: widget.initialText ?? '');
+  final _fieldKey = GlobalKey();
   String? _error;
 
   static const List<String> _examples = [
@@ -98,38 +99,47 @@ class _DescribeMealScreenState extends ConsumerState<DescribeMealScreen> {
         top: 235,
         width: 388,
         height: 160,
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.inkMuted,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: _error == null ? AppColors.outline : AppColors.error,
+        // One identity across the phone, short and wide layouts, so folding
+        // the iPhone Duo mid-typing keeps the field, its focus and its keyboard.
+        child: KeyedSubtree(
+          key: _fieldKey,
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.inkMuted,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: _error == null ? AppColors.outline : AppColors.error,
+              ),
             ),
-          ),
-          padding: const EdgeInsets.fromLTRB(15, 13, 15, 13),
-          child: TextField(
-            controller: _text,
-            autofocus: true,
-            // The Worker clamps this too — an unbounded description is an
-            // unbounded bill against one quota unit — but there is no
-            // reason to send a megabyte to find that out.
-            maxLength: 300,
-            buildCounter:
-                (_, {required currentLength, required isFocused, maxLength}) =>
-                    null,
-            maxLines: null,
-            expands: true,
-            textAlignVertical: TextAlignVertical.top,
-            style: AppTypography.body(),
-            cursorColor: AppColors.primary,
-            textInputAction: TextInputAction.newline,
-            decoration: InputDecoration.collapsed(
-              hintText: 'e.g. two eggs on toast with butter',
-              hintStyle: AppTypography.body(color: AppColors.placeholder),
+            padding: const EdgeInsets.fromLTRB(15, 13, 15, 13),
+            child: TextField(
+              controller: _text,
+              autofocus: true,
+              // The Worker clamps this too — an unbounded description is an
+              // unbounded bill against one quota unit — but there is no
+              // reason to send a megabyte to find that out.
+              maxLength: 300,
+              buildCounter:
+                  (
+                    _, {
+                    required currentLength,
+                    required isFocused,
+                    maxLength,
+                  }) => null,
+              maxLines: null,
+              expands: true,
+              textAlignVertical: TextAlignVertical.top,
+              style: AppTypography.body(),
+              cursorColor: AppColors.primary,
+              textInputAction: TextInputAction.newline,
+              decoration: InputDecoration.collapsed(
+                hintText: 'e.g. two eggs on toast with butter',
+                hintStyle: AppTypography.body(color: AppColors.placeholder),
+              ),
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+              },
             ),
-            onChanged: (_) {
-              if (_error != null) setState(() => _error = null);
-            },
           ),
         ),
       ),
@@ -211,6 +221,17 @@ class _DescribeMealScreenState extends ConsumerState<DescribeMealScreen> {
                 rightTo: 147,
                 height: DesignCanvas.designHeight,
               )
+            // On a short window — the folded Duo, an iPhone SE — Analyse at
+            // 810 was below the fold. It goes directly under the box, as on
+            // the open Duo, with the examples after it: page() stacks by top,
+            // and 450 sits between an error line (403..443) and the
+            // examples' label (455). A phone shows the design unchanged.
+            : DesignSpread.short(context)
+            ? DesignSpread.page(context, [
+                ...entry,
+                analyse(450),
+                ...examples,
+              ], splitAt: double.infinity)
             : [...entry, ...examples, analyse(810)],
       ),
     );

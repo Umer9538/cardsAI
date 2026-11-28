@@ -110,7 +110,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       body: DesignCanvas(
         width: DesignSpread.pageWidth(context),
         background: AppColors.background,
-        height: DesignSpread.wanted(context) ? 660 : DesignCanvas.designHeight,
+        height: DesignSpread.pageHeight(context),
         children: DesignSpread.page(context, splitAt: 254, [
           PremiumTopBar(title: 'Change Password', onBack: widget.onBack),
           // The artboard puts New Password at 155 and Confirm at 254. Current

@@ -1900,6 +1900,46 @@ plan detail and review summary through `DesignSpread.page`, the offer by hand (a
 left, offer right, close button in the right column's corner). The success dialogs
 in review summary and reset password centre the way `ConfirmDialog` does.
 
+**Short windows get a compact layout (`DesignSpread.short`).** The folded Duo shows
+about 760 of the 926 artboard (721 above its home indicator), and so does an iPhone SE —
+so every screen that pins its button near the artboard's bottom drew an empty middle
+with the button below the fold. On a short window `DesignSpread.page` and
+`AuthScaffold` stack their boxes in one column; Log In and Describe put their button
+under the form; the two quizzes move their header up and keep the 368 six answer cards
+need; the camera uses a 760-tall `_ScanGeometry.compact`, so it fills the screen rather
+than shrinking to keep the shutter visible. `short` is decided from the window size,
+which a keyboard does not change — a layout that switched when the keyboard opened
+would rebuild the field being typed in. Every current iPhone held upright shows the
+whole artboard and is untouched. Pages whose stacked content fits use
+`DesignSpread.pageHeight`, so there is no empty scroll under them; longer ones keep 926.
+
+**Folding mid-typing keeps the field.** A fold moves a field between the folded and
+open layouts' columns, and Flutter rebuilt it: the keyboard closed and a revealed
+password hid itself. `restack(owner:)` gives each box a `GlobalKey` for the life of its
+screen, and Describe and Search key their text field directly. `duo_layout_test` types,
+folds both ways, and asserts the same `EditableTextState` still has focus.
+
+**Folding hands the camera over.** Apple: folding moves the app to the other display,
+and a camera that faced the same way as the interface now faces the opposite way. The
+scanning screen treats a window-size change as a fold and reopens the camera (or the
+barcode reader) through the same handoff the barcode switch uses. Untestable on the
+simulator, which has no camera — **check it on a real Duo before claiming it works.**
+
+**Startup.** Everything before the first frame — orientation, the JSON store, the time
+zone, Firebase — starts at once in `main()` and is awaited together; App Check is not
+awaited (verified, not enforced, first used after sign-in). The splash holds 1.8s with
+the full entrance on a first launch only; a returning user gets a 0.65s entrance and a
+0.8s hold, because a fixed second and a half on every open is what makes an app feel
+slow. On a first launch `AppRoot` decodes the onboarding art, the demo photo and the
+sign-in icons while the splash plays. **Measure launch time on a release build on a
+real device** — the iOS simulator only runs debug builds, which start several times
+slower.
+
+**Never put "Duo" in store text.** The only iPhone Duo rejections reported so far are
+for the trademark in an app name or metadata (5.2.5; "Protractor Duo", "Duo Demo", an
+in-app event reading "ready for iPhone Duo"). Not in the name, subtitle, keywords,
+promotional text, description, What's New, in-app events or screenshot captions.
+
 **A dialog dims the status column through `SideInsetScrim`.** Its scrim is drawn
 inside the canvas, which stops at the side inset, so a lighter strip used to stand
 beside every dialog; `SideInsetScrim` draws the same dimming over just the strips, in
@@ -1911,7 +1951,8 @@ strip down the right of every sheet on the open Duo.
 
 Checked on 28 November 2026: all 51 screens, sheets and dialogs on both displays with
 no issues, the app walk on both (folded, Log In needs a scroll before typing — accepted,
-see below), and the fold test in both directions.
+see below), and the fold test in both directions. After the audit round the same day,
+the folded walk has no findings at all: Log In is on the glass before typing too.
 
 - **Keep the phone's numbers.** A wide layout reuses the phone's widgets and offsets;
   it moves blocks, it does not redraw them, so a change to the phone layout is a change
