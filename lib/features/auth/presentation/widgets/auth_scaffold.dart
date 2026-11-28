@@ -1,7 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/design/design_canvas.dart';
+import '../../../../core/design/design_spread.dart';
+import '../../../splash/presentation/splash_screen.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import 'auth_widgets.dart';
@@ -25,7 +29,13 @@ class AuthScaffold extends StatelessWidget {
     this.subtitleHeight = 25,
     this.showBack = true,
     this.overlay,
+    this.wideHeight = 660,
   });
+
+  /// The artboard height on a wide window. The open iPhone Duo shows about
+  /// 660 units at once; a form that can grow — a password strength guide,
+  /// two error lines — asks for more so its button can still be scrolled to.
+  final double wideHeight;
 
   final String title;
   final String subtitle;
@@ -63,50 +73,154 @@ class AuthScaffold extends StatelessWidget {
         // DesignCanvas taller than its space, which turns it into a scroll, so
         // the button is always reachable.
         resizeToAvoidBottomInset: true,
-        body: DesignCanvas(
-          background: AppColors.background,
-          children: [
-            if (showBack)
-              Positioned(
-                left: 20,
-                top: 71,
-                width: 40,
-                height: 40,
-                child: BackCircleButton(onTap: onBack),
+        body: DesignSpread.wanted(context) && _stackable
+            ? _wide()
+            : DesignCanvas(
+                background: AppColors.background,
+                children: [
+                  if (showBack)
+                    Positioned(
+                      left: 20,
+                      top: 71,
+                      width: 40,
+                      height: 40,
+                      child: BackCircleButton(onTap: onBack),
+                    ),
+                  Positioned(
+                    left: 20,
+                    top: 135,
+                    width: 388,
+                    height: 42,
+                    // One line, and it ellipsises rather than wrapping.
+                    //
+                    // 42 is exactly one line of 28/42, and the subtitle sits at 181 —
+                    // 46pt below — so a second line has nowhere to go. Without the
+                    // cap, `Text` wraps and the overflow is simply *cut off*: "Create
+                    // Your Carbs AI Account" rendered as "Create Your Carbs AI" and
+                    // the screen looked like it had bad grammar rather than a layout
+                    // bug. Ellipsis makes the next too-long title obvious instead of
+                    // silently dropping its last word.
+                    child: Text(
+                      title,
+                      style: AppTypography.authTitle(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Positioned(
+                    left: 20,
+                    top: 181,
+                    width: 388,
+                    height: subtitleHeight,
+                    child: Text(subtitle, style: AppTypography.body()),
+                  ),
+                  ...children,
+                  ?overlay,
+                ],
               ),
-            Positioned(
-              left: 20,
-              top: 135,
-              width: 388,
-              height: 42,
-              // One line, and it ellipsises rather than wrapping.
-              //
-              // 42 is exactly one line of 28/42, and the subtitle sits at 181 —
-              // 46pt below — so a second line has nowhere to go. Without the
-              // cap, `Text` wraps and the overflow is simply *cut off*: "Create
-              // Your Carbs AI Account" rendered as "Create Your Carbs AI" and
-              // the screen looked like it had bad grammar rather than a layout
-              // bug. Ellipsis makes the next too-long title obvious instead of
-              // silently dropping its last word.
-              child: Text(
-                title,
-                style: AppTypography.authTitle(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            Positioned(
-              left: 20,
-              top: 181,
-              width: 388,
-              height: subtitleHeight,
-              child: Text(subtitle, style: AppTypography.body()),
-            ),
-            ...children,
-            ?overlay,
-          ],
-        ),
       ),
+    );
+  }
+
+  /// Whether every child is a plain positioned box, which is what the wide
+  /// layout knows how to restack. Anything else keeps the phone layout.
+  bool get _stackable => children.every(
+    (c) =>
+        c is Positioned && c.left != null && c.top != null && c.width != null,
+  );
+
+  /// A sign-in screen on a window wider than tall — the open iPhone Duo.
+  ///
+  /// The phone pins each screen's button near the bottom of a 926 artboard,
+  /// which on a display 669 tall put it a scroll below a small centred form.
+  /// Here the title takes the left column over the splash screen's stickers,
+  /// and the screen's own children are stacked down the right column in the
+  /// order the phone has them: the form, then the button 32 below it rather
+  /// than across the phone's empty middle, then everything after at the
+  /// phone's own spacing. Stacked, not positioned, so an error line or the
+  /// password guide pushes the button down instead of drawing under it.
+  Widget _wide() {
+    final boxes = [...children.cast<Positioned>()]
+      ..sort((a, b) => a.top!.compareTo(b.top!));
+    final column = <Widget>[];
+    for (final (i, box) in boxes.indexed) {
+      if (i > 0) {
+        final before = boxes[i - 1];
+        column.add(
+          SizedBox(
+            height: i == 1 || before.height == null
+                ? 32
+                : math.max(0, box.top! - before.top! - before.height!),
+          ),
+        );
+      }
+      column.add(
+        Padding(
+          padding: EdgeInsets.only(left: box.left! - 20),
+          child: SizedBox(
+            width: box.width,
+            height: box.height,
+            child: box.child,
+          ),
+        ),
+      );
+    }
+    final rise = wideHeight - DesignCanvas.designHeight;
+
+    return DesignCanvas(
+      background: AppColors.background,
+      width: DesignSpread.width,
+      height: wideHeight,
+      children: [
+        for (final (asset, left, top, w, h, _) in splashStickers)
+          DesignImage(
+            asset: 'assets/images/splash/$asset',
+            left: left,
+            top: top + rise,
+            width: w,
+            height: h,
+          ),
+        if (showBack)
+          Positioned(
+            left: 20,
+            top: 71,
+            width: 40,
+            height: 40,
+            child: BackCircleButton(onTap: onBack),
+          ),
+        Positioned(
+          left: 20,
+          top: 135,
+          width: 388,
+          height: 42,
+          child: Text(
+            title,
+            style: AppTypography.authTitle(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        Positioned(
+          left: 20,
+          top: 181,
+          width: 388,
+          height: subtitleHeight,
+          child: Text(subtitle, style: AppTypography.body()),
+        ),
+        Positioned(
+          left: DesignSpread.column + 20,
+          top: 135,
+          width: 388,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: column,
+          ),
+        ),
+        // The dialog fills whatever stack it is given, so on the spread its
+        // scrim covers both columns; its card keeps the phone's position.
+        ?overlay,
+      ],
     );
   }
 }

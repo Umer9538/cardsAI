@@ -1877,10 +1877,14 @@ window, never the device). Done: onboarding (art left, words and the Next tab ri
 the demo, Home (`DesignSpread`: the phone's own pieces flowed into two columns), the
 camera (picture full-bleed, window left, the mode sheet as a translucent panel right),
 scan result (photo a full-height column, list and pinned button right), describe and
-search (input left, examples or results right), and Log In (form and Log In left,
-Google and Apple right — Log In was below the fold there). Still a centred column:
-splash, sign up and the other auth forms, Analysis, Diets, Settings and its pages,
-premium, diet detail, the quiz and taste quiz, sheets.
+search (input left, examples or results right), Log In (form and Log In left,
+Google and Apple right — Log In was below the fold there), the other sign-in screens
+(`AuthScaffold` restacks a screen's positioned children down the right column with the
+button 32 under the form, and puts the title over the splash stickers on the left),
+Analysis and Settings (`DesignSpread`), and Diets (a two-column grid of plan cards).
+`ConfirmDialog` centres its card on a canvas wider than the phone. Still a centred
+column: splash, the settings pages, premium, diet detail, notifications, favourites,
+the quiz and taste quiz, and the sheets.
 
 - **Keep the phone's numbers.** A wide layout reuses the phone's widgets and offsets;
   it moves blocks, it does not redraw them, so a change to the phone layout is a change

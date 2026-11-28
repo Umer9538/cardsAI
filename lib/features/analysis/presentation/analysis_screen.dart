@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/hero_card.dart';
 import '../../../core/theme/app_typography.dart';
@@ -42,14 +43,94 @@ class AnalysisScreen extends ConsumerWidget {
   static const double contentHeight =
       _habitsTop + HabitsCard.reserve + AppBottomNav.clearance;
 
+  /// Where the left column of a spread ends: the trend card, plus the room
+  /// the floating tab bar covers.
+  static const double _leftEnd =
+      368 + CalorieTrendsCard.height + AppBottomNav.clearance;
+
   /// Where the Macro Distribution card starts — the lowest thing on the screen.
   static const double _macroCardTop = 665;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final period = ref.watch(analysisPeriodProvider);
-    final summary = ref.watch(analysisSummaryProvider).value ??
+    final summary =
+        ref.watch(analysisSummaryProvider).value ??
         AnalysisSummary.empty(period, ref.watch(targetsProvider));
+
+    // See DesignSpread: the period, its hero and the trend on the left, the
+    // breakdown cards beside them.
+    final spread = DesignSpread.wanted(context);
+    final glance = <Widget>[
+      Positioned(
+        left: 20,
+        top: 71,
+        width: 300,
+        height: 36,
+        child: Text('Analysis', style: AppTypography.topBarTitle()),
+      ),
+      Positioned(
+        left: 20,
+        top: 143,
+        width: 388,
+        height: 128,
+        child: HeroCard(
+          colour: AppColors.accentGreen,
+          ink: AppColors.white,
+          title: 'Your Nutrition Analysis',
+          body: summary.isEmpty
+              ? 'Track trends. Spot patterns. Crush your goals.'
+              : '${summary.averageCalories.round()} kcal a day '
+                    'across ${summary.loggedDays} logged '
+                    '${summary.loggedDays == 1 ? "day" : "days"}.',
+        ),
+      ),
+      Positioned(
+        left: 20,
+        top: 295,
+        width: 388,
+        height: SegmentedTabs.height,
+        child: SegmentedTabs(
+          labels: [for (final p in AnalysisPeriod.values) p.label],
+          selected: period.index,
+          onChanged: (i) => ref
+              .read(analysisPeriodProvider.notifier)
+              .select(AnalysisPeriod.values[i]),
+        ),
+      ),
+      Positioned(
+        left: 20,
+        top: 368,
+        width: CalorieTrendsCard.width,
+        height: CalorieTrendsCard.height,
+        child: CalorieTrendsCard(summary: summary),
+      ),
+    ];
+    final detail = <Widget>[
+      Positioned(
+        left: 20,
+        top: _macroCardTop,
+        width: MacroDistributionCard.width,
+        height: MacroDistributionCard.height,
+        child: MacroDistributionCard(summary: summary),
+      ),
+
+      // Not on the artboard. The design has three cards and no way
+      // to answer "is any of this a full picture" or "where does my
+      // day actually go" — both of which the diary already knew.
+      Positioned(
+        left: 20,
+        top: _consistencyTop,
+        width: ConsistencyCard.width,
+        child: ConsistencyCard(summary: summary),
+      ),
+      Positioned(
+        left: 20,
+        top: _habitsTop,
+        width: HabitsCard.width,
+        child: HabitsCard(summary: summary),
+      ),
+    ];
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
@@ -63,77 +144,24 @@ class AnalysisScreen extends ConsumerWidget {
           children: [
             DesignCanvas(
               background: AppColors.background,
-              height: contentHeight,
-              children: [
-                Positioned(
-                  left: 20,
-                  top: 71,
-                  width: 300,
-                  height: 36,
-                  child: Text('Analysis', style: AppTypography.topBarTitle()),
-                ),
-                Positioned(
-                  left: 20,
-                  top: 143,
-                  width: 388,
-                  height: 128,
-                  child: HeroCard(
-                    colour: AppColors.accentGreen,
-                    ink: AppColors.white,
-                    title: 'Your Nutrition Analysis',
-                    body: summary.isEmpty
-                        ? 'Track trends. Spot patterns. Crush your goals.'
-                        : '${summary.averageCalories.round()} kcal a day '
-                            'across ${summary.loggedDays} logged '
-                            '${summary.loggedDays == 1 ? "day" : "days"}.',
-                  ),
-                ),
-                Positioned(
-                  left: 20,
-                  top: 295,
-                  width: 388,
-                  height: SegmentedTabs.height,
-                  child: SegmentedTabs(
-                    labels: [
-                      for (final p in AnalysisPeriod.values) p.label,
-                    ],
-                    selected: period.index,
-                    onChanged: (i) => ref
-                        .read(analysisPeriodProvider.notifier)
-                        .select(AnalysisPeriod.values[i]),
-                  ),
-                ),
-                Positioned(
-                  left: 20,
-                  top: 368,
-                  width: CalorieTrendsCard.width,
-                  height: CalorieTrendsCard.height,
-                  child: CalorieTrendsCard(summary: summary),
-                ),
-                Positioned(
-                  left: 20,
-                  top: _macroCardTop,
-                  width: MacroDistributionCard.width,
-                  height: MacroDistributionCard.height,
-                  child: MacroDistributionCard(summary: summary),
-                ),
-
-                // Not on the artboard. The design has three cards and no way
-                // to answer "is any of this a full picture" or "where does my
-                // day actually go" — both of which the diary already knew.
-                Positioned(
-                  left: 20,
-                  top: _consistencyTop,
-                  width: ConsistencyCard.width,
-                  child: ConsistencyCard(summary: summary),
-                ),
-                Positioned(
-                  left: 20,
-                  top: _habitsTop,
-                  width: HabitsCard.width,
-                  child: HabitsCard(summary: summary),
-                ),
-              ],
+              width: spread ? DesignSpread.width : DesignCanvas.designWidth,
+              height: spread
+                  ? DesignSpread.heightFor(
+                      leftEnd: _leftEnd,
+                      rightFrom: _macroCardTop,
+                      rightTo: 71,
+                      height: contentHeight,
+                    )
+                  : contentHeight,
+              children: spread
+                  ? DesignSpread.children(
+                      left: glance,
+                      right: detail,
+                      rightFrom: _macroCardTop,
+                      rightTo: 71,
+                      height: contentHeight,
+                    )
+                  : [...glance, ...detail],
             ),
             Positioned(
               // Centred on the canvas, not the window: see

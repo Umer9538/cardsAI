@@ -112,6 +112,22 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
+/// The splash screen's sticker cluster: asset, left, top, width, height in
+/// artboard units, and when in the intro each one starts to rise.
+///
+/// Public because the sign-in screens reuse it on a wide window, where their
+/// left column would otherwise be a title over a blank half-screen; the art
+/// the app opens on is the one picture that belongs there.
+const List<(String, double, double, double, double, double)> splashStickers = [
+  ('card_healthy.png', 189, 720, 120.67, 120.67, 0.30),
+  ('card_pink.png', 193, 828, 145.33, 98, 0.36),
+  ('card_purple.png', 275, 718, 153, 208, 0.42),
+  ('card_orange.png', 60.89, 741, 157.33, 185, 0.48),
+  ('card_blue.png', 8, 641, 126.33, 124, 0.54),
+  ('pill_today.png', 29, 810, 52, 102, 0.60),
+  ('card_yellow.png', 265, 590, 162, 164.67, 0.66),
+];
+
 class _SplashCanvas extends StatelessWidget {
   const _SplashCanvas({required this.t, required this.breath});
 
@@ -126,15 +142,6 @@ class _SplashCanvas extends StatelessWidget {
   /// together: the artboard is a scatter of cards, and a scatter that arrives
   /// all at once reads as one flat image appearing, which is what this screen
   /// did before. Dealt, it reads as the app laying your day out.
-  static const List<(String, double, double, double, double, double)> _cards = [
-    ('card_healthy.png', 189, 720, 120.67, 120.67, 0.30),
-    ('card_pink.png', 193, 828, 145.33, 98, 0.36),
-    ('card_purple.png', 275, 718, 153, 208, 0.42),
-    ('card_orange.png', 60.89, 741, 157.33, 185, 0.48),
-    ('card_blue.png', 8, 641, 126.33, 124, 0.54),
-    ('pill_today.png', 29, 810, 52, 102, 0.60),
-    ('card_yellow.png', 265, 590, 162, 164.67, 0.66),
-  ];
 
   /// [t] mapped onto a slice that starts at [from] and lasts [span].
   static double _phase(double t, double from, [double span = 0.34]) =>
@@ -152,7 +159,7 @@ class _SplashCanvas extends StatelessWidget {
       // Full-bleed artwork: the collage is designed to run off the frame.
       fit: DesignFit.cover,
       children: [
-        for (final (asset, left, top, w, h, start) in _cards)
+        for (final (asset, left, top, w, h, start) in splashStickers)
           _Art(
             asset: asset,
             left: left,

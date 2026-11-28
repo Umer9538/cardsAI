@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -42,11 +43,168 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  /// Where the left column of a spread ends: the bottom of the settings card
+  /// (seven rows from 261), plus the room the floating tab bar covers.
+  static const double _leftEnd = 600 + AppBottomNav.clearance;
+
   late bool _confirming = widget.showLogOutConfirm;
 
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(profileProvider).value;
+
+    // See DesignSpread: the account and its settings on the left, More and
+    // Log Out beside them, level with the account card.
+    final spread = DesignSpread.wanted(context);
+    final glance = <Widget>[
+      Positioned(
+        left: 20,
+        top: 71,
+        width: 300,
+        height: 36,
+        child: Text('Settings', style: AppTypography.topBarTitle()),
+      ),
+
+      // Account card.
+      //
+      // A **minimum** height, not the artboard's 94, and that is the
+      // fix for a 7px overflow this card has always had. 94 leaves
+      // 54pt inside the padding, which is exactly the avatar and
+      // almost exactly the two lines of text beside it — 27 + 4 + 22
+      // is 53. At the 1.15x text ceiling those lines want 60 and the
+      // Row overflowed, silently, on every phone with larger type.
+      //
+      // Nothing below moves: at 1.0x the avatar is still the tallest
+      // child so the card renders at exactly 94, and at 1.15x it
+      // grows to about 100 against the 118 the next card leaves.
+      // Same remedy as `ReminderTimesCard`'s rows, which carry a
+      // minHeight for the same reason.
+      Positioned(
+        left: 20,
+        top: 143,
+        width: 388,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 94),
+          decoration: BoxDecoration(
+            color: AppColors.inkMuted,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: AppColors.outline),
+          ),
+          padding: const EdgeInsets.all(19),
+          child: Row(
+            children: [
+              ClipOval(
+                child: Image.asset(
+                  profile?.avatar ?? 'assets/images/app/avatar.png',
+                  width: 54,
+                  height: 54,
+                  filterQuality: FilterQuality.high,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      profile?.name ?? '',
+                      style: AppTypography.cardHeading(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    // One line each. The card is a fixed artboard
+                    // height, and a long address wrapped to a
+                    // second line and overflowed it by 21px.
+                    Text(
+                      profile?.email ?? '',
+                      style: AppTypography.label(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+
+      Positioned(
+        left: 20,
+        top: 261,
+        width: 388,
+        child: SettingsCard(
+          children: [
+            SettingsRow(
+              label: 'Profile',
+              onTap: () => widget.onOpen?.call('profile'),
+            ),
+            SettingsRow(
+              label: 'Change Password',
+              onTap: () => widget.onOpen?.call('password'),
+            ),
+            SettingsRow(
+              label: 'Notification',
+              onTap: () => widget.onOpen?.call('notifications'),
+            ),
+            // Named for the platform's own store, because "Health
+            // sync" is not a thing anyone is looking for and
+            // "Apple Health" is a thing they have an icon for.
+            SettingsRow(
+              label: healthStoreName,
+              onTap: () => widget.onOpen?.call('health'),
+            ),
+            SettingsRow(
+              // The artboard says "Payment Method"; the screen it
+              // opens is about the subscription, because the stores
+              // own the payment method and the app cannot show it.
+              label: 'Subscription',
+              onTap: () => widget.onOpen?.call('payment'),
+            ),
+            SettingsRow(
+              label: 'Favorite',
+              onTap: () => widget.onOpen?.call('favorites'),
+            ),
+          ],
+        ),
+      ),
+    ];
+    final rest = <Widget>[
+      // 566 and 651 on the artboard, both +55 — one 25pt row plus
+      // the card's own 30pt gap — because the card above gained a
+      // row the design does not have. The gaps between the three
+      // cards (22pt) and the clearance under the last one are
+      // unchanged; `responsive_overflow_test` is what proves the
+      // bottom card still clears the floating tab bar.
+      Positioned(
+        left: 20,
+        top: 621,
+        width: 388,
+        child: SettingsCard(
+          children: [
+            SettingsRow(
+              label: 'More',
+              onTap: () => widget.onOpen?.call('more'),
+            ),
+          ],
+        ),
+      ),
+      Positioned(
+        left: 20,
+        top: 706,
+        width: 388,
+        child: SettingsCard(
+          children: [
+            SettingsRow(
+              label: 'Log Out',
+              onTap: () => setState(() => _confirming = true),
+            ),
+          ],
+        ),
+      ),
+    ];
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
@@ -60,153 +218,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           children: [
             DesignCanvas(
               background: AppColors.background,
+              width: spread ? DesignSpread.width : DesignCanvas.designWidth,
+              height: spread
+                  ? DesignSpread.heightFor(
+                      leftEnd: _leftEnd,
+                      rightFrom: 621,
+                      rightTo: 143,
+                      height: DesignCanvas.designHeight,
+                    )
+                  : DesignCanvas.designHeight,
               children: [
-                Positioned(
-                  left: 20,
-                  top: 71,
-                  width: 300,
-                  height: 36,
-                  child: Text('Settings', style: AppTypography.topBarTitle()),
-                ),
-
-                // Account card.
-                //
-                // A **minimum** height, not the artboard's 94, and that is the
-                // fix for a 7px overflow this card has always had. 94 leaves
-                // 54pt inside the padding, which is exactly the avatar and
-                // almost exactly the two lines of text beside it — 27 + 4 + 22
-                // is 53. At the 1.15x text ceiling those lines want 60 and the
-                // Row overflowed, silently, on every phone with larger type.
-                //
-                // Nothing below moves: at 1.0x the avatar is still the tallest
-                // child so the card renders at exactly 94, and at 1.15x it
-                // grows to about 100 against the 118 the next card leaves.
-                // Same remedy as `ReminderTimesCard`'s rows, which carry a
-                // minHeight for the same reason.
-                Positioned(
-                  left: 20,
-                  top: 143,
-                  width: 388,
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 94),
-                    decoration: BoxDecoration(
-                      color: AppColors.inkMuted,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: AppColors.outline),
-                    ),
-                    padding: const EdgeInsets.all(19),
-                    child: Row(
-                      children: [
-                        ClipOval(
-                          child: Image.asset(
-                            profile?.avatar ?? 'assets/images/app/avatar.png',
-                            width: 54,
-                            height: 54,
-                            filterQuality: FilterQuality.high,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(profile?.name ?? '',
-                                  style: AppTypography.cardHeading(),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis),
-                              const SizedBox(height: 4),
-                              // One line each. The card is a fixed artboard
-                              // height, and a long address wrapped to a
-                              // second line and overflowed it by 21px.
-                              Text(profile?.email ?? '',
-                                  style: AppTypography.label(),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                Positioned(
-                  left: 20,
-                  top: 261,
-                  width: 388,
-                  child: SettingsCard(
-                    children: [
-                      SettingsRow(
-                        label: 'Profile',
-                        onTap: () => widget.onOpen?.call('profile'),
-                      ),
-                      SettingsRow(
-                        label: 'Change Password',
-                        onTap: () => widget.onOpen?.call('password'),
-                      ),
-                      SettingsRow(
-                        label: 'Notification',
-                        onTap: () => widget.onOpen?.call('notifications'),
-                      ),
-                      // Named for the platform's own store, because "Health
-                      // sync" is not a thing anyone is looking for and
-                      // "Apple Health" is a thing they have an icon for.
-                      SettingsRow(
-                        label: healthStoreName,
-                        onTap: () => widget.onOpen?.call('health'),
-                      ),
-                      SettingsRow(
-                        // The artboard says "Payment Method"; the screen it
-                        // opens is about the subscription, because the stores
-                        // own the payment method and the app cannot show it.
-                        label: 'Subscription',
-                        onTap: () => widget.onOpen?.call('payment'),
-                      ),
-                      SettingsRow(
-                        label: 'Favorite',
-                        onTap: () => widget.onOpen?.call('favorites'),
-                      ),
-                    ],
-                  ),
-                ),
-                // 566 and 651 on the artboard, both +55 — one 25pt row plus
-                // the card's own 30pt gap — because the card above gained a
-                // row the design does not have. The gaps between the three
-                // cards (22pt) and the clearance under the last one are
-                // unchanged; `responsive_overflow_test` is what proves the
-                // bottom card still clears the floating tab bar.
-                Positioned(
-                  left: 20,
-                  top: 621,
-                  width: 388,
-                  child: SettingsCard(
-                    children: [
-                      SettingsRow(
-                        label: 'More',
-                        onTap: () => widget.onOpen?.call('more'),
-                      ),
-                    ],
-                  ),
-                ),
-                Positioned(
-                  left: 20,
-                  top: 706,
-                  width: 388,
-                  child: SettingsCard(
-                    children: [
-                      SettingsRow(
-                        label: 'Log Out',
-                        onTap: () => setState(() => _confirming = true),
-                      ),
-                    ],
-                  ),
-                ),
-
+                if (spread)
+                  ...DesignSpread.children(
+                    left: glance,
+                    right: rest,
+                    rightFrom: 621,
+                    rightTo: 143,
+                    height: DesignCanvas.designHeight,
+                  )
+                else ...[
+                  ...glance,
+                  ...rest,
+                ],
+                // Over the whole canvas, so its scrim covers both columns.
                 if (_confirming)
                   ConfirmDialog(
                     title: 'Are you sure you want \nto log out?',
-                    body: 'Log out will remove your access to personalized '
+                    body:
+                        'Log out will remove your access to personalized '
                         'tracking and saved data until you log back in.',
                     secondaryLabel: 'Cancel',
                     primaryLabel: 'Log Out',

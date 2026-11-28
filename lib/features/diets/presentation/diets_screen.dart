@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/widgets/favourite_button.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/providers.dart';
@@ -59,13 +62,120 @@ class DietsScreen extends ConsumerWidget {
     if (plans.isEmpty) return DesignCanvas.designHeight;
     // The floating tab bar is pinned to the viewport, so the last card needs
     // room to scroll clear of it rather than stopping underneath.
-    final bottom = _listTop +
+    final bottom =
+        _listTop +
         plans.length * _cardHeight +
         (plans.length - 1) * _cardGap +
         AppBottomNav.clearance;
     return bottom < DesignCanvas.designHeight
         ? DesignCanvas.designHeight
         : bottom;
+  }
+
+  Widget _card(WidgetRef ref, DietPlan plan) => DietCard(
+    plan: plan,
+    showFavourite: tab == DietsTab.mine,
+    onTap: onPlanTap == null ? null : () => onPlanTap!(plan),
+    onFavourite: () => ref
+        .read(dietRepositoryProvider)
+        .setFavorite(plan.id, favorite: !plan.isFavorite),
+  );
+
+  /// Where the grid starts on a wide window: under the "Diets" heading on the
+  /// catalogue, straight under the tabs on My Diets.
+  double get _wideListTop => tab == DietsTab.all ? 264 : 216;
+
+  double _wideHeight(List<DietPlan> plans) {
+    final rows = (plans.length + 1) ~/ 2;
+    // Empty: the illustration's caption, moved up as [_wide] moves it, then
+    // the room the floating tab bar covers so the caption can clear it.
+    final bottom = plans.isEmpty
+        ? 593 + 44 - (289 - 216) + AppBottomNav.clearance
+        : _wideListTop +
+              rows * _cardHeight +
+              (rows - 1) * _cardGap +
+              AppBottomNav.clearance;
+    return math.max(660, bottom);
+  }
+
+  /// Diets on a window wider than tall — the open iPhone Duo.
+  ///
+  /// A single column of 282pt cards centred on that display showed about two
+  /// plans at a time with black either side. Here the cards are a two-column
+  /// grid at their phone size, and the card that introduces the list — the
+  /// catalogue's header, or My Diets' "build a plan" — moves up beside the
+  /// title and tabs instead of pushing the grid down.
+  List<Widget> _wide(
+    BuildContext context,
+    WidgetRef ref,
+    List<DietPlan> plans,
+    bool isEmpty,
+  ) {
+    const right = DesignSpread.column;
+    return [
+      Positioned(
+        left: 20,
+        top: 71,
+        width: 300,
+        height: 36,
+        child: Text('Diets', style: AppTypography.topBarTitle()),
+      ),
+      Positioned(
+        left: 20,
+        top: 143,
+        width: 387,
+        height: 49,
+        child: SegmentedTabs(
+          labels: const ['All Diets', 'My Diets'],
+          selected: tab.index,
+          onChanged: onTabChanged == null
+              ? null
+              : (i) => onTabChanged!(DietsTab.values[i]),
+        ),
+      ),
+      if (tab == DietsTab.all) ...[
+        // The header card positions itself at the phone's y=216; this box
+        // moves it to the top of the right column.
+        const Positioned(
+          left: right,
+          top: 71 - 216,
+          width: DesignCanvas.designWidth,
+          height: DesignCanvas.designHeight,
+          child: Stack(clipBehavior: Clip.none, children: [_HeaderCard()]),
+        ),
+        Positioned(
+          left: 20,
+          top: 216,
+          width: 388,
+          height: 36,
+          child: Text('Diets', style: AppTypography.topBarTitle()),
+        ),
+      ],
+      if (tab == DietsTab.mine)
+        Positioned(
+          left: right + 20,
+          top: 71,
+          width: 388,
+          child: _BuildPlanCard(onTap: onBuildPlan),
+        ),
+      if (isEmpty)
+        // Centred across both columns, starting under the tabs.
+        const Positioned(
+          left: right / 2,
+          top: 216 - 289,
+          width: DesignCanvas.designWidth,
+          height: DesignCanvas.designHeight,
+          child: _EmptyState(),
+        )
+      else
+        for (final (i, plan) in plans.indexed)
+          Positioned(
+            left: 20 + (i.isOdd ? right : 0),
+            top: _wideListTop + (i ~/ 2) * (_cardHeight + _cardGap),
+            width: 388,
+            child: _card(ref, plan),
+          ),
+    ];
   }
 
   @override
@@ -88,75 +198,76 @@ class DietsScreen extends ConsumerWidget {
         backgroundColor: AppColors.background,
         body: Stack(
           children: [
-            DesignCanvas(
-              background: AppColors.background,
-              height: _contentHeight(plans),
-              children: [
-                Positioned(
-                  left: 20,
-                  top: 71,
-                  width: 300,
-                  height: 36,
-                  child: Text('Diets', style: AppTypography.topBarTitle()),
-                ),
-                Positioned(
-                  left: 20,
-                  top: 143,
-                  width: 387,
-                  height: 49,
-                  child: SegmentedTabs(
-                    labels: const ['All Diets', 'My Diets'],
-                    selected: tab.index,
-                    onChanged: onTabChanged == null
-                        ? null
-                        : (i) => onTabChanged!(DietsTab.values[i]),
-                  ),
-                ),
-
-                if (tab == DietsTab.all) ...[
-                  const _HeaderCard(),
+            if (DesignSpread.wanted(context))
+              DesignCanvas(
+                background: AppColors.background,
+                width: DesignSpread.width,
+                height: _wideHeight(plans),
+                children: _wide(context, ref, plans, isEmpty),
+              )
+            else
+              DesignCanvas(
+                background: AppColors.background,
+                height: _contentHeight(plans),
+                children: [
                   Positioned(
                     left: 20,
-                    top: 364,
-                    width: 388,
+                    top: 71,
+                    width: 300,
                     height: 36,
                     child: Text('Diets', style: AppTypography.topBarTitle()),
                   ),
-                ],
-
-                // Only on My Diets. On the catalogue tab it would compete
-                // with eight plans someone has not looked at yet; here it is
-                // the answer to an empty list, and to "none of these are me".
-                if (tab == DietsTab.mine)
-                  // No height: two lines of text in a fixed box is how the
-                  // hero cards, the analytics cards and the plan detail each
-                  // went over their own edges at a raised text scale.
                   Positioned(
                     left: 20,
-                    top: 212,
-                    width: 388,
-                    child: _BuildPlanCard(onTap: onBuildPlan),
+                    top: 143,
+                    width: 387,
+                    height: 49,
+                    child: SegmentedTabs(
+                      labels: const ['All Diets', 'My Diets'],
+                      selected: tab.index,
+                      onChanged: onTabChanged == null
+                          ? null
+                          : (i) => onTabChanged!(DietsTab.values[i]),
+                    ),
                   ),
 
-                if (isEmpty)
-                  const _EmptyState()
-                else
-                  for (final (i, plan) in plans.indexed)
+                  if (tab == DietsTab.all) ...[
+                    const _HeaderCard(),
                     Positioned(
                       left: 20,
-                      top: _listTop + i * (_cardHeight + _cardGap),
+                      top: 364,
                       width: 388,
-                      child: DietCard(
-                        plan: plan,
-                        showFavourite: tab == DietsTab.mine,
-                        onTap: onPlanTap == null ? null : () => onPlanTap!(plan),
-                        onFavourite: () => ref
-                            .read(dietRepositoryProvider)
-                            .setFavorite(plan.id, favorite: !plan.isFavorite),
-                      ),
+                      height: 36,
+                      child: Text('Diets', style: AppTypography.topBarTitle()),
                     ),
-              ],
-            ),
+                  ],
+
+                  // Only on My Diets. On the catalogue tab it would compete
+                  // with eight plans someone has not looked at yet; here it is
+                  // the answer to an empty list, and to "none of these are me".
+                  if (tab == DietsTab.mine)
+                    // No height: two lines of text in a fixed box is how the
+                    // hero cards, the analytics cards and the plan detail each
+                    // went over their own edges at a raised text scale.
+                    Positioned(
+                      left: 20,
+                      top: 212,
+                      width: 388,
+                      child: _BuildPlanCard(onTap: onBuildPlan),
+                    ),
+
+                  if (isEmpty)
+                    const _EmptyState()
+                  else
+                    for (final (i, plan) in plans.indexed)
+                      Positioned(
+                        left: 20,
+                        top: _listTop + i * (_cardHeight + _cardGap),
+                        width: 388,
+                        child: _card(ref, plan),
+                      ),
+                ],
+              ),
             Positioned(
               // Centred on the canvas, not the window: see
               // DesignCanvas.sideInsets.
@@ -234,17 +345,21 @@ class _EmptyState extends StatelessWidget {
 class _EmptyTitle extends StatelessWidget {
   const _EmptyTitle();
   @override
-  Widget build(BuildContext context) => Text('No Diet Plans Yet.',
-      style: AppTypography.cardTitle(), textAlign: TextAlign.center);
+  Widget build(BuildContext context) => Text(
+    'No Diet Plans Yet.',
+    style: AppTypography.cardTitle(),
+    textAlign: TextAlign.center,
+  );
 }
 
 class _EmptySubtitle extends StatelessWidget {
   const _EmptySubtitle();
   @override
   Widget build(BuildContext context) => Text(
-      'Start a personalized diet to make tracking even easier.',
-      style: AppTypography.socialLabel(),
-      textAlign: TextAlign.center);
+    'Start a personalized diet to make tracking even easier.',
+    style: AppTypography.socialLabel(),
+    textAlign: TextAlign.center,
+  );
 }
 
 /// Figma `Diet Card`: a 220pt photo at radius 24, 12pt gap, then the title and
@@ -336,7 +451,6 @@ class DietCard extends StatelessWidget {
     );
   }
 }
-
 
 /// The tag on a built plan's card. Brand orange on the app's ground so it is
 /// legible over any photo; 24 tall to sit level with the heart beside it.

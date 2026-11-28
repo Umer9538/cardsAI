@@ -1,13 +1,18 @@
 import 'package:carbsai/core/design/design_canvas.dart';
+import 'package:carbsai/features/analysis/presentation/analysis_screen.dart';
 import 'package:carbsai/features/app/presentation/home_screen.dart';
+import 'package:carbsai/features/diets/presentation/diets_screen.dart';
 import 'package:carbsai/features/app/presentation/widgets/bottom_nav.dart';
+import 'package:carbsai/features/auth/presentation/forgot_password_screen.dart';
 import 'package:carbsai/features/auth/presentation/login_screen.dart';
+import 'package:carbsai/features/auth/presentation/sign_up_screen.dart';
 import 'package:carbsai/features/auth/presentation/widgets/auth_widgets.dart';
 import 'package:carbsai/features/onboarding/presentation/how_it_works_screen.dart';
 import 'package:carbsai/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:carbsai/core/models/models.dart';
 import 'package:carbsai/data/local/seed_data.dart';
 import 'package:carbsai/features/scan/presentation/describe_meal_screen.dart';
+import 'package:carbsai/features/settings/presentation/settings_screen.dart';
 import 'package:carbsai/features/scan/presentation/food_search_screen.dart';
 import 'package:carbsai/features/scan/presentation/scan_result_screen.dart';
 import 'package:carbsai/features/scan/presentation/scanning_screen.dart';
@@ -293,6 +298,63 @@ void main() {
     expect(google.left, greaterThan(logIn.right),
         reason: 'Google and Apple should take the second column');
     expect(google.right, lessThanOrEqualTo(size.width - 84));
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final (name, screen, button) in [
+    ('sign up', const SignUpScreen(), 'Sign Up'),
+    ('forgot password', const ForgotPasswordScreen(), 'Send Reset Link'),
+  ]) {
+    testWidgets('$name on the open Duo puts the form beside the title', (
+      tester,
+    ) async {
+      const size = Size(951, 669);
+      await pump(tester, screen, size: size, right: 84, bottom: 34);
+      final submit = tester.getRect(find.text(button));
+      expect(submit.bottom, lessThanOrEqualTo(size.height),
+          reason: '$button is below the fold');
+      expect(submit.left, greaterThan((size.width - 84) / 2),
+          reason: 'the form should take the right column');
+      expect(submit.right, lessThanOrEqualTo(size.width - 84));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('Analysis on the open Duo puts the breakdown beside the trend', (
+    tester,
+  ) async {
+    const size = Size(951, 669);
+    await pump(tester, const AnalysisScreen(), size: size, right: 84, bottom: 34);
+    final trend = tester.getRect(find.text('Calorie Trends'));
+    final macros = tester.getRect(find.text('Macro Distribution'));
+    expect(macros.left, greaterThan(trend.right));
+    expect(macros.top, lessThan(trend.top),
+        reason: 'the right column should start level with the header');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Diets on the open Duo is a two-column grid', (tester) async {
+    const size = Size(951, 669);
+    final plans = SeedData.dietPlans;
+    await pump(tester, DietsScreen(allPlans: plans),
+        size: size, right: 84, bottom: 34);
+    final first = tester.getRect(find.text(plans[0].name).first);
+    final second = tester.getRect(find.text(plans[1].name).first);
+    expect(second.left, greaterThan(first.right));
+    expect(second.top, closeTo(first.top, 1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Settings on the open Duo puts More and Log Out beside the list', (
+    tester,
+  ) async {
+    const size = Size(951, 669);
+    await pump(tester, const SettingsScreen(), size: size, right: 84, bottom: 34);
+    final profile = tester.getRect(find.text('Profile'));
+    final logOut = tester.getRect(find.text('Log Out'));
+    expect(logOut.left, greaterThan(profile.right));
+    expect(logOut.bottom, lessThan(size.height / 2),
+        reason: 'Log Out should be near the top, not below the fold');
     expect(tester.takeException(), isNull);
   });
 }
