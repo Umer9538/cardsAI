@@ -19,9 +19,9 @@ import 'package:carbsai/features/settings/presentation/widgets/settings_widgets.
 import 'package:carbsai/features/splash/presentation/splash_screen.dart';
 import 'package:carbsai/core/models/models.dart';
 import 'package:carbsai/data/local/seed_data.dart';
+import 'package:carbsai/features/premium/presentation/plan_detail_screen.dart';
 import 'package:carbsai/features/premium/presentation/premium_offer_screen.dart';
 import 'package:carbsai/features/premium/presentation/premium_plans_screen.dart';
-import 'package:carbsai/features/premium/presentation/review_summary_screen.dart';
 import 'package:carbsai/features/scan/presentation/describe_meal_screen.dart';
 import 'package:carbsai/features/settings/presentation/change_password_screen.dart';
 import 'package:carbsai/features/settings/presentation/profile_screen.dart';
@@ -407,8 +407,6 @@ void main() {
         'Go With Premium'),
     ('premium plans', const PremiumPlansScreen(),
         'Take Nutrition to the Next Level', 'Annual Plan'),
-    ('review summary', ReviewSummaryScreen(plan: SubscriptionPlan.catalogue[0]),
-        'Your Plan', 'Payment Method'),
   ]) {
     testWidgets('$name on the open Duo is two columns, all on the glass', (
       tester,
@@ -659,4 +657,24 @@ void main() {
       });
     }
   }
+
+  testWidgets('Subscribe buys from plan detail, with no review step', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      PlanDetailScreen(plan: SubscriptionPlan.catalogue[0]),
+      size: const Size(393, 852),
+      bottom: 34,
+    );
+    expect(find.text('Payment Method'), findsNothing);
+    expect(find.textContaining('Google Pay'), findsNothing);
+    await tester.tap(find.textContaining('Subscribe'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Congratulation!'), findsOneWidget,
+        reason: 'a completed purchase should confirm on plan detail');
+    expect(tester.takeException(), isNull);
+  });
 }

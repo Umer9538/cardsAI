@@ -26,7 +26,6 @@ import 'package:carbsai/features/onboarding/presentation/onboarding_screen.dart'
 import 'package:carbsai/features/premium/presentation/plan_detail_screen.dart';
 import 'package:carbsai/features/premium/presentation/premium_offer_screen.dart';
 import 'package:carbsai/features/premium/presentation/premium_plans_screen.dart';
-import 'package:carbsai/features/premium/presentation/review_summary_screen.dart';
 import 'package:carbsai/features/scan/presentation/scan_result_screen.dart';
 import 'package:carbsai/features/scan/presentation/scanning_screen.dart';
 import 'package:carbsai/features/settings/presentation/health_sync_screen.dart';
@@ -72,10 +71,9 @@ List<(String, Widget)> appScreens() => [
     PlanDetailScreen(plan: SubscriptionPlan.catalogue[0]),
   ),
   ('plan detail annual', PlanDetailScreen(plan: SubscriptionPlan.catalogue[1])),
-  ('review summary', ReviewSummaryScreen(plan: SubscriptionPlan.catalogue[0])),
   (
-    'review summary success',
-    ReviewSummaryScreen(
+    'plan detail success',
+    PlanDetailScreen(
       plan: SubscriptionPlan.catalogue[0],
       showSuccessInitially: true,
     ),

@@ -485,6 +485,15 @@ the paywall is the honest first offer.
 > Verification**, which needs live ad units to configure. **Do not raise those caps
 > before SSV exists.**
 
+**Subscribe opens the store's own sheet, with nothing of ours in between.** The design
+had a "Review Summary" screen after the plan detail, carrying a "Payment Method: Google
+Pay" row. It chose nothing — the App Store's or Play's sheet is where the payment method
+is, and it shows the person's own — and on iOS a subscription screen naming another way
+to pay is what Guideline 3.1.1 rejects. It is gone: plan detail's Subscribe calls the
+purchase, shows busy while the sheet is up, says nothing if the sheet is closed
+(`purchase-cancelled`), shows any other error above the price line, and opens the
+"Congratulation!" confirmation on success. Never add a payment-method picker back.
+
 **Purchases — `in_app_purchase`, not RevenueCat.** `StoreSubscriptionRepository`
 drives the store sheet; `FirestoreSubscriptionRepository` reads entitlement;
 `StoreBackedSubscriptionRepository` composes them. The split is the point: the store
@@ -1896,9 +1905,9 @@ the sticker collage rising right; Apple Health splits into what it writes and th
 the middle. Diet detail is a spread (photo, name, targets and goal left; the rules and
 the day from the top right); the notification list and favourites run in two columns,
 and their empty states centre across both. Premium is done: plans,
-plan detail and review summary through `DesignSpread.page`, the offer by hand (art
+and plan detail through `DesignSpread.page`, the offer by hand (art
 left, offer right, close button in the right column's corner). The success dialogs
-in review summary and reset password centre the way `ConfirmDialog` does.
+on plan detail and reset password centre the way `ConfirmDialog` does.
 
 **Short windows get a compact layout (`DesignSpread.short`).** The folded Duo shows
 about 760 of the 926 artboard (721 above its home indicator), and so does an iPhone SE —

@@ -20,7 +20,6 @@ import '../features/favorites/presentation/favorites_screen.dart';
 import '../features/premium/presentation/plan_detail_screen.dart';
 import '../features/premium/presentation/premium_offer_screen.dart';
 import '../features/premium/presentation/premium_plans_screen.dart';
-import '../features/premium/presentation/review_summary_screen.dart';
 import '../features/premium/presentation/subscription_controller.dart';
 import '../features/scan/presentation/camera_session.dart';
 import '../features/scan/presentation/describe_meal_screen.dart';
@@ -267,9 +266,9 @@ class _MainShellState extends ConsumerState<MainShell>
     );
   }
 
-  /// The plan chosen here is carried through to the review screen, rather than
-  /// the summary hardcoding one — picking Annual and being charged Monthly is
-  /// the kind of bug that ends up in a store review.
+  /// The plan chosen here is the one Subscribe buys, rather than a later screen
+  /// hardcoding one — picking Annual and being charged Monthly is the kind of
+  /// bug that ends up in a store review.
   void _openPlanDetail(SubscriptionPlan plan) {
     _push(
       Builder(
@@ -289,16 +288,9 @@ class _MainShellState extends ConsumerState<MainShell>
                   LegalPageScreen.privacy(onBack: () => Navigator.of(c).pop()),
             ),
           ),
-          onContinue: () => _push(
-            Builder(
-              builder: (context) => ReviewSummaryScreen(
-                plan: plan,
-                onBack: () => Navigator.of(context).pop(),
-                onExplore: () =>
-                    Navigator.of(context).popUntil((r) => r.isFirst),
-              ),
-            ),
-          ),
+          // Subscribe opens the store's own purchase sheet from this screen;
+          // after a purchase, back into the app.
+          onExplore: () => Navigator.of(context).popUntil((r) => r.isFirst),
         ),
       ),
     );
