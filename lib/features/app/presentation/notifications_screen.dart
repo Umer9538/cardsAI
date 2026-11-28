@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
@@ -81,6 +84,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     bool isUnread(AppNotification n) =>
         widget.items == null ? _unreadOnEntry.contains(n.id) : !n.read;
 
+    final wide = DesignSpread.wanted(context);
+    Widget list(Iterable<AppNotification> items) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, message) in items.indexed) ...[
+          if (i > 0) const SizedBox(height: NotificationsScreen._cardGap),
+          _NotificationCard(text: message.body, unread: isUnread(message)),
+        ],
+      ],
+    );
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
@@ -91,29 +105,51 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         backgroundColor: AppColors.background,
         body: DesignCanvas(
           background: AppColors.background,
-          height: NotificationsScreen._contentHeight(messages),
+          width: DesignSpread.pageWidth(context),
+          height: wide
+              ? math
+                    .max(
+                      660,
+                      NotificationsScreen._contentHeight(
+                        messages.take((messages.length + 1) ~/ 2).toList(),
+                      ),
+                    )
+                    .toDouble()
+              : NotificationsScreen._contentHeight(messages),
           children: [
             PremiumTopBar(title: 'Notifications', onBack: widget.onBack),
-            if (messages.isEmpty)
+            // On a wide window — the open iPhone Duo — the empty state is
+            // centred across both columns, and the list runs down two
+            // columns: the newer half on the left, the older on the right.
+            if (messages.isEmpty && wide)
+              const Positioned(
+                left: DesignSpread.column / 2,
+                top: -90,
+                width: DesignCanvas.designWidth,
+                height: DesignCanvas.designHeight,
+                child: _EmptyState(),
+              )
+            else if (messages.isEmpty)
               const _EmptyState()
-            else
+            else if (wide) ...[
               Positioned(
                 left: 20,
                 top: NotificationsScreen._listTop,
                 width: 388,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final (i, message) in messages.indexed) ...[
-                      if (i > 0)
-                        const SizedBox(height: NotificationsScreen._cardGap),
-                      _NotificationCard(
-                        text: message.body,
-                        unread: isUnread(message),
-                      ),
-                    ],
-                  ],
-                ),
+                child: list(messages.take((messages.length + 1) ~/ 2)),
+              ),
+              Positioned(
+                left: DesignSpread.column + 20,
+                top: NotificationsScreen._listTop,
+                width: 388,
+                child: list(messages.skip((messages.length + 1) ~/ 2)),
+              ),
+            ] else
+              Positioned(
+                left: 20,
+                top: NotificationsScreen._listTop,
+                width: 388,
+                child: list(messages),
               ),
           ],
         ),

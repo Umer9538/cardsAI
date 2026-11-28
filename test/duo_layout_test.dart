@@ -1,7 +1,9 @@
 import 'package:carbsai/core/design/design_canvas.dart';
 import 'package:carbsai/features/analysis/presentation/analysis_screen.dart';
 import 'package:carbsai/features/app/presentation/home_screen.dart';
+import 'package:carbsai/features/diets/presentation/diet_detail_screen.dart';
 import 'package:carbsai/features/diets/presentation/diets_screen.dart';
+import 'package:carbsai/features/favorites/presentation/favorites_screen.dart';
 import 'package:carbsai/features/app/presentation/widgets/bottom_nav.dart';
 import 'package:carbsai/features/auth/presentation/forgot_password_screen.dart';
 import 'package:carbsai/features/auth/presentation/login_screen.dart';
@@ -415,4 +417,31 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('a diet plan on the open Duo puts the plan beside the numbers', (
+    tester,
+  ) async {
+    const size = Size(951, 669);
+    await pump(tester, DietDetailScreen(plan: SeedData.dietPlans.first),
+        size: size, right: 84, bottom: 34);
+    final calories = tester.getRect(find.text('Calories'));
+    final how = tester.getRect(find.text('How It Works'));
+    expect(how.left, greaterThan(calories.right));
+    expect(how.top, lessThan(size.height / 3),
+        reason: 'the plan should start at the top of the right column');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('favourites on the open Duo are a two-column grid', (
+    tester,
+  ) async {
+    const size = Size(951, 669);
+    final plans = SeedData.dietPlans.take(2).toList();
+    await pump(tester, FavoritesScreen(plans: plans),
+        size: size, right: 84, bottom: 34);
+    final first = tester.getRect(find.text(plans[0].name).first);
+    final second = tester.getRect(find.text(plans[1].name).first);
+    expect(second.left, greaterThan(first.right));
+    expect(tester.takeException(), isNull);
+  });
 }

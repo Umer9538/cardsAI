@@ -1887,8 +1887,10 @@ Settings — profile, change password, notifications, subscription, More — go 
 `DesignSpread.page`: each names the y its content splits at, and both columns are
 `DesignSpread.restack`ed from under the top bar, so a button lands under its section
 (`restack` is also what `AuthScaffold` uses; a `DesignImage` counts as a box). Still a
-centred column: splash, Apple Health, the legal pages, diet detail, the notification
-list, favourites, the quiz and taste quiz, and the sheets. Premium is done: plans,
+centred column: splash, Apple Health, the legal pages, the quiz and taste quiz, and
+the sheets. Diet detail is a spread (photo, name, targets and goal left; the rules and
+the day from the top right); the notification list and favourites run in two columns,
+and their empty states centre across both. Premium is done: plans,
 plan detail and review summary through `DesignSpread.page`, the offer by hand (art
 left, offer right, close button in the right column's corner). The success dialogs
 in review summary and reset password centre the way `ConfirmDialog` does.

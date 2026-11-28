@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
@@ -111,15 +112,17 @@ class DietDetailScreen extends ConsumerWidget {
     // measurement must too, or a 3.0x request books room for text the canvas
     // will never draw that large.
     final measure = _Measure(
-      MediaQuery.textScalerOf(context)
-          .clamp(maxScaleFactor: DesignCanvas.maxTextScale),
+      MediaQuery.textScalerOf(
+        context,
+      ).clamp(maxScaleFactor: DesignCanvas.maxTextScale),
     );
     final chips = AppTypography.meta();
 
     var height = _bodyTop;
 
     if (plan.builtFor.isNotEmpty) {
-      height += measure.line('Built for you', AppTypography.sectionTitle()) +
+      height +=
+          measure.line('Built for you', AppTypography.sectionTitle()) +
           12 +
           measure.chipRows(plan.builtFor, chips) +
           24;
@@ -128,16 +131,18 @@ class DietDetailScreen extends ConsumerWidget {
     double ruleRow(List<String> values) => values.isEmpty
         ? 0
         : measure.line('Eat', AppTypography.label()) +
-            6 +
-            measure.chipRows(values, chips);
-    height += measure.line('How It Works', AppTypography.sectionTitle()) +
+              6 +
+              measure.chipRows(values, chips);
+    height +=
+        measure.line('How It Works', AppTypography.sectionTitle()) +
         12 +
         ruleRow(plan.eat) +
         10 +
         ruleRow(plan.limit) +
         24;
 
-    height += measure.line('A Day on This Plan', AppTypography.sectionTitle()) +
+    height +=
+        measure.line('A Day on This Plan', AppTypography.sectionTitle()) +
         4 +
         measure.height(_ExampleDay.caption(plan), chips) +
         12;
@@ -170,187 +175,209 @@ class DietDetailScreen extends ConsumerWidget {
 
   Widget _build(BuildContext context, WidgetRef ref) {
     final contentHeight = _contentHeight(context);
+    final spread = DesignSpread.wanted(context);
+    final overview = <Widget>[
+      // A raw Positioned rather than DesignImage, because DesignImage
+      // hard-codes `BoxFit.fill`.
+      //
+      // That is correct for what it was built for — flat illustrations
+      // exported at exactly the box they are drawn into — and wrong for a
+      // photograph. These assets are 388x204 logical (keto) up to 388x110
+      // (detox), and forcing them into 428x351 stretched keto vertically
+      // by 1.7x against 1.1x horizontally: a 56% distortion, and 189% on
+      // detox. `cover` crops instead, which is what the diets list card
+      // and the scan result's own 428x351 hero both already do.
+      Positioned(
+        left: 0,
+        top: 0,
+        width: 428,
+        height: 351,
+        child: Image.asset(
+          plan.image,
+          width: 428,
+          height: 351,
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.high,
+          isAntiAlias: true,
+        ),
+      ),
+      Positioned(
+        left: 0,
+        top: 320,
+        width: 428,
+        height: contentHeight - 320,
+        child: const DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.background,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+          ),
+        ),
+      ),
+      Positioned(
+        left: 20,
+        top: 71,
+        width: 40,
+        height: 40,
+        child: GestureDetector(
+          onTap: onBack,
+          behavior: HitTestBehavior.opaque,
+          child: Image.asset(
+            'assets/images/auth/back_button.png',
+            width: 40,
+            height: 40,
+            filterQuality: FilterQuality.high,
+          ),
+        ),
+      ),
+      Positioned(
+        left: 20,
+        top: 340,
+        width: 388,
+        height: 36,
+        // One line. The box is the artboard's, and a generated name —
+        // "Your Indian Vegetarian Weight Loss" — wrapped into it and
+        // lost its second line with no ellipsis to say so.
+        child: Text(
+          plan.name,
+          style: AppTypography.topBarTitle(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+      Positioned(
+        left: 20,
+        top: 388,
+        width: 388,
+        child: Text(
+          plan.description,
+          style: AppTypography.socialLabel(color: AppColors.placeholder),
+        ),
+      ),
+      // 2x2 macro grid, 184pt columns 20 apart, 100pt rows 12 apart.
+      for (final (i, macro) in macrosOf(plan.nutrition).indexed)
+        Positioned(
+          left: 20 + (i.isOdd ? 204 : 0),
+          top: 496 + (i >= 2 ? 112 : 0),
+          width: 184,
+          height: 100,
+          child: MacroTile(stat: macro),
+        ),
+      // Goal card: a 44pt icon disc at (40, 760) beside the copy at x=96.
+      Positioned(
+        left: 20,
+        top: 728,
+        width: 388,
+        height: 107,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.inkMuted,
+            borderRadius: BorderRadius.circular(24),
+          ),
+        ),
+      ),
+      const DesignImage(
+        asset: 'assets/images/app/icon_goal.png',
+        left: 40,
+        top: 760,
+        width: 44,
+        height: 44,
+      ),
+      Positioned(
+        left: 96,
+        top: 752,
+        width: 292,
+        height: 30,
+        child: Text('Goal', style: AppTypography.sectionTitle()),
+      ),
+      Positioned(
+        left: 96,
+        top: 786,
+        width: 292,
+        height: 25,
+        child: Text(
+          plan.goal,
+          style: AppTypography.body(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    ];
+    final diet = <Widget>[
+      // What the plan actually is. Everything above this point is a
+      // target; this is the diet.
+      Positioned(
+        left: 20,
+        top: _bodyTop,
+        width: 388,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Only a plan someone built carries this. A catalogue plan
+            // was built for nobody in particular, and saying so would
+            // make the chips below it look like they mean less.
+            if (plan.builtFor.isNotEmpty) ...[
+              _BuiltFor(chips: plan.builtFor),
+              const SizedBox(height: 24),
+            ],
+            _Rules(plan: plan),
+            const SizedBox(height: 24),
+            _ExampleDay(plan: plan),
+            const SizedBox(height: 20),
+            // Above the primary action, outlined rather than filled: it is
+            // the way out of a plan someone does not want, not the thing
+            // the screen is for.
+            if (onRebuild != null) ...[
+              SizedBox(
+                height: 48,
+                width: double.infinity,
+                child: _SomethingElseButton(onTap: onRebuild!),
+              ),
+              const SizedBox(height: 12),
+            ],
+            SizedBox(
+              height: 50,
+              width: double.infinity,
+              child: PrimaryButton(
+                label: plan.isMine ? 'Remove from My Diet' : 'Add to My Diet',
+                onPressed: () {
+                  ref
+                      .read(dietRepositoryProvider)
+                      .setMine(plan.id, mine: !plan.isMine);
+                  onAdd?.call();
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    ];
     return Scaffold(
       backgroundColor: AppColors.background,
       body: DesignCanvas(
         background: AppColors.background,
-        height: contentHeight,
-        children: [
-          // A raw Positioned rather than DesignImage, because DesignImage
-          // hard-codes `BoxFit.fill`.
-          //
-          // That is correct for what it was built for — flat illustrations
-          // exported at exactly the box they are drawn into — and wrong for a
-          // photograph. These assets are 388x204 logical (keto) up to 388x110
-          // (detox), and forcing them into 428x351 stretched keto vertically
-          // by 1.7x against 1.1x horizontally: a 56% distortion, and 189% on
-          // detox. `cover` crops instead, which is what the diets list card
-          // and the scan result's own 428x351 hero both already do.
-          Positioned(
-            left: 0,
-            top: 0,
-            width: 428,
-            height: 351,
-            child: Image.asset(
-              plan.image,
-              width: 428,
-              height: 351,
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.high,
-              isAntiAlias: true,
-            ),
-          ),
-          Positioned(
-            left: 0,
-            top: 320,
-            width: 428,
-            height: contentHeight - 320,
-            child: const DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 20,
-            top: 71,
-            width: 40,
-            height: 40,
-            child: GestureDetector(
-              onTap: onBack,
-              behavior: HitTestBehavior.opaque,
-              child: Image.asset(
-                'assets/images/auth/back_button.png',
-                width: 40,
-                height: 40,
-                filterQuality: FilterQuality.high,
-              ),
-            ),
-          ),
-          Positioned(
-            left: 20,
-            top: 340,
-            width: 388,
-            height: 36,
-            // One line. The box is the artboard's, and a generated name —
-            // "Your Indian Vegetarian Weight Loss" — wrapped into it and
-            // lost its second line with no ellipsis to say so.
-            child: Text(
-              plan.name,
-              style: AppTypography.topBarTitle(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          Positioned(
-            left: 20,
-            top: 388,
-            width: 388,
-            child: Text(
-              plan.description,
-              style: AppTypography.socialLabel(color: AppColors.placeholder),
-            ),
-          ),
-          // 2x2 macro grid, 184pt columns 20 apart, 100pt rows 12 apart.
-          for (final (i, macro) in macrosOf(plan.nutrition).indexed)
-            Positioned(
-              left: 20 + (i.isOdd ? 204 : 0),
-              top: 496 + (i >= 2 ? 112 : 0),
-              width: 184,
-              height: 100,
-              child: MacroTile(stat: macro),
-            ),
-          // Goal card: a 44pt icon disc at (40, 760) beside the copy at x=96.
-          Positioned(
-            left: 20,
-            top: 728,
-            width: 388,
-            height: 107,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.inkMuted,
-                borderRadius: BorderRadius.circular(24),
-              ),
-            ),
-          ),
-          const DesignImage(
-            asset: 'assets/images/app/icon_goal.png',
-            left: 40,
-            top: 760,
-            width: 44,
-            height: 44,
-          ),
-          Positioned(
-            left: 96,
-            top: 752,
-            width: 292,
-            height: 30,
-            child: Text('Goal', style: AppTypography.sectionTitle()),
-          ),
-          Positioned(
-            left: 96,
-            top: 786,
-            width: 292,
-            height: 25,
-            child: Text(
-              plan.goal,
-              style: AppTypography.body(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          // What the plan actually is. Everything above this point is a
-          // target; this is the diet.
-          Positioned(
-            left: 20,
-            top: _bodyTop,
-            width: 388,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Only a plan someone built carries this. A catalogue plan
-                // was built for nobody in particular, and saying so would
-                // make the chips below it look like they mean less.
-                if (plan.builtFor.isNotEmpty) ...[
-                  _BuiltFor(chips: plan.builtFor),
-                  const SizedBox(height: 24),
-                ],
-                _Rules(plan: plan),
-                const SizedBox(height: 24),
-                _ExampleDay(plan: plan),
-                const SizedBox(height: 20),
-                // Above the primary action, outlined rather than filled: it is
-                // the way out of a plan someone does not want, not the thing
-                // the screen is for.
-                if (onRebuild != null) ...[
-                  SizedBox(
-                    height: 48,
-                    width: double.infinity,
-                    child: _SomethingElseButton(onTap: onRebuild!),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                SizedBox(
-                  height: 50,
-                  width: double.infinity,
-                  child: PrimaryButton(
-                    label: plan.isMine
-                        ? 'Remove from My Diet'
-                        : 'Add to My Diet',
-                    onPressed: () {
-                      ref
-                          .read(dietRepositoryProvider)
-                          .setMine(plan.id, mine: !plan.isMine);
-                      onAdd?.call();
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+        width: spread ? DesignSpread.width : DesignCanvas.designWidth,
+        height: spread
+            ? DesignSpread.heightFor(
+                leftEnd: 835 + _bottomSlack,
+                rightFrom: _bodyTop,
+                rightTo: 71,
+                height: contentHeight,
+              )
+            : contentHeight,
+        // On a window wider than tall — the open iPhone Duo — the photograph,
+        // name, targets and goal take the left column and the plan itself
+        // starts at the top of the right, so the rules and the day are beside
+        // the numbers instead of most of a scroll below them.
+        children: spread
+            ? DesignSpread.children(
+                left: overview,
+                right: diet,
+                rightFrom: _bodyTop,
+                rightTo: 71,
+                height: contentHeight,
+              )
+            : [...overview, ...diet],
       ),
     );
   }
@@ -368,8 +395,10 @@ class _BuiltFor extends StatelessWidget {
 
   /// Every chip on this screen is this shape, and [_Measure.chipRows]
   /// reproduces it — change one and change the other.
-  static const EdgeInsets chipPadding =
-      EdgeInsets.symmetric(horizontal: 11, vertical: 6);
+  static const EdgeInsets chipPadding = EdgeInsets.symmetric(
+    horizontal: 11,
+    vertical: 6,
+  );
   static const double chipBorder = 1;
   static const double chipSpacing = 8;
 
@@ -538,10 +567,9 @@ class _PlannedMealCard extends ConsumerStatefulWidget {
   /// What the card will measure, from the same texts, styles and gaps
   /// `build` draws — the two must move together.
   static double heightFor(PlannedMeal meal, _Measure measure) {
-    final inner = DietDetailScreen._column -
-        padding.horizontal -
-        2 * border;
-    final content = measure.line(meal.slot.label, AppTypography.label()) +
+    final inner = DietDetailScreen._column - padding.horizontal - 2 * border;
+    final content =
+        measure.line(meal.slot.label, AppTypography.label()) +
         4 +
         measure.line(meal.title, AppTypography.body()) +
         4 +
@@ -592,10 +620,7 @@ class _PlannedMealCardState extends ConsumerState<_PlannedMealCard> {
     } catch (_) {
       if (!mounted) return;
       messenger.showSnackBar(
-        appToast(
-          'That could not be logged. Try again.',
-          tone: ToastTone.error,
-        ),
+        appToast('That could not be logged. Try again.', tone: ToastTone.error),
       );
     }
   }
@@ -707,13 +732,11 @@ class _Measure {
     TextStyle style, {
     double width = DietDetailScreen._column,
     int? maxLines,
-  }) =>
-      size(text, style, width: width, maxLines: maxLines).height;
+  }) => size(text, style, width: width, maxLines: maxLines).height;
 
   /// One line of [style] — for text that is given `maxLines: 1` or cannot
   /// wrap at this width.
-  double line(String text, TextStyle style) =>
-      height(text, style, maxLines: 1);
+  double line(String text, TextStyle style) => height(text, style, maxLines: 1);
 
   /// The height of a `Wrap` of chips in the column, packed the way
   /// `RenderWrap` packs them: a chip goes on the current row if it fits with
@@ -732,7 +755,11 @@ class _Measure {
     for (final label in labels) {
       // The chip's text can take the column less its own padding, which is
       // what a Wrap hands a child that is wider than a word.
-      final text = size(label, style, width: column - pad.horizontal - 2 * border);
+      final text = size(
+        label,
+        style,
+        width: column - pad.horizontal - 2 * border,
+      );
       final width = text.width + pad.horizontal + 2 * border;
       final height = text.height + pad.vertical + 2 * border;
       if (rowWidth > 0 && rowWidth + gap + width > column) {
@@ -746,7 +773,6 @@ class _Measure {
     return total + rowHeight;
   }
 }
-
 
 /// "Something else" — another plan from the same answers.
 ///

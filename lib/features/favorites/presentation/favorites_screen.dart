@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/design/design_spread.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
@@ -41,47 +44,33 @@ class FavoritesScreen extends ConsumerWidget {
     final saved =
         plans ?? ref.watch(favoriteDietsProvider).value ?? const <DietPlan>[];
 
+    final wide = DesignSpread.wanted(context);
+    final empty = _emptyFavourites();
     return Scaffold(
       backgroundColor: AppColors.background,
       body: DesignCanvas(
         background: AppColors.background,
-        height: _contentHeight(saved),
+        width: DesignSpread.pageWidth(context),
+        height: wide ? _wideHeight(saved) : _contentHeight(saved),
         children: [
           PremiumTopBar(title: 'Favorite', onBack: onBack),
-          if (saved.isEmpty) ...[
-            const DesignImage(
-              asset: 'assets/images/app/illus_no_notifications.png',
-              left: 87,
-              top: 289,
-              width: 254,
-              height: 216,
-            ),
+          // On a wide window the empty state is centred across both columns
+          // and the saved plans are a two-column grid; see DesignSpread.
+          if (saved.isEmpty && wide)
             Positioned(
-              left: 87,
-              top: 545,
-              width: 254,
-              height: 36,
-              child: Text('No Favorites Yet.',
-                  style: AppTypography.cardTitle(),
-                  textAlign: TextAlign.center),
-            ),
-            Positioned(
-              left: 87,
-              top: 593,
-              width: 254,
-              height: 44,
-              child: Text(
-                'Quick access to your most-loved items makes logging even '
-                'faster.',
-                style: AppTypography.socialLabel(),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ] else
+              left: DesignSpread.column / 2,
+              top: -_wideLift,
+              width: DesignCanvas.designWidth,
+              height: DesignCanvas.designHeight,
+              child: Stack(clipBehavior: Clip.none, children: empty),
+            )
+          else if (saved.isEmpty)
+            ...empty
+          else
             for (final (i, plan) in saved.indexed)
               Positioned(
-                left: 20,
-                top: 147 + i * (_cardHeight + _cardGap),
+                left: 20 + (wide && i.isOdd ? DesignSpread.column : 0),
+                top: 147 + (wide ? i ~/ 2 : i) * (_cardHeight + _cardGap),
                 width: 388,
                 child: DietCard(
                   plan: plan,
@@ -96,4 +85,48 @@ class FavoritesScreen extends ConsumerWidget {
       ),
     );
   }
+
+  /// How far the empty state moves up on a wide window, so the picture and
+  /// its caption sit in the middle of a display about 660 tall.
+  static const double _wideLift = 90;
+
+  double _wideHeight(List<DietPlan> plans) {
+    final rows = (plans.length + 1) ~/ 2;
+    return plans.isEmpty
+        ? 660
+        : math.max(660, 147 + rows * _cardHeight + (rows - 1) * _cardGap + 40);
+  }
 }
+
+List<Widget> _emptyFavourites() => [
+  const DesignImage(
+    asset: 'assets/images/app/illus_no_notifications.png',
+    left: 87,
+    top: 289,
+    width: 254,
+    height: 216,
+  ),
+  Positioned(
+    left: 87,
+    top: 545,
+    width: 254,
+    height: 36,
+    child: Text(
+      'No Favorites Yet.',
+      style: AppTypography.cardTitle(),
+      textAlign: TextAlign.center,
+    ),
+  ),
+  Positioned(
+    left: 87,
+    top: 593,
+    width: 254,
+    height: 44,
+    child: Text(
+      'Quick access to your most-loved items makes logging even '
+      'faster.',
+      style: AppTypography.socialLabel(),
+      textAlign: TextAlign.center,
+    ),
+  ),
+];
