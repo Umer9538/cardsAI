@@ -8,6 +8,7 @@ import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../premium/presentation/widgets/premium_widgets.dart';
 import 'widgets/reminder_times_card.dart';
+import 'widgets/voice_card.dart';
 import 'widgets/water_reminder_card.dart';
 import 'widgets/weigh_in_card.dart';
 import 'widgets/settings_widgets.dart';
@@ -42,10 +43,10 @@ class NotificationSettingsScreen extends ConsumerWidget {
         // purpose — surplus is background, whereas a short canvas clips the
         // last row.
         height: DesignSpread.wanted(context)
-            ? 760
+            ? 960
             : remindersOn
-            ? 1460
-            : 1080,
+            ? 1700
+            : 1320,
         children: DesignSpread.page(context, splitAt: 365, [
           PremiumTopBar(title: 'Notification', onBack: onBack),
           Positioned(
@@ -102,6 +103,10 @@ class NotificationSettingsScreen extends ConsumerWidget {
                 const WeighInCard(),
                 const SizedBox(height: 20),
                 const WaterReminderCard(),
+                const SizedBox(height: 20),
+                // How every notification above is worded — the same few,
+                // at the same times, in the voice the person prefers.
+                const VoiceCard(),
               ],
             ),
           ),

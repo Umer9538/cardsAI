@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/providers.dart';
 import '../../../core/repositories/repositories.dart';
+import '../../../core/photos/meal_photos.dart';
 
 /// Drives the auth screens' submit buttons.
 ///
@@ -88,8 +89,11 @@ class AuthController extends AsyncNotifier<void> {
   /// session, no network — and a Delete button that silently does nothing on a
   /// screen the user is then thrown out of is the worst possible version of
   /// this feature.
-  Future<bool> deleteAccount() =>
-      _run(() => ref.read(authRepositoryProvider).deleteAccount());
+  Future<bool> deleteAccount() => _run(() async {
+    await ref.read(authRepositoryProvider).deleteAccount();
+    // The photos kept on this phone are that person's meals too.
+    await MealPhotos.clear();
+  });
 
   /// Clears a stale message when the user edits the form.
   void clearError() {

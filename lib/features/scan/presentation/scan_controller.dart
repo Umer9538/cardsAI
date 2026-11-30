@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/repositories/repositories.dart';
+import '../../../core/photos/meal_photos.dart';
 
 /// Owns one capture, from analysing through editing to logged.
 ///
@@ -366,11 +367,17 @@ class ScanController extends AsyncNotifier<ScanResult?> {
     bool favourite = false,
   }) async {
     final diary = ref.read(diaryRepositoryProvider);
-    final meal = current.toMeal(
+    final drafted = current.toMeal(
       id: _uuid.v4(),
       eatenAt: eatenAt,
       favourite: favourite,
     );
+    // Out of the temporary directory, which the OS may empty at any time, and
+    // into the app's own — a logged meal keeps its photo. See [MealPhotos].
+    final kept = await MealPhotos.keep(drafted.photoPath, mealId: drafted.id);
+    final meal = kept == drafted.photoPath
+        ? drafted
+        : drafted.copyWith(photoPath: kept);
     await diary.addMeal(meal);
     // Today's reminder for this slot now has nothing to ask for, and the
     // median it is derived from has moved. Not awaited: the meal is already

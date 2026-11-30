@@ -424,6 +424,10 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
           width: g.width,
           height: g.height,
           bleed: g.bleed,
+          // The picture runs under the Duo's status column on every layout,
+          // as Apple asks of full-bleed content; the controls stay where they
+          // are. See DesignCanvas.extendIntoInsets.
+          extendIntoInsets: true,
           children: [
             // Not in barcode mode, and this is the whole reason barcode
             // scanning never worked.
@@ -507,8 +511,14 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
               ),
 
             // Sheet holding the mode tiles and shutter.
-            Positioned.fromRect(
-              rect: g.sheet,
+            // To the right edge rather than the artboard's: with the canvas
+            // carried on under the status column, a sheet that stopped at 428
+            // left the picture showing in a strip beside it.
+            Positioned(
+              left: g.sheet.left,
+              top: g.sheet.top,
+              right: 0,
+              height: g.sheet.height,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: g.sheetColor,

@@ -1,5 +1,9 @@
+import 'dart:async';
+
+import 'package:carbsai/core/notifications/notification_voice.dart';
 import 'package:carbsai/core/notifications/reminder_schedule.dart';
 import 'package:carbsai/core/notifications/reminder_service.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 /// A [ReminderService] that records instead of talking to the OS.
 ///
@@ -24,6 +28,27 @@ class FakeReminderService implements ReminderService {
   int cancels = 0;
   int permissionRequests = 0;
 
+  /// Taps handed to the app; a test can add to it.
+  final StreamController<NotificationResponse> taps =
+      StreamController<NotificationResponse>.broadcast();
+
+  @override
+  Stream<NotificationResponse> get responses => taps.stream;
+
+  @override
+  Future<NotificationResponse?> launchResponse() async => null;
+
+  int skips = 0;
+
+  @override
+  Future<void> skipRestOfToday([DateTime? now]) async => skips++;
+
+  /// How many times the channels were created up front.
+  int channelSetups = 0;
+
+  @override
+  Future<void> ensureChannels() async => channelSetups++;
+
   @override
   Future<bool> hasPermission() async => permitted;
 
@@ -46,13 +71,30 @@ class FakeReminderService implements ReminderService {
     WeightReminder? weighIn,
     List<WaterReminder> water = const [],
     DaySummaryReminder? daySummary,
+    int mealsLoggedToday = 0,
+    DateTime? now,
+    NotificationVoice voice = NotificationVoice.gentle,
+    DateTime? recapAt,
   }) async {
+    this.recapAt = recapAt;
     syncs++;
+    this.voice = voice;
+    this.mealsLoggedToday = mealsLoggedToday;
     scheduled = reminders;
     this.weighIn = weighIn;
     this.water = water;
     this.daySummary = daySummary;
   }
+
+  /// When the last [sync] planned the monthly recap, if it did.
+  DateTime? recapAt;
+
+  /// The voice handed to the last [sync].
+  NotificationVoice voice = NotificationVoice.gentle;
+
+  /// Today's meal count handed to the last [sync] — what decides tonight's
+  /// evening nudge.
+  int mealsLoggedToday = 0;
 
   /// The nightly summary handed to the last [sync], if any.
   DaySummaryReminder? daySummary;

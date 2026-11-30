@@ -13,6 +13,7 @@ import '../../app/presentation/widgets/segmented_tabs.dart';
 import 'analysis_controller.dart';
 import 'widgets/analysis_charts.dart';
 import 'widgets/analysis_extras.dart';
+import '../../recap/presentation/plate_recap_entry.dart';
 
 /// Analysis — Figma frame `26_Analysis` (2002:1262).
 ///
@@ -20,9 +21,12 @@ import 'widgets/analysis_extras.dart';
 /// longer used. See `widgets/analysis_charts.dart` for where the drawn versions
 /// depart from the exports and why.
 class AnalysisScreen extends ConsumerWidget {
-  const AnalysisScreen({super.key, this.onNavSelected});
+  const AnalysisScreen({super.key, this.onNavSelected, this.onPlateRecap});
 
   final ValueChanged<AppTab>? onNavSelected;
+
+  /// Opens this month's Plate Recap.
+  final VoidCallback? onPlateRecap;
 
   /// Taller than the 926 artboard so the screen scrolls.
   ///
@@ -40,8 +44,11 @@ class AnalysisScreen extends ConsumerWidget {
   static const double _habitsTop =
       _consistencyTop + ConsistencyCard.reserve + _gap;
 
+  /// Below the habits card: the way into this month's Plate Recap.
+  static const double _recapTop = _habitsTop + HabitsCard.reserve + _gap;
+
   static const double contentHeight =
-      _habitsTop + HabitsCard.reserve + AppBottomNav.clearance;
+      _recapTop + PlateRecapEntry.height + AppBottomNav.clearance;
 
   /// Where the left column of a spread ends: the trend card, plus the room
   /// the floating tab bar covers.
@@ -129,6 +136,12 @@ class AnalysisScreen extends ConsumerWidget {
         top: _habitsTop,
         width: HabitsCard.width,
         child: HabitsCard(summary: summary),
+      ),
+      Positioned(
+        left: 20,
+        top: _recapTop,
+        width: 388,
+        child: PlateRecapEntry(onTap: onPlateRecap),
       ),
     ];
 

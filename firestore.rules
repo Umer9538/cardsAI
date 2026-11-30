@@ -9,7 +9,7 @@ rules_version = '2';
 // their own quota document and hand themselves unlimited scans.
 //
 // Client-writable:  meals, plans, weights, water, activity, notifications,
-//                   prefs
+//                   prefs, devices
 // Server-only:      scans, quota   (written by Cloud Functions via the Admin
 //                                   SDK, which bypasses these rules entirely)
 //
@@ -52,6 +52,18 @@ service cloud.firestore {
 
       match /notifications/{notificationId} {
         allow read, write: if isOwner(userId);
+      }
+
+      // One document per phone, keyed by its push token, written by the app
+      // on each open while notifications are permitted and deleted on
+      // sign-out. The Worker's hourly push job reads them (as the service
+      // account, past these rules); the owner may only touch their own.
+      match /devices/{token} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.token == token
+          && request.resource.data.offsetMinutes is int
+          && request.resource.data.lastSeenDay is string;
       }
 
       match /prefs/{prefId} {

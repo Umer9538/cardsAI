@@ -56,6 +56,16 @@
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true">
+        <!-- Server pushes (the weekly report, win-back) use the app's own small
+             icon and its "Daily progress" channel when a message names none.
+             Without these, FCM falls back to the launcher icon — an opaque
+             square rendered as solid white — and a "Miscellaneous" channel. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_meal" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="progress" />
         <activity
             android:name=".MainActivity"
             android:screenOrientation="portrait"

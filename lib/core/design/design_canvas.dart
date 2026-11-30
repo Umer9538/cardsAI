@@ -64,6 +64,7 @@ class DesignCanvas extends StatelessWidget {
     this.maxScale = defaultMaxScale,
     this.safeHeight = designHeight,
     this.bleed = false,
+    this.extendIntoInsets = false,
   });
 
   static const double designWidth = 428;
@@ -105,6 +106,22 @@ class DesignCanvas extends StatelessWidget {
   /// that can be read or tapped on such an artboard must keep clear of that
   /// edge on its own; nothing here does it for it.
   final bool bleed;
+
+  /// Lay the artboard out exactly as usual — scaled to the width *beside* the
+  /// side insets, every control where it always is — and then carry the
+  /// canvas on under the right inset, so anything drawn edge to edge reaches
+  /// the glass.
+  ///
+  /// Apple's layout rule since the notch, and its iPhone Duo guidance: let
+  /// backgrounds, photos and video run to the edges of the display, and keep
+  /// only text and controls inside the safe area. On the Duo the status bar is
+  /// an 84pt column down the right, and a screen whose picture stopped at it
+  /// left a flat band beside the picture — on the camera, a scan result's
+  /// photo, a diet's photo — where an app like Netflix fills it. With this on,
+  /// a `Positioned.fill` child, or one pinned `right: 0`, continues under the
+  /// column, while children positioned in artboard numbers stay in the
+  /// artboard. On a phone the inset is zero and nothing changes.
+  final bool extendIntoInsets;
 
   /// How much of the artboard's height [DesignFit.cover] can show in [viewport].
   ///
@@ -164,25 +181,33 @@ class DesignCanvas extends StatelessWidget {
     // The insets are then removed from what everything inside sees, so a
     // canvas drawn within this one — a dialog's, a pinned bar's — does not
     // apply them a second time.
+    final insets = sideInsets(context);
+    // Only the right inset is extended into: it is the one the Duo reports,
+    // and the artboard's x = 0 has to stay where content starts.
+    final extra = extendIntoInsets && !bleed ? insets.right : 0.0;
     return ColoredBox(
       color: background,
       child: Padding(
-        padding: bleed ? EdgeInsets.zero : sideInsets(context),
+        padding: bleed
+            ? EdgeInsets.zero
+            : EdgeInsets.only(left: insets.left, right: insets.right - extra),
         child: MediaQuery.removePadding(
           context: context,
           removeLeft: true,
           removeRight: true,
-          child: Builder(builder: _scaled),
+          child: Builder(builder: (context) => _scaled(context, extra)),
         ),
       ),
     );
   }
 
-  Widget _scaled(BuildContext context) {
-    final canvas = MediaQuery.withClampedTextScaling(
+  /// [extra] is how far, in points, the canvas carries on past the artboard
+  /// under the right inset; see [extendIntoInsets].
+  Widget _scaled(BuildContext context, double extra) {
+    Widget canvasOf(double canvasWidth) => MediaQuery.withClampedTextScaling(
       maxScaleFactor: maxTextScale,
       child: SizedBox(
-        width: width,
+        width: canvasWidth,
         height: height,
         child: ColoredBox(
           color: background,
@@ -233,7 +258,7 @@ class DesignCanvas extends StatelessWidget {
           // moved between them. Matching the cap keeps one canvas width across
           // the whole app on a given device.
           final fill = math.max(
-            availableWidth / width,
+            (availableWidth - extra) / width,
             availableHeight / height,
           );
           // Never more than the artboard itself: [safeHeight] defaults to the
@@ -243,7 +268,8 @@ class DesignCanvas extends StatelessWidget {
           // the tab under the Next button off the bottom edge.
           final reachable = availableHeight / math.min(safeHeight, height);
           final scale = math.min(math.min(fill, reachable), maxScale);
-          final scaledWidth = width * scale;
+          final canvasWidth = width + extra / scale;
+          final scaledWidth = canvasWidth * scale;
           final scaledHeight = height * scale;
 
           // Top-aligned only while there is genuinely more canvas than display.
@@ -270,7 +296,10 @@ class DesignCanvas extends StatelessWidget {
                 child: SizedBox(
                   width: scaledWidth,
                   height: scaledHeight,
-                  child: FittedBox(fit: BoxFit.fill, child: canvas),
+                  child: FittedBox(
+                    fit: BoxFit.fill,
+                    child: canvasOf(canvasWidth),
+                  ),
                 ),
               ),
             ),
@@ -288,7 +317,7 @@ class DesignCanvas extends StatelessWidget {
             ? constraints.maxHeight
             : height;
 
-        final byWidth = math.min(availableWidth / width, maxScale);
+        final byWidth = math.min((availableWidth - extra) / width, maxScale);
         final double scale;
         if (fit == DesignFit.contain) {
           // The keyboard is added back so that opening one cannot shrink the
@@ -300,13 +329,14 @@ class DesignCanvas extends StatelessWidget {
           scale = byWidth;
         }
         final scaledHeight = height * scale;
+        final canvasWidth = width + extra / scale;
 
         // Aspect ratio is preserved by construction, so BoxFit.fill here is a
         // uniform scale — it just avoids a second ratio calculation.
         final scaled = SizedBox(
-          width: width * scale,
+          width: canvasWidth * scale,
           height: scaledHeight,
-          child: FittedBox(fit: BoxFit.fill, child: canvas),
+          child: FittedBox(fit: BoxFit.fill, child: canvasOf(canvasWidth)),
         );
 
         // One shape, whether it scrolls or not.

@@ -51,6 +51,7 @@ workers/src/                  the backend, on Cloudflare Workers (TypeScript)
 ├── firestore.ts              Firestore over REST: values, transforms, transactions
 ├── identity.ts               Identity Toolkit admin — read email, set verified
 ├── scan.ts                   analyzeMeal — quota, OpenAI call, cost log
+├── push.ts / pushPlan.ts     hourly push: weekly report, win-back (pushPlan is pure)
 ├── otp.ts / subscription.ts / rewards.ts / photos.ts
 ├── prompt.ts                 the system prompt, versioned
 └── schema.ts                 the strict JSON schema + sanitizer
@@ -865,6 +866,8 @@ users/{uid}/activity/{id}      exercise, logged by hand
 users/{uid}/plans/{planId}     the catalogue, copied per user (see the note in the file)
 users/{uid}/notifications/{id}
 users/{uid}/prefs/notifications
+users/{uid}/devices/{fcmToken} one per phone, for server push (written by the app)
+users/{uid}/private/push       what the push job last sent (server-only)
 ```
 
 `Meal.eatenAt` is stored twice — an ISO string in the model JSON, and an `eatenAtTs`
@@ -982,8 +985,10 @@ page — the shadow collapses and the card translates by exactly the shadow's of
 which is the whole reason the shadow is hard rather than soft. `QuizPalette` holds the
 set, and the accent **changes per question**, cycling the design's own four colours, so
 moving through the quiz is visibly moving rather than the same screen with new words.
-The mascot appears on the plan screen and nowhere else, which is the only way a mascot
-stays likeable.
+The mascot's **artwork** appears on the plan screen and nowhere else, which is the only
+way a mascot stays likeable. Its **voice** is in notification text when someone picks the
+Deadpan voice ("The avocado is pretending not to wait for dinner.") — dry, never pleading
+or panicking, which is Duolingo's guilt with a costume on.
 
 This screen has been three things, and the first two are worth remembering as
 mistakes. White-on-lilac borrowed from frames 02-04 read as a marketing page bolted to
@@ -1596,8 +1601,8 @@ profile: the notifications are scheduled by the OS on this handset, so there is
 nothing to sync, and it keeps the feature identical on `BACKEND=local`.
 
 **A meal already logged today starts its reminder tomorrow.** `MealReminder.loggedToday`
-flows into `_nextInstanceOf`, which already skipped to tomorrow for a time that had
-passed. A reminder to log the lunch you logged an hour ago is the one that teaches
+makes `ReminderHorizon.plan` skip today's reminder for that slot, as it skips any
+time already past. A reminder to log the lunch you logged an hour ago is the one that teaches
 people the notifications are not worth reading. It needs the schedule to be rewritten
 when the diary changes — which the class comment on `MealReminders` claimed as a
 trigger and never had. `mealLogged()` is that trigger, called from all four log paths
@@ -1612,7 +1617,7 @@ Its rows carry a `minHeight`, not a height: 25 + 19 is exactly 44 and therefore 
 no slack, and at the 1.15x text ceiling they need 51.
 
 **`tz.local` has to be set, and until now it never was.** `zonedSchedule` takes a
-`TZDateTime` and `_nextInstanceOf` builds one in `tz.local`, which
+`TZDateTime`, and the service builds each one in `tz.local`, which
 `initializeTimeZones()` leaves as **UTC** — so a 09:00 reminder was 09:00 UTC: 14:00
 in Karachi, 04:00 in New York, 20:00 in Sydney. The feature was correct in exactly one
 time zone. `DeviceTimeZone.resolve()` fixes it, and it runs in `main()` before the
@@ -1625,14 +1630,79 @@ there on purpose, so `MealClock` cannot read a country out of a guess.
 Verified end to end on a Pixel 8 in Karachi: three `RTC_WAKEUP` alarms at 21:15, 09:15
 and 14:15 PKT.
 
+**Reminders are dated one-offs for the coming days, not daily repeats — and that is
+the back-off.** `ReminderHorizon` (`core/notifications/reminder_horizon.dart`, pure,
+`reminder_horizon_test.dart`) plans 7 days of meal reminders and evening nudges, 3 days
+of water and the next weigh-in, and every app open and every logged meal re-plans. A
+daily repeat fires for ever without the app taking part, so someone who stopped using
+the app a month ago was still getting three reminders a day — the ignored-prompt
+pattern the research ties to notifications being switched off or the app deleted. Now
+a lapsed user gets a week and then quiet, with no counter to keep; winning them back is
+a server's job (server push, below), because the phone cannot know they have gone. The
+horizons are sized under **iOS's 64-pending-notification cap**, which drops the excess
+silently: 47 at worst, asserted. `cancelAll` clears every planner id *and* the old
+repeat ids (100-102, 200, 201, 300-305), so an update leaves no repeat firing beside the
+plan.
+
+**Server push does the two things a phone cannot** — `PUSH-SETUP.md` has the console
+work. The Worker's hourly cron (`5 * * * *`, `workers/src/push.ts`) sends a **weekly
+report** at Sunday 19:00 local ("5 of 7 days this week had a full picture", built at send
+time so the number is true; never for a week with none) and **win-back** at 18:00 local, 3
+and then 10 days after the last open, then nothing. Who is due and what it says is pure
+(`pushPlan.ts`, `npm test` in `workers/`). The app writes `users/{uid}/devices/{fcmToken}`
+— token, platform, `offsetMinutes`, `lastSeenDay` — on every open while notifications are
+permitted (`FirebasePushRegistration`), removes it on sign-out and when permission is
+withdrawn; the server deletes a document whose token FCM reports gone. The hourly query is
+a **collection-group `IN` on `offsetMinutes`** — only the devices whose local hour is right
+now, about a twenty-fourth of them — and needs the collection-group index in
+`firestore.indexes.json`, or it fails at run time. `users/{uid}/private/push` records what
+was last sent, so nothing goes twice. Weekly follows Progress Summary, win-back Meal
+Reminders. `push_device_test` reads `push.ts`, the rules and the index back, because the
+device document is written in Dart and read in TypeScript. **Firebase pods: Firebase
+12.19.3 is not on CocoaPods**, so `firebase_core` stays on 4.14.0 (SDK 12.18.0); letting pub
+move it breaks `pod install`.
+
+**Three things built for the audience (Gen Z), from research on what they respond to.**
+Friendly beats funny, volume is what makes people switch notifications off, and a
+shareable personal recap is the strongest growth mechanic there is (Wrapped 2025: 200M
+people in a day). So:
+
+- **The person picks the voice** — Gentle (the original wording), Deadpan, or Minimal —
+  in Notification settings (`VoiceCard`). It changes the words of every reminder, the
+  evening nudge, water, the weigh-in, the recap and both server pushes (the device record
+  carries it), never how many or when. All of it is `VoiceCopy`; `notification_voice_test`
+  holds every line of every voice to the copy rules.
+- **Meal reminders have buttons**: *Same as last time* (a fresh copy of the latest meal in
+  that slot within 28 days — `sameAsLast`, opens the app, logs, says what it logged),
+  *Snap it* (opens the camera), *Not today* (cancels the rest of today's meal reminders and
+  evening nudge **without opening the app**, from `reminderActionInBackground`). Every planned
+  notification carries a `ReminderPayload` — kind, slot, day — because the background
+  handler has no app state and must find *today's* among a week of planned ones.
+- **Plate Recap** (`features/recap/`): a month of the person's own meal photos as one
+  shareable card in the onboarding art's style, from the Analysis screen and a notification
+  on the 1st at 18:00 (only when the month has 4+ photos — `recapDue`). **Photos and two
+  counts only — plates and days — never calories, weight or a best day**: the research on
+  young users of calorie trackers is that numbers and comparison are where tracking turns
+  harmful. Shared as a PNG through `share_plus` with a `sharePositionOrigin`, which the open
+  iPhone Duo needs because it presents the share sheet as a popover.
+
+Deliberately not built yet, each for a reason: a home-screen widget (native WidgetKit/Glance
+and an App Group on the App ID), "colour of the week" (a change to the strict scan schema),
+"on this day" (needs a year of history), Ramadan timing (needs location for sunset), and
+friend sharing (the riskiest for under-18s).
+
+**The evening nudge only asks on an incomplete day.** It used to fire every night,
+including after a fully logged one. Now tonight's is sent only while fewer than two
+meals are logged — the same "full picture" Analysis counts — and its copy invites the
+rest of the day rather than reporting on it, with no number and nothing that scolds.
+
 **The notification is written to be read, and to keep being read.** The title is the
 meal and nothing else, because Android prints the app name above it and iOS beside it.
 The body rotates over four lines per meal, keyed on the day of the year so it stays a
 pure function: the failure mode of a daily notification is not annoyance but
 invisibility, and one identical sentence at one identical time is furniture inside a
-week. It changes when the schedule is rewritten rather than at midnight — the OS holds
-a repeating notification's text until something reschedules it — so an active user sees
-the rotation and a lapsed one sees a single line, which is the right way round. No
+week. Each dated reminder carries its own day's line (see below), so the rotation is
+real rather than frozen at whatever was current when a repeat was scheduled. No
 streak, no number (any number would be stale by the time it fired), no exclamation
 mark; `reminder_copy_test.dart` enforces all three, and the reason is that reviewers of
 this category name guilt-worded reminders as what made them turn notifications off for
@@ -1687,10 +1757,15 @@ forget, so a failed deletion looked identical to a successful one.
 
 **Not yet real:**
 
-- **Meal photos are stored nowhere.** `/photos` returns "photo storage is not
+- **Meal photos are not stored on a server.** `/photos` returns "photo storage is not
   configured yet" until R2 is enabled and the binding uncommented — see
   `workers/README.md`. The upload failure is swallowed by design, so the meal logs
-  and the diary renders from the local file. Enabling R2 asks for a payment method,
+  and the diary renders from the local file — which, since Plate Recap, is **kept**:
+  a capture is prepared in the OS temporary directory, which the OS may empty, so
+  logging a meal copies its photo into the documents directory under `meal_photos/`
+  (`MealPhotos.keep`). iOS moves the app's container on every update, so an absolute
+  path goes stale; `MealPhotos.resolve` finds the file again by name. Account
+  deletion clears the folder. Unlogged captures stay temporary. Enabling R2 asks for a payment method,
   which is the thing this backend exists to avoid, so it is deliberately parked.
 - **Email verification codes** need `EMAIL_API_KEY` / `EMAIL_FROM` set on the Worker.
   Untested; the screens are unreachable in `main.dart` anyway.
@@ -1966,6 +2041,15 @@ the folded walk has no findings at all: Log In is on the glass before typing too
 - **Keep the phone's numbers.** A wide layout reuses the phone's widgets and offsets;
   it moves blocks, it does not redraw them, so a change to the phone layout is a change
   to both. `duo_layout_test.dart` checks each wide screen *and* that phones are unchanged.
+- **Pictures reach the glass; controls do not.** Apple's rule since the notch, and the Duo
+  guidance: backgrounds, photos and video run to the display's edges, under the status
+  column, and only text and controls stay inside the safe area. `DesignCanvas.extendIntoInsets`
+  lays the artboard out exactly as before and carries the canvas on under the right inset, so a
+  child pinned `right: 0` or `Positioned.fill` reaches the edge while artboard-positioned
+  children stay put. On for the camera (and its mode sheet), the scan result's photo and sheet,
+  and diet detail's photo — the three screens that left a flat band beside their picture on
+  the folded Duo. `PinnedCta` now scales its button with the canvas: at a fixed 388 it was
+  squeezed flush against the left edge in the 382 the folded Duo leaves beside the column.
 - **`DesignCanvas.bleed`** draws under the side insets, for a full-bleed picture that
   should run under the status column — the camera. Everything readable or tappable on
   such an artboard has to keep clear of that strip itself.

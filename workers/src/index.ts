@@ -14,6 +14,7 @@ import { grantBonusScans } from "./rewards.js";
 import { analyzeMeal, type ScanRequest } from "./scan.js";
 import { handleStoreNotification } from "./storeNotify.js";
 import { activateSubscription, cancelSubscription } from "./subscription.js";
+import { runPush } from "./push.js";
 
 /**
  * The Carbs AI backend.
@@ -59,6 +60,9 @@ const CORS: Record<string, string> = {
   "access-control-max-age": "86400",
 };
 
+/** Hourly, five past: the weekly report and win-back. See `push.ts`. */
+const PUSH_CRON = "5 * * * *";
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     // Preflight, for a web build. Mobile never sends one.
@@ -72,10 +76,18 @@ export default {
   // separate named export it is simply never called, and the cron fires into
   // nothing — silently, which is the worst way to find out.
   async scheduled(
-    _controller: ScheduledController,
+    controller: ScheduledController,
     env: Env,
     ctx: ExecutionContext,
   ): Promise<void> {
+    // Two schedules in wrangler.toml, each with its own job. Matched on the
+    // cron string so adding a third cannot quietly run the wrong one.
+    if (controller.cron === PUSH_CRON) {
+      ctx.waitUntil(
+        runPush(env).catch((error) => console.error("push run failed", error)),
+      );
+      return;
+    }
     await refreshCatalogue(env, ctx);
   },
 };

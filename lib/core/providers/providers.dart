@@ -12,6 +12,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/firebase/firebase_auth_repository.dart';
+import '../../data/firebase/firebase_push_registration.dart';
 import '../../data/firebase/firestore_food_repository.dart';
 import '../../data/firebase/firestore_repositories.dart';
 import '../../data/firebase/firestore_subscription_repository.dart';
@@ -45,6 +46,8 @@ import '../notifications/activity_feed.dart';
 import '../notifications/device_time_zone.dart';
 import '../notifications/meal_clock.dart';
 import '../notifications/notification_category.dart';
+import '../notifications/notification_voice.dart';
+import '../notifications/push_registration.dart';
 import '../notifications/reminder_schedule.dart';
 import '../notifications/reminder_service.dart';
 import '../nutrition/target_calculator.dart';
@@ -717,6 +720,15 @@ final reminderServiceProvider = Provider<ReminderService>(
   (ref) => ReminderService(),
 );
 
+/// This phone's registration for server push. The real one only on the
+/// Firebase backend: `BACKEND=local` has no server to send from, and tests
+/// get the do-nothing default.
+final pushRegistrationProvider = Provider<PushRegistration>(
+  (ref) => ref.watch(backendProvider) == AppBackend.firebase
+      ? FirebasePushRegistration.shared
+      : const PushRegistration(),
+);
+
 /// When this device's country eats, for the bottom rung of the reminder ladder.
 ///
 /// A provider rather than a direct call so a test can pin a country, and so
@@ -880,6 +892,28 @@ class WaterPreferenceController extends Notifier<WaterPreference> {
     ref.read(mealRemindersProvider).refresh();
   }
 }
+
+/// The voice notifications speak in. Changing it rewrites the schedule, since
+/// the OS holds the words of every notification already planned.
+class NotificationVoiceController extends Notifier<NotificationVoice> {
+  @override
+  NotificationVoice build() => NotificationVoice.parse(
+    ref.watch(jsonStoreProvider).readString(StoreKeys.notificationVoice),
+  );
+
+  void set(NotificationVoice voice) {
+    state = voice;
+    ref
+        .read(jsonStoreProvider)
+        .writeString(StoreKeys.notificationVoice, voice.name);
+    ref.read(mealRemindersProvider).refresh();
+  }
+}
+
+final notificationVoiceProvider =
+    NotifierProvider<NotificationVoiceController, NotificationVoice>(
+      NotificationVoiceController.new,
+    );
 
 final waterPreferenceProvider =
     NotifierProvider<WaterPreferenceController, WaterPreference>(

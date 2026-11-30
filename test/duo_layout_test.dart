@@ -22,6 +22,8 @@ import 'package:carbsai/data/local/seed_data.dart';
 import 'package:carbsai/features/premium/presentation/plan_detail_screen.dart';
 import 'package:carbsai/features/premium/presentation/premium_offer_screen.dart';
 import 'package:carbsai/features/premium/presentation/premium_plans_screen.dart';
+import 'package:carbsai/core/recap/plate_recap.dart';
+import 'package:carbsai/features/recap/presentation/plate_recap_screen.dart';
 import 'package:carbsai/features/scan/presentation/describe_meal_screen.dart';
 import 'package:carbsai/features/settings/presentation/change_password_screen.dart';
 import 'package:carbsai/features/settings/presentation/profile_screen.dart';
@@ -676,5 +678,100 @@ void main() {
     expect(find.text('Congratulation!'), findsOneWidget,
         reason: 'a completed purchase should confirm on plan detail');
     expect(tester.takeException(), isNull);
+  });
+
+  // The recap's Share is the point of the screen; on every shape it has to be
+  // on the glass, and so does the card's wordmark — the bottom of a shared card.
+  for (final (shape, size, right) in const [
+    ('a phone', Size(393, 852), 0.0),
+    ('an iPhone SE', Size(375, 667), 0.0),
+    ('the folded Duo', Size(466, 678), 84.0),
+    ('the open Duo', Size(951, 669), 84.0),
+  ]) {
+    testWidgets('plate recap on $shape shows the whole card and Share', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        PlateRecapScreen(
+          month: DateTime(2026, 11),
+          recap: PlateRecap(
+            month: DateTime(2026, 11),
+            photos: List.filled(12, 'assets/images/app/scan_food.webp'),
+            plates: 41,
+            days: 23,
+          ),
+        ),
+        size: size,
+        right: right,
+        bottom: 34,
+      );
+      final share = tester.getRect(find.text('Share'));
+      final wordmark = tester.getRect(find.text('Snap. Log. Done.'));
+      expect(share.bottom, lessThanOrEqualTo(size.height - 34),
+          reason: 'Share is under the home indicator or the fold');
+      expect(wordmark.bottom, lessThanOrEqualTo(size.height),
+          reason: 'the card is cut off above its wordmark');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  // Apple's rule, and the Duo guidance: photos and backgrounds run to the edge
+  // of the display, under the status column; only controls stay out of it.
+  // These screens used to stop their picture at the column and leave a band.
+  group('full-bleed pictures reach the glass on the folded Duo', () {
+    const folded = Size(466, 678);
+
+    testWidgets('the camera', (tester) async {
+      await pump(tester, const ScanningScreen(), size: folded, right: 84, bottom: 34);
+      final picture = tester.getRect(find.byType(BackdropFilter).first);
+      expect(picture.right, closeTo(folded.width, 1),
+          reason: 'the picture stops at the status column');
+      for (final label in ['AI Camera', 'AI Gallery', 'Search foods']) {
+        expect(tester.getRect(find.text(label).last).right,
+            lessThanOrEqualTo(folded.width - 84),
+            reason: '$label is under the status column');
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a scan result\'s photo', (tester) async {
+      await pump(
+        tester,
+        ScanResultScreen(
+          result: ScanResult(
+            id: 'p',
+            capturedAt: DateTime(2026, 8, 27, 13),
+            items: SeedData.scannedFoods,
+            photoPath: 'assets/images/app/scan_food.webp',
+            confidence: FoodConfidence.high,
+          ),
+        ),
+        size: folded,
+        right: 84,
+        bottom: 34,
+      );
+      final photo = tester.getRect(find.byType(Image).first);
+      expect(photo.right, closeTo(folded.width, 1));
+      expect(tester.getRect(find.text('Calories')).right,
+          lessThanOrEqualTo(folded.width - 84));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a diet\'s photo', (tester) async {
+      await pump(tester, DietDetailScreen(plan: SeedData.dietPlans.first),
+          size: folded, right: 84, bottom: 34);
+      final photo = tester.getRect(find.byType(Image).first);
+      expect(photo.right, closeTo(folded.width, 1));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('on a phone the photo is exactly the screen width', (tester) async {
+      await pump(tester, DietDetailScreen(plan: SeedData.dietPlans.first),
+          size: const Size(393, 852), bottom: 34);
+      final photo = tester.getRect(find.byType(Image).first);
+      expect(photo.left, closeTo(0, 0.5));
+      expect(photo.right, closeTo(393, 0.5));
+    });
   });
 }

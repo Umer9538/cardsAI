@@ -11,6 +11,7 @@ import '../../core/models/models.dart';
 import '../../core/repositories/repositories.dart';
 import '../worker/worker_endpoints.dart';
 import 'google_sign_in_config.dart';
+import 'firebase_push_registration.dart';
 
 /// Firebase Auth behind the app's own [AuthRepository] contract.
 ///
@@ -319,6 +320,10 @@ class FirebaseAuthRepository implements AuthRepository {
         debugPrint('Google sign-out failed: $e');
       }
     }
+    // Before the session ends: removing this phone's push registration is a
+    // write that needs it, and a shared phone must not go on receiving the
+    // previous person's weekly report.
+    await FirebasePushRegistration.shared.forget();
     await _auth.signOut();
   }
 

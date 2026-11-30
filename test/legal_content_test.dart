@@ -109,4 +109,13 @@ void main() {
       );
     }
   });
+
+  test('the policy discloses push tokens and who delivers them', () {
+    // Server push stores a new identifier per phone. A policy that does not
+    // say so describes a different app from the one the stores review.
+    final text = privacyPolicy.map((b) => b.text).join('\n');
+    expect(text, contains('push token'));
+    expect(text, contains('Firebase Cloud Messaging'));
+    expect(text, contains('no weight and no calorie figure'));
+  });
 }

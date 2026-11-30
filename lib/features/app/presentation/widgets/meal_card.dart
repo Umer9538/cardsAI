@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/models/models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/photos/meal_photos.dart';
 
 /// One logged meal in the day's list.
 ///
@@ -116,7 +117,9 @@ class _Thumbnail extends StatelessWidget {
       return Image.asset(path, fit: BoxFit.cover, filterQuality: FilterQuality.high);
     }
     return Image.file(
-      File(path),
+      // Kept photos are found again after iOS moves the app's container on an
+      // update; see [MealPhotos].
+      File(MealPhotos.resolve(path)),
       fit: BoxFit.cover,
       filterQuality: FilterQuality.high,
       // A capture in the OS temp directory can be swept up at any time; the

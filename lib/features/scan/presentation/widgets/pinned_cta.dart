@@ -79,8 +79,30 @@ class PinnedCta extends StatelessWidget {
                     : 0),
             right: DesignCanvas.sideInsets(context).right,
             bottom: DesignCanvas.designHeight - top - 50,
+            // Scaled with the canvas above it. At a fixed 388 the button was
+            // wider than the cards it sits under on any window narrower than
+            // the artboard, and on the folded iPhone Duo — 382 beside the
+            // status column — it was squeezed flush against the left edge.
             child: Center(
-              child: SizedBox(width: 388, height: 50, child: child),
+              child: Builder(
+                builder: (context) {
+                  final insets = DesignCanvas.sideInsets(context);
+                  final across =
+                      (MediaQuery.sizeOf(context).width - insets.horizontal) /
+                      (rightColumn ? 2 : 1);
+                  final scale = (across / DesignCanvas.designWidth).clamp(
+                    0.0,
+                    1.0,
+                  );
+                  return SizedBox(
+                    width: 388 * scale,
+                    height: 50 * scale,
+                    child: FittedBox(
+                      child: SizedBox(width: 388, height: 50, child: child),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ],

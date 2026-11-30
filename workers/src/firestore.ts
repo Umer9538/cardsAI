@@ -14,9 +14,9 @@ import { accessToken, projectId } from "./google.js";
  * rules exactly as the Admin SDK did. That is what keeps
  * `users/{uid}/private/**` reachable here and nowhere else.
  *
- * Only the operations this project actually uses are implemented. Adding a
- * query would mean `runQuery`; nothing needs one yet — every read is a
- * document get by path.
+ * Only the operations this project actually uses are implemented. Most reads
+ * are a document get by path; [Firestore.query] (`runQuery`) exists for the
+ * push job, which has to find the devices due a message.
  */
 
 const BASE = "https://firestore.googleapis.com/v1";
@@ -134,6 +134,15 @@ export interface Write {
   merge?: boolean;
 }
 
+/** The comparison operators [Firestore.query] uses. */
+export type QueryOp =
+  | "EQUAL"
+  | "IN"
+  | "GREATER_THAN"
+  | "GREATER_THAN_OR_EQUAL"
+  | "LESS_THAN"
+  | "LESS_THAN_OR_EQUAL";
+
 export class Firestore {
   constructor(private readonly env: Env) {}
 
@@ -214,6 +223,59 @@ export class Firestore {
     }
 
     return paths.map((p) => byName.get(`${this.root}/${p}`) ?? null);
+  }
+
+  /**
+   * Documents in [collectionId] matching every filter in [where].
+   *
+   * Under [parent] (a document path, or the database root when empty), and
+   * across every collection of that name at any depth when [allDescendants]
+   * is set — a collection-group query, which is how the push job finds the
+   * devices due a message without reading every user. `IN` takes an array
+   * of up to 30 values. Equality and `IN` filters on different fields are
+   * served by Firestore's single-field indexes; a range filter beside them
+   * needs a composite index in `firestore.indexes.json`.
+   */
+  async query(
+    collectionId: string,
+    where: Array<{ field: string; op: QueryOp; value: unknown }>,
+    options: { parent?: string; allDescendants?: boolean; limit?: number } = {},
+  ): Promise<Array<{ path: string; data: Record<string, unknown> }>> {
+    const parent = options.parent ? `${this.root}/${options.parent}` : this.root;
+    const filters = where.map((f) => ({
+      fieldFilter: { field: { fieldPath: f.field }, op: f.op, value: encode(f.value) },
+    }));
+    const structuredQuery: Record<string, unknown> = {
+      from: [{ collectionId, allDescendants: options.allDescendants ?? false }],
+    };
+    if (filters.length === 1) structuredQuery.where = filters[0];
+    if (filters.length > 1) {
+      structuredQuery.where = { compositeFilter: { op: "AND", filters } };
+    }
+    if (options.limit) structuredQuery.limit = options.limit;
+
+    const body = (await this.call(`${parent}:runQuery`, {
+      method: "POST",
+      body: { structuredQuery },
+    })) as unknown;
+    // An empty result is one element with no `document`, not an empty array.
+    if (!Array.isArray(body)) {
+      throw new Error("Firestore runQuery returned a non-array response");
+    }
+    const prefix = `${this.root}/`;
+    const out: Array<{ path: string; data: Record<string, unknown> }> = [];
+    for (const row of body as Array<{
+      document?: { name: string; fields?: Record<string, FirestoreValue> };
+    }>) {
+      if (!row.document) continue;
+      out.push({
+        path: row.document.name.startsWith(prefix)
+          ? row.document.name.slice(prefix.length)
+          : row.document.name,
+        data: decodeFields(row.document.fields),
+      });
+    }
+    return out;
   }
 
   /** Writes one document. Field transforms in [data] are applied server-side. */

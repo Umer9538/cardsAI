@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/models.dart';
 import 'meal_clock.dart';
+import 'notification_voice.dart';
 
 /// Where a reminder's time came from.
 ///
@@ -73,10 +74,7 @@ class MealReminder {
 /// arithmetic below must never overrule.
 @immutable
 class ReminderPreferences {
-  const ReminderPreferences({
-    this.times = const {},
-    this.off = const {},
-  });
+  const ReminderPreferences({this.times = const {}, this.off = const {}});
 
   /// Minute of the day the person chose for a slot. Absent means "work it out".
   final Map<MealSlot, int> times;
@@ -110,9 +108,9 @@ class ReminderPreferences {
   }
 
   Map<String, dynamic> toJson() => {
-        'times': {for (final e in times.entries) e.key.name: e.value},
-        'off': [for (final slot in off) slot.name],
-      };
+    'times': {for (final e in times.entries) e.key.name: e.value},
+    'off': [for (final slot in off) slot.name],
+  };
 
   /// Anything unrecognised is dropped rather than throwing: this is read on the
   /// path that also schedules, and a preferences blob written by a later build
@@ -158,9 +156,11 @@ class ReminderPreferences {
 
   @override
   int get hashCode => Object.hash(
-        Object.hashAllUnordered(times.entries.map((e) => Object.hash(e.key, e.value))),
-        Object.hashAllUnordered(off),
-      );
+    Object.hashAllUnordered(
+      times.entries.map((e) => Object.hash(e.key, e.value)),
+    ),
+    Object.hashAllUnordered(off),
+  );
 }
 
 /// Works out when to remind someone about a meal.
@@ -294,11 +294,11 @@ abstract final class ReminderSchedule {
   /// "Carbs AI · Lunch" would say Carbs AI twice. What someone glancing at a
   /// crowded lock screen needs from the bold line is which meal it is about.
   static String title(MealSlot slot) => switch (slot) {
-        MealSlot.breakfast => 'Breakfast',
-        MealSlot.lunch => 'Lunch',
-        MealSlot.dinner => 'Dinner',
-        MealSlot.snack => 'Snack',
-      };
+    MealSlot.breakfast => 'Breakfast',
+    MealSlot.lunch => 'Lunch',
+    MealSlot.dinner => 'Dinner',
+    MealSlot.snack => 'Snack',
+  };
 
   /// What the notification says under the title.
   ///
@@ -321,38 +321,10 @@ abstract final class ReminderSchedule {
   /// it opens and whenever a meal is logged. Someone using the app sees the
   /// rotation; someone who has stopped sees one line, which is the right way
   /// round.
-  static const Map<MealSlot, List<String>> _bodies = {
-    MealSlot.breakfast: [
-      'Snap it before the plate is empty.',
-      'One photo now, and breakfast is logged.',
-      'A photo takes less time than remembering at noon.',
-      'Point the camera at it and Carbs AI does the rest.',
-    ],
-    MealSlot.lunch: [
-      'Snap your lunch before it disappears.',
-      'One photo now, and lunch is logged.',
-      'Quicker to photograph than to reconstruct tonight.',
-      'Point the camera at it and Carbs AI does the rest.',
-    ],
-    MealSlot.dinner: [
-      'Snap it while it is still on the plate.',
-      'One photo now, and dinner is logged.',
-      'A photo tonight saves rebuilding the day tomorrow.',
-      'Point the camera at it and Carbs AI does the rest.',
-    ],
-    MealSlot.snack: [
-      'One photo now, and it is logged.',
-    ],
-  };
-
-  static String body(MealSlot slot, {DateTime? on}) {
-    final lines = _bodies[slot]!;
-    final day = on ?? DateTime.now();
-    // Day of the year. A DST boundary can move this by one, which changes
-    // which line shows and nothing else.
-    final index = day.difference(DateTime(day.year)).inDays;
-    return lines[index % lines.length];
-  }
+  /// The lines themselves live in [VoiceCopy], one table per voice; this is
+  /// the Gentle voice, which is what the reminders always said.
+  static String body(MealSlot slot, {DateTime? on}) =>
+      VoiceCopy.meal(slot, NotificationVoice.gentle, on ?? DateTime.now());
 }
 
 /// A weekly weigh-in prompt.
@@ -403,7 +375,8 @@ class WeightReminder {
   int get hashCode => Object.hash(weekday, hour, minute, loggedThisWeek);
 
   @override
-  String toString() => 'weigh-in on weekday $weekday at '
+  String toString() =>
+      'weigh-in on weekday $weekday at '
       '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 }
 
@@ -460,7 +433,6 @@ abstract final class WeighInSchedule {
   static const String body = 'Step on the scale to keep your trend moving.';
 }
 
-
 /// The weekly weigh-in's on/off, weekday and time.
 @immutable
 class WeighInPreference {
@@ -478,11 +450,7 @@ class WeighInPreference {
 
   int get minuteOfDay => hour * 60 + minute;
 
-  WeighInPreference copyWith({
-    bool? enabled,
-    int? weekday,
-    int? minuteOfDay,
-  }) =>
+  WeighInPreference copyWith({bool? enabled, int? weekday, int? minuteOfDay}) =>
       WeighInPreference(
         enabled: enabled ?? this.enabled,
         weekday: weekday ?? this.weekday,
@@ -491,11 +459,11 @@ class WeighInPreference {
       );
 
   Map<String, dynamic> toJson() => {
-        'enabled': enabled,
-        'weekday': weekday,
-        'hour': hour,
-        'minute': minute,
-      };
+    'enabled': enabled,
+    'weekday': weekday,
+    'hour': hour,
+    'minute': minute,
+  };
 
   factory WeighInPreference.fromJson(Map<String, dynamic> json) {
     int clamp(Object? value, int fallback, int low, int high) {
@@ -548,7 +516,8 @@ class WaterReminder {
   int get hashCode => Object.hash(index, minuteOfDay);
 
   @override
-  String toString() => 'water at ${hour.toString().padLeft(2, '0')}:'
+  String toString() =>
+      'water at ${hour.toString().padLeft(2, '0')}:'
       '${minute.toString().padLeft(2, '0')}';
 }
 
@@ -609,10 +578,7 @@ abstract final class WaterSchedule {
 
     return [
       for (var i = 1; i <= wanted; i++)
-        WaterReminder(
-          index: i - 1,
-          minuteOfDay: (start + step * i).round(),
-        ),
+        WaterReminder(index: i - 1, minuteOfDay: (start + step * i).round()),
     ];
   }
 }
@@ -634,9 +600,9 @@ class WaterPreference {
   final int count;
 
   WaterPreference copyWith({bool? enabled, int? count}) => WaterPreference(
-        enabled: enabled ?? this.enabled,
-        count: count ?? this.count,
-      );
+    enabled: enabled ?? this.enabled,
+    count: count ?? this.count,
+  );
 
   Map<String, dynamic> toJson() => {'enabled': enabled, 'count': count};
 
@@ -681,7 +647,8 @@ class DaySummaryReminder {
   int get hashCode => Object.hash(hour, minute);
 
   @override
-  String toString() => 'day summary at '
+  String toString() =>
+      'day summary at '
       '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 }
 
@@ -711,8 +678,13 @@ abstract final class DaySummarySchedule {
   static const int earliestMinuteOfDay = 20 * 60;
 
   static const String title = 'Today so far';
+
+  /// Sent only on a day that is not yet a full picture — fewer than two meals
+  /// logged (see `ReminderHorizon`) — so it invites the rest of the day in
+  /// rather than reporting on it. No number, and nothing that reads as a
+  /// telling-off: a day with one meal logged is a day still being written.
   static const String body =
-      'Open Carbs AI to see how the day went against your target.';
+      'Anything else to log from today? A full day tells you the most.';
 
   /// The reminder to schedule, or null when the category is off.
   ///
@@ -733,8 +705,10 @@ abstract final class DaySummarySchedule {
 
     final at = dinner == null
         ? earliestMinuteOfDay
-        : (dinner.minuteOfDay + afterDinnerMinutes)
-            .clamp(earliestMinuteOfDay, latestMinuteOfDay);
+        : (dinner.minuteOfDay + afterDinnerMinutes).clamp(
+            earliestMinuteOfDay,
+            latestMinuteOfDay,
+          );
 
     return DaySummaryReminder(hour: at ~/ 60, minute: at % 60);
   }

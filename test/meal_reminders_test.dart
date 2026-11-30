@@ -352,4 +352,25 @@ void main() {
     expect(h.service.weighIn, isNull);
     expect(h.service.water, isEmpty);
   });
+
+  test('the plan is told how many meals today has', () async {
+    // What decides tonight's evening nudge: it only asks on a day that is not
+    // yet a full picture, so the coordinator has to count today's meals and
+    // not the window's.
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final h = await _harness(
+      meals: [
+        _meal(today.subtract(const Duration(days: 1, hours: -9)), MealSlot.breakfast),
+        _meal(today.add(const Duration(minutes: 1)), MealSlot.breakfast),
+        _meal(today.add(const Duration(minutes: 2)), MealSlot.lunch),
+      ],
+      settings: {MealReminders.key: true},
+    );
+
+    await h.container.read(mealRemindersProvider).refresh();
+
+    expect(h.service.mealsLoggedToday, 2,
+        reason: "yesterday's breakfast is not today's");
+  });
 }

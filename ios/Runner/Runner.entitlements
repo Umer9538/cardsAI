@@ -24,5 +24,14 @@
 	<array>
 		<string>Default</string>
 	</array>
+	<!-- Push notifications, for the weekly report and win-back the Worker
+	     sends (workers/src/push.ts). Without it Apple never issues the app an
+	     APNs token, so Firebase has nothing to send to and nothing says so.
+	     "development" here is correct for App Store builds too: Xcode writes
+	     "production" into the signed entitlements when it exports with a
+	     distribution profile. Push Notifications must be enabled on the App
+	     ID, and an APNs key uploaded to Firebase — see PUSH-SETUP.md. -->
+	<key>aps-environment</key>
+	<string>development</string>
 </dict>
 </plist>

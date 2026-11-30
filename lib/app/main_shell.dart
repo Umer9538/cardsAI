@@ -1,10 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../core/models/models.dart';
 import '../core/app_config.dart';
+import '../core/notifications/reminder_payload.dart';
+import '../core/notifications/reminder_service.dart';
 import '../core/providers/providers.dart';
+import '../core/recap/plate_recap.dart';
 import '../core/repositories/repositories.dart';
 import '../core/theme/app_colors.dart';
 import '../features/analysis/presentation/analysis_screen.dart';
@@ -18,6 +23,7 @@ import '../features/diets/presentation/taste_quiz_screen.dart';
 import '../features/onboarding/presentation/onboarding_quiz_screen.dart';
 import '../features/favorites/presentation/favorites_screen.dart';
 import '../features/premium/presentation/plan_detail_screen.dart';
+import '../features/recap/presentation/plate_recap_screen.dart';
 import '../features/premium/presentation/premium_offer_screen.dart';
 import '../features/premium/presentation/premium_plans_screen.dart';
 import '../features/premium/presentation/subscription_controller.dart';
@@ -63,12 +69,112 @@ class _MainShellState extends ConsumerState<MainShell>
     // After the first frame: the schedule reads the diary, and nothing about
     // it should delay the app appearing.
     WidgetsBinding.instance.addPostFrameCallback((_) => _syncReminders());
+    // Server pushes that arrive while the app is open, shown through the
+    // app's own notification channels on Android.
+    final reminders = ref.read(reminderServiceProvider);
+    reminders.ensureChannels();
+    ref.read(pushRegistrationProvider).listen(
+      // Always the progress channel: the meal channel carries the meal
+      // reminder's buttons, which mean nothing on a server message.
+      (title, body, channel) => reminders.post(
+        id: Object.hash(title, body) & 0x7fffffff,
+        title: title,
+        body: body,
+        channel: NotificationChannel.progress,
+      ),
+    );
+    // A meal reminder's buttons — while the app is running, and the one that
+    // launched it from cold.
+    _reminderTaps = reminders.responses.listen(_onReminderTap);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final launch = await reminders.launchResponse();
+      if (launch != null && mounted) _onReminderTap(launch);
+    });
   }
+
+  StreamSubscription<NotificationResponse>? _reminderTaps;
 
   @override
   void dispose() {
+    _reminderTaps?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  /// A meal reminder was answered from the lock screen. "Not today" never
+  /// reaches here — the service handles it without opening the app.
+  void _onReminderTap(NotificationResponse response) {
+    final payload = ReminderPayload.decode(response.payload);
+    if (payload == null) return;
+    // The monthly recap notification opens the month that just ended.
+    if (payload.kind == ReminderPayload.recap) {
+      final day = DateTime.tryParse(payload.day);
+      if (day != null) _openRecap(PlateRecap.previousMonth(day));
+      return;
+    }
+    if (payload.kind != ReminderPayload.meal) return;
+    switch (response.actionId) {
+      case ReminderActions.snap:
+        _openScan();
+      case ReminderActions.again:
+        if (payload.slot != null) _logSameAsLast(payload.slot!);
+    }
+  }
+
+  void _openRecap(DateTime month) {
+    _push(
+      Builder(
+        builder: (context) => PlateRecapScreen(
+          month: month,
+          onBack: () => Navigator.of(context).pop(),
+        ),
+      ),
+    );
+  }
+
+  /// "Same as last time": a fresh copy of the most recent meal in [slot] —
+  /// built as the meal sheet's Log again builds one, with a new id and no
+  /// `scanId`, so the cost log does not count a scan that never ran.
+  Future<void> _logSameAsLast(MealSlot slot) async {
+    final now = DateTime.now();
+    try {
+      final diary = await ref
+          .read(diaryRepositoryProvider)
+          .mealsBetween(now.subtract(const Duration(days: 28)), now);
+      final last = sameAsLast(diary, slot, now);
+      if (!mounted) return;
+      if (last == null) {
+        showToast(context, 'Nothing to repeat yet. Snap this one instead.');
+        _openScan();
+        return;
+      }
+      await ref
+          .read(diaryRepositoryProvider)
+          .addMeal(
+            Meal(
+              id: const Uuid().v4(),
+              eatenAt: now,
+              items: last.items,
+              slot: slot,
+              photoPath: last.photoPath,
+              title: last.title,
+            ),
+          );
+      unawaited(ref.read(mealRemindersProvider).mealLogged());
+      unawaited(ref.read(healthSyncProvider).reconcile());
+      if (mounted) {
+        setState(() => _tab = AppTab.home);
+        showToast(context, 'Logged: ${last.name}.');
+      }
+    } catch (error) {
+      if (mounted) {
+        showToast(
+          context,
+          'That could not be logged. Try again.',
+          tone: ToastTone.error,
+        );
+      }
+    }
   }
 
   @override
@@ -82,6 +188,15 @@ class _MainShellState extends ConsumerState<MainShell>
   void _syncReminders() {
     if (!mounted) return;
     ref.read(mealRemindersProvider).refresh();
+    // Every open refreshes this phone's push registration: the offset and the
+    // last-opened date the server's weekly report and win-back are timed
+    // from, and its removal if notifications were switched off meanwhile.
+    final push = ref.read(pushRegistrationProvider)
+      ..voice = ref.read(notificationVoiceProvider).name;
+    ref
+        .read(reminderServiceProvider)
+        .hasPermission()
+        .then((permitted) => push.register(permitted: permitted));
     // The safety net under every health write. The log paths call the
     // reconcile themselves so a meal reaches Apple Health while someone is
     // still looking at it, but this pass is what covers a write path that
@@ -558,7 +673,10 @@ class _MainShellState extends ConsumerState<MainShell>
             ),
           ),
         ),
-        AnalysisScreen(onNavSelected: _selectTab),
+        AnalysisScreen(
+          onNavSelected: _selectTab,
+          onPlateRecap: () => _openRecap(DateTime.now()),
+        ),
         DietsScreen(
           tab: _dietsTab,
           onTabChanged: (t) => setState(() => _dietsTab = t),

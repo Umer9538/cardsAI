@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
     "login": "NODE_OPTIONS=--no-network-family-autoselection wrangler login",
     "r2:create": "NODE_OPTIONS=--no-network-family-autoselection wrangler r2 bucket create carbsai-photos",

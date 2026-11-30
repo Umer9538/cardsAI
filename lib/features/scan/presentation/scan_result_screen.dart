@@ -347,13 +347,17 @@ class ScanResultScreen extends ConsumerWidget {
               DesignCanvas(
                 background: AppColors.background,
                 height: _contentHeight(foods.length),
+                // The photograph and the sheet over it run under the Duo's
+                // status column; see DesignCanvas.extendIntoInsets.
+                extendIntoInsets: true,
                 children: [
                   _CaptureImage(path: photoPath),
-                  // Sheet, overlapping the photo's lower third.
+                  // Sheet, overlapping the photo's lower third — to the right
+                  // edge, so the photo does not show in a strip beside it.
                   Positioned(
                     left: 0,
                     top: 320,
-                    width: 428,
+                    right: 0,
                     height: _contentHeight(foods.length) - 320,
                     child: const DecoratedBox(
                       decoration: BoxDecoration(
@@ -609,11 +613,13 @@ class _CaptureImage extends StatelessWidget {
     // entirely. A stock photo above a number is a claim that the app
     // recognised that dish; it did not, and looking like it did is worse than
     // showing nothing.
+    // Edge to edge (`right: 0`), so on the iPhone Duo the picture carries on
+    // under the status column instead of stopping at a flat band.
     if (source == null) {
       return Positioned(
         left: 0,
         top: 0,
-        width: 428,
+        right: 0,
         height: height,
         child: _standIn(),
       );
@@ -623,19 +629,19 @@ class _CaptureImage extends StatelessWidget {
     return Positioned(
       left: 0,
       top: 0,
-      width: 428,
+      right: 0,
       height: height,
       child: isAsset
           ? Image.asset(
               path!,
-              width: 428,
+              width: double.infinity,
               height: height,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.high,
             )
           : Image.file(
               File(path!),
-              width: 428,
+              width: double.infinity,
               height: height,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.high,

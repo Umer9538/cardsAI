@@ -50,7 +50,7 @@ abstract final class LegalOperator {
 
   /// Shown at the top of both documents. Update whenever the copy changes —
   /// a policy whose date predates the practices it describes reads as stale.
-  static const String updated = '27 November 2026';
+  static const String updated = '28 November 2026';
 }
 
 /// One block of a legal page. [isHeading] blocks are the 17pt section titles;
@@ -280,6 +280,16 @@ const List<LegalBlock> privacyPolicy = [
     'your photographs or your profile is included.',
   ),
   LegalBlock(
+    '• Notifications: if you allow them, your phone\'s push token — an '
+    'identifier Apple or Google issues so a message can reach this phone — '
+    'with its time-zone offset and the date you last opened the app. We use '
+    'them only to send your weekly summary on a Sunday evening and, if you '
+    'stop using the app, at most two reminders that your diary is waiting, '
+    'at your local evening. They contain no weight and no calorie figure. '
+    'Switching notifications off, signing out or deleting your account '
+    'removes the token.',
+  ),
+  LegalBlock(
     'We do not use a third-party analytics SDK, we do not track what you do '
     'inside the app, and we do not collect your location or your contacts.',
   ),
@@ -324,6 +334,11 @@ const List<LegalBlock> privacyPolicy = [
   LegalBlock(
     '• Firebase Crashlytics, also Google, receives a crash report when the '
     'app stops unexpectedly, as described above.',
+  ),
+  LegalBlock(
+    '• Firebase Cloud Messaging, also Google, with Apple\'s push service on '
+    'iPhone, delivers those notifications. They receive the push token and '
+    'the text of the message, and nothing from your diary or profile.',
   ),
   LegalBlock(
     'These providers process data on our behalf, or independently in the case '

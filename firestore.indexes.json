@@ -5,8 +5,14 @@
       "collectionGroup": "foods",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "tokens", "arrayConfig": "CONTAINS" },
-        { "fieldPath": "rank", "order": "ASCENDING" }
+        {
+          "fieldPath": "tokens",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "rank",
+          "order": "ASCENDING"
+        }
       ]
     },
     {
@@ -14,10 +20,39 @@
       "collectionGroup": "foods",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "pairs", "arrayConfig": "CONTAINS" },
-        { "fieldPath": "rank", "order": "ASCENDING" }
+        {
+          "fieldPath": "pairs",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "rank",
+          "order": "ASCENDING"
+        }
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    {
+      "collectionGroup": "devices",
+      "fieldPath": "offsetMinutes",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "order": "DESCENDING",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "arrayConfig": "CONTAINS",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION_GROUP"
+        }
+      ]
+    }
+  ]
 }

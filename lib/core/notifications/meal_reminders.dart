@@ -5,6 +5,7 @@ import '../ads/ads_providers.dart';
 import '../providers/providers.dart';
 import 'notification_category.dart';
 import 'reminder_schedule.dart';
+import '../recap/plate_recap.dart';
 
 /// Keeps the scheduled reminders in step with the diary and the toggle.
 ///
@@ -82,8 +83,9 @@ class MealReminders {
     // The system permission sheet pauses the app; coming back from it is not
     // someone opening the app.
     _ref.read(adsServiceProvider).suppressNextResume();
-    final granted =
-        await _ref.read(reminderServiceProvider).requestPermission();
+    final granted = await _ref
+        .read(reminderServiceProvider)
+        .requestPermission();
     if (!granted) await _ref.read(reminderServiceProvider).cancelAll();
     return granted;
   }
@@ -204,6 +206,23 @@ class MealReminders {
           enabled: NotificationCategory.progressSummary.isOn(settings),
           mealReminders: scheduled,
           now: now,
+        ),
+        // Tonight's evening nudge is only sent while today is not yet a day
+        // with a full picture; see ReminderHorizon.
+        mealsLoggedToday: meals
+            .where(
+              (m) =>
+                  m.eatenAt.year == now.year &&
+                  m.eatenAt.month == now.month &&
+                  m.eatenAt.day == now.day,
+            )
+            .length,
+        now: now,
+        voice: _ref.read(notificationVoiceProvider),
+        recapAt: recapDue(
+          meals,
+          now,
+          enabled: NotificationCategory.progressSummary.isOn(settings),
         ),
       );
     } catch (error) {

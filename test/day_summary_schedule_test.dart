@@ -75,6 +75,14 @@ void main() {
     final text = '${DaySummarySchedule.title} ${DaySummarySchedule.body}';
     expect(RegExp(r'\d').hasMatch(text), isFalse, reason: text);
     expect(text, isNot(contains('!')));
+    // It goes out on incomplete days only, which is exactly where a scolding
+    // word would land hardest.
+    for (final word in const [
+      'streak', 'missed', 'forgot', 'behind', 'still not', 'failed',
+      'you should', 'don',
+    ]) {
+      expect(text.toLowerCase(), isNot(contains(word)), reason: word);
+    }
   });
 
   test('its id cannot collide with the other kinds', () {

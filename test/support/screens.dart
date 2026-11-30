@@ -23,7 +23,9 @@ import 'package:carbsai/features/diets/presentation/taste_quiz_screen.dart';
 import 'package:carbsai/features/onboarding/presentation/how_it_works_screen.dart';
 import 'package:carbsai/features/onboarding/presentation/onboarding_quiz_screen.dart';
 import 'package:carbsai/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:carbsai/core/recap/plate_recap.dart';
 import 'package:carbsai/features/premium/presentation/plan_detail_screen.dart';
+import 'package:carbsai/features/recap/presentation/plate_recap_screen.dart';
 import 'package:carbsai/features/premium/presentation/premium_offer_screen.dart';
 import 'package:carbsai/features/premium/presentation/premium_plans_screen.dart';
 import 'package:carbsai/features/scan/presentation/scan_result_screen.dart';
@@ -71,6 +73,23 @@ List<(String, Widget)> appScreens() => [
     PlanDetailScreen(plan: SubscriptionPlan.catalogue[0]),
   ),
   ('plan detail annual', PlanDetailScreen(plan: SubscriptionPlan.catalogue[1])),
+  (
+    'plate recap',
+    PlateRecapScreen(
+      month: DateTime(2026, 11),
+      recap: PlateRecap(
+        month: DateTime(2026, 11),
+        photos: [
+          for (var i = 0; i < 12; i++)
+            i.isEven
+                ? 'assets/images/app/scan_food.webp'
+                : 'assets/images/app/camera_feed.webp',
+        ],
+        plates: 41,
+        days: 23,
+      ),
+    ),
+  ),
   (
     'plan detail success',
     PlanDetailScreen(

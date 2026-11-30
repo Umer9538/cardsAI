@@ -13,6 +13,7 @@ import 'core/ads/ads_providers.dart';
 import 'core/app_config.dart';
 import 'core/health/health_service.dart';
 import 'core/notifications/device_time_zone.dart';
+import 'core/photos/meal_photos.dart';
 import 'core/route_observer.dart';
 import 'core/providers/providers.dart';
 import 'core/theme/app_colors.dart';
@@ -54,10 +55,14 @@ Future<void> main() async {
   // without it: the reminder scheduler, which otherwise builds its times in
   // UTC, and the suggested meal times, which have to answer synchronously.
   final zone = DeviceTimeZone.resolve();
+  // Where kept meal photos live, read once so the diary can find them while
+  // it scrolls. See MealPhotos.
+  final photos = MealPhotos.init();
   final starting = _startBackend();
 
   await orientation;
   await zone;
+  await photos;
   final store = await opening;
   final backend = await starting;
 

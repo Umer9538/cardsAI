@@ -187,14 +187,17 @@ class DietDetailScreen extends ConsumerWidget {
       // by 1.7x against 1.1x horizontally: a 56% distortion, and 189% on
       // detox. `cover` crops instead, which is what the diets list card
       // and the scan result's own 428x351 hero both already do.
+      // Edge to edge (`right: 0`): on the iPhone Duo the photograph carries on
+      // under the status column rather than stopping at a flat band — and in
+      // a spread, `right` is the left column's edge.
       Positioned(
         left: 0,
         top: 0,
-        width: 428,
+        right: 0,
         height: 351,
         child: Image.asset(
           plan.image,
-          width: 428,
+          width: double.infinity,
           height: 351,
           fit: BoxFit.cover,
           filterQuality: FilterQuality.high,
@@ -204,7 +207,7 @@ class DietDetailScreen extends ConsumerWidget {
       Positioned(
         left: 0,
         top: 320,
-        width: 428,
+        right: 0,
         height: contentHeight - 320,
         child: const DecoratedBox(
           decoration: BoxDecoration(
@@ -356,6 +359,9 @@ class DietDetailScreen extends ConsumerWidget {
       backgroundColor: AppColors.background,
       body: DesignCanvas(
         background: AppColors.background,
+        // The photograph runs under the Duo's status column; see
+        // DesignCanvas.extendIntoInsets.
+        extendIntoInsets: !spread,
         width: spread ? DesignSpread.width : DesignCanvas.designWidth,
         height: spread
             ? DesignSpread.heightFor(

@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../theme/app_colors.dart';
 import 'device_time_zone.dart';
+import 'notification_voice.dart';
+import 'reminder_horizon.dart';
+import 'reminder_payload.dart';
 import 'reminder_schedule.dart';
 
 /// What happened when someone asked for a test reminder.
@@ -34,7 +39,7 @@ enum NotificationChannel { meals, water, weighIn, progress, milestones }
 
 class ReminderService {
   ReminderService([FlutterLocalNotificationsPlugin? plugin])
-      : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;
   bool _ready = false;
@@ -53,34 +58,33 @@ class ReminderService {
   /// first.
   static ({String id, String name, String description}) _channel(
     NotificationChannel channel,
-  ) =>
-      switch (channel) {
-        NotificationChannel.meals => (
-            id: 'meal_reminders',
-            name: 'Meal reminders',
-            description: 'A reminder at your usual meal times.',
-          ),
-        NotificationChannel.water => (
-            id: 'water_reminders',
-            name: 'Water reminders',
-            description: 'A nudge to drink something, across your own day.',
-          ),
-        NotificationChannel.weighIn => (
-            id: 'weigh_in',
-            name: 'Weekly weigh-in',
-            description: 'One reminder a week to step on the scales.',
-          ),
-        NotificationChannel.progress => (
-            id: 'progress',
-            name: 'Daily progress',
-            description: 'How the day went against your calorie target.',
-          ),
-        NotificationChannel.milestones => (
-            id: 'milestones',
-            name: 'Milestones',
-            description: 'Streaks, and getting closer to your goal weight.',
-          ),
-      };
+  ) => switch (channel) {
+    NotificationChannel.meals => (
+      id: 'meal_reminders',
+      name: 'Meal reminders',
+      description: 'A reminder at your usual meal times.',
+    ),
+    NotificationChannel.water => (
+      id: 'water_reminders',
+      name: 'Water reminders',
+      description: 'A nudge to drink something, across your own day.',
+    ),
+    NotificationChannel.weighIn => (
+      id: 'weigh_in',
+      name: 'Weekly weigh-in',
+      description: 'One reminder a week to step on the scales.',
+    ),
+    NotificationChannel.progress => (
+      id: 'progress',
+      name: 'Daily progress',
+      description: 'How the day went against your calorie target.',
+    ),
+    NotificationChannel.milestones => (
+      id: 'milestones',
+      name: 'Milestones',
+      description: 'Streaks, and getting closer to your goal weight.',
+    ),
+  };
 
   static NotificationDetails _detailsFor(
     String body, {
@@ -88,35 +92,127 @@ class ReminderService {
   }) {
     final spec = _channel(channel);
     return NotificationDetails(
-        android: AndroidNotificationDetails(
-          spec.id,
-          spec.name,
-          channelDescription: spec.description,
-          // Default, not high: this makes a sound and sits in the shade. A
-          // heads-up banner over whatever someone is doing is not what a meal
-          // reminder is worth, and is how a channel gets muted.
-          importance: Importance.defaultImportance,
-          priority: Priority.defaultPriority,
-          // Android draws a small icon from its **alpha channel only**, so the
-          // launcher icon — opaque edge to edge — renders as a solid white
-          // square. This is the monochrome mark from
-          // `tool/make_notification_icon.py`.
-          icon: 'ic_stat_meal',
-          // Tints that icon and the app name on the notification.
-          color: AppColors.primary,
-          category: channel == NotificationChannel.milestones
-              ? AndroidNotificationCategory.status
-              : AndroidNotificationCategory.reminder,
-          styleInformation: BigTextStyleInformation(body),
-          ticker: spec.name,
-        ),
-        iOS: DarwinNotificationDetails(
-          // Groups a kind under one heading in Notification Centre instead of
-          // one stack per notification from the same app.
-          threadIdentifier: spec.id,
-          interruptionLevel: InterruptionLevel.active,
-        ),
+      android: AndroidNotificationDetails(
+        spec.id,
+        spec.name,
+        channelDescription: spec.description,
+        // Default, not high: this makes a sound and sits in the shade. A
+        // heads-up banner over whatever someone is doing is not what a meal
+        // reminder is worth, and is how a channel gets muted.
+        importance: Importance.defaultImportance,
+        priority: Priority.defaultPriority,
+        // Android draws a small icon from its **alpha channel only**, so the
+        // launcher icon — opaque edge to edge — renders as a solid white
+        // square. This is the monochrome mark from
+        // `tool/make_notification_icon.py`.
+        icon: 'ic_stat_meal',
+        // Tints that icon and the app name on the notification.
+        color: AppColors.primary,
+        category: channel == NotificationChannel.milestones
+            ? AndroidNotificationCategory.status
+            : AndroidNotificationCategory.reminder,
+        styleInformation: BigTextStyleInformation(body),
+        ticker: spec.name,
+        // A meal reminder can be answered from the lock screen. Two of the
+        // three buttons open the app — logging and the camera both need it —
+        // and "Not today" does not.
+        actions: channel == NotificationChannel.meals ? _androidActions : null,
+      ),
+      iOS: DarwinNotificationDetails(
+        // Groups a kind under one heading in Notification Centre instead of
+        // one stack per notification from the same app.
+        threadIdentifier: spec.id,
+        interruptionLevel: InterruptionLevel.active,
+        categoryIdentifier: channel == NotificationChannel.meals
+            ? ReminderActions.category
+            : null,
+      ),
     );
+  }
+
+  static const List<AndroidNotificationAction> _androidActions = [
+    AndroidNotificationAction(
+      ReminderActions.again,
+      'Same as last time',
+      showsUserInterface: true,
+      cancelNotification: true,
+    ),
+    AndroidNotificationAction(
+      ReminderActions.snap,
+      'Snap it',
+      showsUserInterface: true,
+      cancelNotification: true,
+    ),
+    AndroidNotificationAction(
+      ReminderActions.skip,
+      'Not today',
+      cancelNotification: true,
+    ),
+  ];
+
+  /// The same buttons for iOS, which registers them once, as a category.
+  static final List<DarwinNotificationCategory> _iosCategories = [
+    DarwinNotificationCategory(
+      ReminderActions.category,
+      actions: [
+        DarwinNotificationAction.plain(
+          ReminderActions.again,
+          'Same as last time',
+          options: {DarwinNotificationActionOption.foreground},
+        ),
+        DarwinNotificationAction.plain(
+          ReminderActions.snap,
+          'Snap it',
+          options: {DarwinNotificationActionOption.foreground},
+        ),
+        DarwinNotificationAction.plain(ReminderActions.skip, 'Not today'),
+      ],
+    ),
+  ];
+
+  final StreamController<NotificationResponse> _responses =
+      StreamController<NotificationResponse>.broadcast();
+
+  /// Taps on a reminder or its buttons while the app is running.
+  Stream<NotificationResponse> get responses => _responses.stream;
+
+  /// The tap that launched the app from cold, if a notification did.
+  Future<NotificationResponse?> launchResponse() async {
+    if (!await _init()) return null;
+    try {
+      final details = await _plugin.getNotificationAppLaunchDetails();
+      return details?.didNotificationLaunchApp == true
+          ? details!.notificationResponse
+          : null;
+    } catch (error) {
+      debugPrint('launch details failed: $error');
+      return null;
+    }
+  }
+
+  /// "Not today": cancels the rest of today's meal reminders and the evening
+  /// nudge. Shared with the background handler, which has no app to ask.
+  Future<void> skipRestOfToday([DateTime? now]) async {
+    if (!await _init()) return;
+    await skipRestOfTodayWith(_plugin, now ?? DateTime.now());
+  }
+
+  /// [skipRestOfToday] against a given plugin instance — the background
+  /// handler's, which runs in its own isolate.
+  static Future<void> skipRestOfTodayWith(
+    FlutterLocalNotificationsPlugin plugin,
+    DateTime now,
+  ) async {
+    try {
+      final pending = await plugin.pendingNotificationRequests();
+      for (final id in ReminderPayload.skipToday([
+        for (final p in pending) (id: p.id, payload: p.payload),
+      ], now)) {
+        await plugin.cancel(id);
+      }
+    } catch (error) {
+      debugPrint('skip today failed: $error');
+    }
   }
 
   Future<bool> _init() async {
@@ -124,8 +220,10 @@ class ReminderService {
     try {
       await DeviceTimeZone.resolve();
       await _plugin.initialize(
-        const InitializationSettings(
-          android: AndroidInitializationSettings('@drawable/ic_stat_meal'),
+        InitializationSettings(
+          android: const AndroidInitializationSettings(
+            '@drawable/ic_stat_meal',
+          ),
           // Permission is asked for when the toggle is turned on, not at
           // launch: a permission prompt before anyone has seen the feature is
           // the one people deny.
@@ -133,8 +231,19 @@ class ReminderService {
             requestAlertPermission: false,
             requestBadgePermission: false,
             requestSoundPermission: false,
+            notificationCategories: _iosCategories,
           ),
         ),
+        onDidReceiveNotificationResponse: (response) {
+          // "Not today" is handled here and goes no further; the other two
+          // need the app, which listens on [responses].
+          if (response.actionId == ReminderActions.skip) {
+            unawaited(skipRestOfToday());
+            return;
+          }
+          _responses.add(response);
+        },
+        onDidReceiveBackgroundNotificationResponse: reminderActionInBackground,
       );
       _ready = true;
       return true;
@@ -150,16 +259,49 @@ class ReminderService {
   /// nothing tells the app when that happens. Without this the toggle keeps
   /// saying "on" over an OS that is dropping every notification, which is the
   /// exact state this feature is written to avoid.
+  /// Creates every channel the app posts to, up front.
+  ///
+  /// The plugin creates a channel the first time something is shown on it —
+  /// but a server push names its channel before the app has shown anything
+  /// there, and Android files one with an unknown channel under
+  /// "Miscellaneous", which someone muting the app's reminders cannot find.
+  Future<void> ensureChannels() async {
+    if (!await _init()) return;
+    try {
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      if (android == null) return;
+      for (final channel in NotificationChannel.values) {
+        final spec = _channel(channel);
+        await android.createNotificationChannel(
+          AndroidNotificationChannel(
+            spec.id,
+            spec.name,
+            description: spec.description,
+          ),
+        );
+      }
+    } catch (error) {
+      debugPrint('notification channels failed: $error');
+    }
+  }
+
   Future<bool> hasPermission() async {
     if (!await _init()) return false;
     try {
-      final android = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       if (android != null) {
         return await android.areNotificationsEnabled() ?? false;
       }
-      final ios = _plugin.resolvePlatformSpecificImplementation<
-          IOSFlutterLocalNotificationsPlugin>();
+      final ios = _plugin
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
       if (ios != null) {
         final granted = await ios.checkPermissions();
         return granted?.isEnabled ?? false;
@@ -175,13 +317,17 @@ class ReminderService {
   Future<bool> requestPermission() async {
     if (!await _init()) return false;
     try {
-      final android = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       if (android != null) {
         return await android.requestNotificationsPermission() ?? false;
       }
-      final ios = _plugin.resolvePlatformSpecificImplementation<
-          IOSFlutterLocalNotificationsPlugin>();
+      final ios = _plugin
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
       if (ios != null) {
         return await ios.requestPermissions(alert: true, sound: true) ?? false;
       }
@@ -216,106 +362,49 @@ class ReminderService {
     WeightReminder? weighIn,
     List<WaterReminder> water = const [],
     DaySummaryReminder? daySummary,
+    int mealsLoggedToday = 0,
+    DateTime? now,
+    NotificationVoice voice = NotificationVoice.gentle,
+    DateTime? recapAt,
   }) async {
     if (!await _init()) return;
-
     try {
       await cancelAll();
-
-      for (final reminder in reminders) {
-        final body = ReminderSchedule.body(reminder.slot);
+      // Dated one-off notifications for the coming days rather than daily
+      // repeats; see [ReminderHorizon] for why, and for the back-off it gives.
+      final planned = ReminderHorizon.plan(
+        meals: reminders,
+        water: water,
+        daySummary: daySummary,
+        weighIn: weighIn,
+        mealsLoggedToday: mealsLoggedToday,
+        now: now ?? DateTime.now(),
+        voice: voice,
+        recapAt: recapAt,
+      );
+      for (final n in planned) {
         await _plugin.zonedSchedule(
-          reminder.id,
-          ReminderSchedule.title(reminder.slot),
-          body,
-          _nextInstanceOf(
-            reminder.hour,
-            reminder.minute,
-            // Already eaten and logged, so today's firing has nothing to ask
-            // for. The daily repeat starts tomorrow instead.
-            skipToday: reminder.loggedToday,
+          n.id,
+          n.title,
+          n.body,
+          tz.TZDateTime(
+            tz.local,
+            n.at.year,
+            n.at.month,
+            n.at.day,
+            n.at.hour,
+            n.at.minute,
           ),
-          _detailsFor(body),
-          // Inexact on purpose. Exact alarms need SCHEDULE_EXACT_ALARM, which
-          // Play reviews and which this does not deserve — nobody needs a meal
-          // reminder to the second.
+          _detailsFor(n.body, channel: n.channel),
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           uiLocalNotificationDateInterpretation:
               UILocalNotificationDateInterpretation.absoluteTime,
-          matchDateTimeComponents: DateTimeComponents.time,
-        );
-      }
-
-      if (weighIn != null) {
-        await _plugin.zonedSchedule(
-          WeightReminder.notificationId,
-          WeighInSchedule.title,
-          WeighInSchedule.body,
-          _nextWeekly(
-            weighIn.weekday,
-            weighIn.hour,
-            weighIn.minute,
-            // Already weighed this week, so this week's firing has nothing to
-            // ask for; the weekly repeat picks up next week.
-            skipThisWeek: weighIn.loggedThisWeek,
-          ),
-          _detailsFor(WeighInSchedule.body,
-              channel: NotificationChannel.weighIn),
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation:
-              UILocalNotificationDateInterpretation.absoluteTime,
-          // Weekly, not daily — the component set is what makes the repeat
-          // land on the same weekday rather than every morning.
-          matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
-        );
-      }
-      if (daySummary != null) {
-        await _plugin.zonedSchedule(
-          DaySummaryReminder.notificationId,
-          DaySummarySchedule.title,
-          DaySummarySchedule.body,
-          _nextInstanceOf(daySummary.hour, daySummary.minute),
-          _detailsFor(DaySummarySchedule.body,
-              channel: NotificationChannel.progress),
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation:
-              UILocalNotificationDateInterpretation.absoluteTime,
-          matchDateTimeComponents: DateTimeComponents.time,
-        );
-      }
-      for (final drink in water) {
-        await _plugin.zonedSchedule(
-          drink.id,
-          WaterSchedule.title,
-          WaterSchedule.body,
-          _nextInstanceOf(drink.hour, drink.minute),
-          _detailsFor(WaterSchedule.body,
-              channel: NotificationChannel.water),
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation:
-              UILocalNotificationDateInterpretation.absoluteTime,
-          matchDateTimeComponents: DateTimeComponents.time,
+          payload: n.payload,
         );
       }
     } catch (error) {
       debugPrint('reminder sync failed: $error');
     }
-  }
-
-  /// The next [weekday] at [hour]:[minute], in the device's own zone.
-  tz.TZDateTime _nextWeekly(
-    int weekday,
-    int hour,
-    int minute, {
-    bool skipThisWeek = false,
-  }) {
-    final now = tz.TZDateTime.now(tz.local);
-    var next = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour,
-        minute);
-    while (next.weekday != weekday || !next.isAfter(now)) {
-      next = next.add(const Duration(days: 1));
-    }
-    return skipThisWeek ? next.add(const Duration(days: 7)) : next;
   }
 
   /// Fires a reminder immediately.
@@ -341,7 +430,9 @@ class ReminderService {
         _testId,
         'Test reminder',
         'Reminders are working. Real ones arrive at your meal times.',
-        _detailsFor('Reminders are working. Real ones arrive at your meal times.'),
+        _detailsFor(
+          'Reminders are working. Real ones arrive at your meal times.',
+        ),
       );
       return ReminderTestResult.sent;
     } catch (error) {
@@ -382,34 +473,28 @@ class ReminderService {
   Future<void> cancelAll() async {
     if (!await _init()) return;
     try {
-      for (final slot in ReminderSchedule.slots) {
-        await _plugin.cancel(100 + slot.index);
-      }
-      await _plugin.cancel(WeightReminder.notificationId);
-      await _plugin.cancel(DaySummaryReminder.notificationId);
-      // Every id the water run can occupy, not just the ones currently
-      // scheduled: turning the count down from six to three has to cancel the
-      // three that are no longer wanted, and nothing here knows what the
-      // previous count was.
-      for (var i = 0; i < WaterSchedule.maxPerDay; i++) {
-        await _plugin.cancel(WaterReminder(index: i, minuteOfDay: 0).id);
+      // Every id the planner can produce, and every id the repeat-based
+      // schedule used before it — so the first run after an update clears
+      // those daily repeats rather than leaving them firing beside the plan.
+      for (final id in ReminderHorizon.allIds) {
+        await _plugin.cancel(id);
       }
     } catch (error) {
       debugPrint('reminder cancel failed: $error');
     }
   }
+}
 
-  static tz.TZDateTime _nextInstanceOf(
-    int hour,
-    int minute, {
-    bool skipToday = false,
-  }) {
-    final now = tz.TZDateTime.now(tz.local);
-    var at = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
-    // Today's slot has already passed, or has already been logged, so the
-    // first firing is tomorrow's. The repeat itself is daily either way —
-    // `matchDateTimeComponents: time` keeps it firing without the app.
-    if (skipToday || !at.isAfter(now)) at = at.add(const Duration(days: 1));
-    return at;
-  }
+/// A reminder button pressed while the app is not running. Only "Not today"
+/// arrives here — the other two open the app — and it needs nothing from the
+/// app: the notifications say for themselves which are today's.
+@pragma('vm:entry-point')
+void reminderActionInBackground(NotificationResponse response) {
+  if (response.actionId != ReminderActions.skip) return;
+  unawaited(
+    ReminderService.skipRestOfTodayWith(
+      FlutterLocalNotificationsPlugin(),
+      DateTime.now(),
+    ),
+  );
 }
