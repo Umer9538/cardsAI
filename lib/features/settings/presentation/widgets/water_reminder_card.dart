@@ -6,6 +6,7 @@ import '../../../../core/providers/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import 'settings_widgets.dart';
+import '../../../../l10n/l10n.dart';
 
 /// The water nudges — switch, and how many a day.
 ///
@@ -33,7 +34,7 @@ class WaterReminderCard extends ConsumerWidget {
       gap: 18,
       children: [
         SettingsToggleRow(
-          label: 'Water reminders',
+          label: context.l10n.notifWater,
           value: prefs.enabled,
           // Through the coordinator, so it gets the OS permission prompt —
           // see [WeighInCard].
@@ -44,8 +45,7 @@ class WaterReminderCard extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: Text(
-              'Spread through the hours you usually eat, never closer together '
-              'than an hour.',
+              context.l10n.notifWaterBody,
               style: AppTypography.meta(color: AppColors.placeholder),
             ),
           ),
@@ -70,7 +70,10 @@ class _CountRow extends ConsumerWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text('A day', style: AppTypography.body()),
+            child: Text(
+              context.l10n.notifWaterPerDay,
+              style: AppTypography.body(),
+            ),
           ),
           for (var n = 2; n <= WaterSchedule.maxPerDay; n += 2) ...[
             if (n > 2) const SizedBox(width: 8),
@@ -103,7 +106,7 @@ class _CountChip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '$value water reminders a day',
+      label: context.l10n.notifWaterChip(value),
       // Declared here, not only on the child: `excludeSemantics` drops the
       // child's own tap action, so without this the control announced itself
       // as a button that a screen reader then could not activate.

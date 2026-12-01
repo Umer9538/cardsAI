@@ -3,3 +3,4 @@ node_modules/
 # Local secrets for `wrangler dev`. Holds the service-account key and the
 # OpenAI key — never commit it.
 .dev.vars
+eval/results/

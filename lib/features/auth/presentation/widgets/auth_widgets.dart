@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../../core/auth/password_strength.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Shared building blocks for the auth artboards (Figma frames 05–15).
 ///
@@ -153,10 +154,11 @@ class _AuthTextFieldState extends State<AuthTextField> {
                   ),
                 ),
               ),
-              if (widget.obscure) _RevealToggle(
-                hidden: _hidden,
-                onTap: () => setState(() => _hidden = !_hidden),
-              ),
+              if (widget.obscure)
+                _RevealToggle(
+                  hidden: _hidden,
+                  onTap: () => setState(() => _hidden = !_hidden),
+                ),
             ],
           ),
         ),
@@ -194,10 +196,10 @@ class PasswordStrengthGuide extends StatelessWidget {
       PasswordStrengthGuide(check: PasswordCheck.of('walnut-bridge-92'));
 
   Color get _meterColour => switch (check.strength) {
-        PasswordStrength.unusable || PasswordStrength.weak => AppColors.error,
-        PasswordStrength.fair => AppColors.accentOrange,
-        PasswordStrength.good || PasswordStrength.strong => AppColors.accentGreen,
-      };
+    PasswordStrength.unusable || PasswordStrength.weak => AppColors.error,
+    PasswordStrength.fair => AppColors.accentOrange,
+    PasswordStrength.good || PasswordStrength.strong => AppColors.accentGreen,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -233,13 +235,13 @@ class PasswordStrengthGuide extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Text(
-              check.strength.label,
+              passwordStrengthLabel(context.l10n, check.strength),
               style: AppTypography.meta(color: _meterColour),
             ),
           ],
         ),
         const SizedBox(height: 8),
-        for (final rule in check.rules) ...[
+        for (final (i, rule) in check.rules.indexed) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: Row(
@@ -255,7 +257,7 @@ class PasswordStrengthGuide extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    rule.label,
+                    passwordRuleLabel(context.l10n, i, rule),
                     style: AppTypography.meta(
                       color: rule.met
                           ? AppColors.accentGreen
@@ -270,6 +272,42 @@ class PasswordStrengthGuide extends StatelessWidget {
       ],
     );
   }
+}
+
+/// [PasswordStrength.label] in the reader's language.
+String passwordStrengthLabel(AppLocalizations l10n, PasswordStrength s) =>
+    switch (s) {
+      PasswordStrength.unusable => l10n.authStrengthTooWeak,
+      PasswordStrength.weak => l10n.authStrengthWeak,
+      PasswordStrength.fair => l10n.authStrengthFair,
+      PasswordStrength.good => l10n.authStrengthGood,
+      PasswordStrength.strong => l10n.authStrengthStrong,
+    };
+
+/// [PasswordCheck.rules] are always length, then common, then personal —
+/// so the position names the rule. Anything past them keeps its own English
+/// label rather than being shown as the wrong rule.
+String passwordRuleLabel(AppLocalizations l10n, int index, PasswordRule rule) =>
+    switch (index) {
+      0 => l10n.authRuleLength(PasswordCheck.minLength),
+      1 => l10n.authRuleCommon,
+      2 => l10n.authRulePersonal,
+      _ => rule.label,
+    };
+
+/// [PasswordCheck.error] in the reader's language: the first unmet rule,
+/// restated as something to do. Null when the password is acceptable.
+String? passwordCheckError(AppLocalizations l10n, PasswordCheck check) {
+  for (final (i, rule) in check.rules.indexed) {
+    if (rule.met) continue;
+    return switch (i) {
+      0 => l10n.authRuleLengthError(PasswordCheck.minLength),
+      1 => l10n.authRuleCommonError,
+      2 => l10n.authRulePersonalError,
+      _ => check.error,
+    };
+  }
+  return null;
 }
 
 /// The eye on a password field.
@@ -295,7 +333,9 @@ class _RevealToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: hidden ? 'Show password' : 'Hide password',
+      label: hidden
+          ? context.l10n.authShowPassword
+          : context.l10n.authHidePassword,
       // The action has to be declared on the node that carries the label.
       // `excludeSemantics` drops the GestureDetector's own tap action, so
       // without this the toggle announced itself as a button and then could
@@ -346,7 +386,7 @@ class PrimaryButton extends StatelessWidget {
       enabled: enabled,
       // Spoken instead of the child, so a spinner is announced as "working"
       // rather than as nothing at all.
-      label: busy ? '$label, working' : label,
+      label: busy ? context.l10n.authButtonWorking(label) : label,
       // Declared here, not only on the InkWell: `excludeSemantics` drops the
       // child's own tap action, so every primary CTA in the app — Log In,
       // Sign Up, Got it, Add to My Diet — announced itself as a button and
@@ -469,7 +509,7 @@ class OrDivider extends StatelessWidget {
           Container(
             color: AppColors.background,
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text('Or', style: AppTypography.divider()),
+            child: Text(context.l10n.authOr, style: AppTypography.divider()),
           ),
         ],
       ),
@@ -541,7 +581,7 @@ class BackCircleButton extends StatelessWidget {
       // `no_dead_controls_test` exists to make impossible.
       enabled: onTap != null,
       onTap: onTap,
-      label: 'Back',
+      label: context.l10n.back,
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,

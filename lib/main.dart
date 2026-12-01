@@ -27,6 +27,7 @@ import 'features/onboarding/presentation/how_it_works_screen.dart';
 import 'features/onboarding/presentation/onboarding_screen.dart';
 import 'features/splash/presentation/splash_screen.dart';
 import 'firebase_options.dart';
+import 'l10n/l10n.dart';
 import 'core/design/app_toast.dart';
 
 Future<void> main() async {
@@ -327,13 +328,18 @@ Widget appSystemBars(BuildContext context, Widget? child) =>
       child: child ?? const SizedBox.shrink(),
     );
 
-class CarbsaiApp extends StatelessWidget {
+class CarbsaiApp extends ConsumerWidget {
   const CarbsaiApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
       title: 'Carbs AI',
+      // English, Urdu, Arabic — see lib/l10n/l10n.dart. Null follows the
+      // phone, and an unsupported phone language falls back to English.
+      locale: ref.watch(appLanguageProvider).locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: appLocalizationsDelegates,
       // So a screen holding a camera can tell when another route covers it.
       // See [appRouteObserver].
       navigatorObservers: [appRouteObserver],

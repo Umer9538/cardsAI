@@ -1,8 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/recap/plate_recap.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
+
+/// The month's name in the reader's language. English keeps
+/// [PlateRecap.monthName] exactly; Urdu and Arabic take intl's own names, and
+/// fall back to English if the locale's date symbols are not loaded.
+String recapMonthName(BuildContext context, DateTime month) {
+  final locale = Localizations.maybeLocaleOf(context);
+  if (locale == null || locale.languageCode == 'en') {
+    return PlateRecap.monthName(month);
+  }
+  try {
+    return DateFormat.MMMM(locale.languageCode).format(month);
+  } catch (_) {
+    return PlateRecap.monthName(month);
+  }
+}
 
 /// The way into Plate Recap from Analysis: a card in the screen's own style,
 /// the last thing under the month's figures.
@@ -17,11 +34,12 @@ class PlateRecapEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final month = PlateRecap.monthName(DateTime.now());
+    final l10n = context.l10n;
+    final month = recapMonthName(context, DateTime.now());
     return Semantics(
       button: true,
       enabled: onTap != null,
-      label: 'Plate Recap. Your $month, on a plate.',
+      label: l10n.recapEntrySemantics(month),
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
@@ -40,10 +58,10 @@ class PlateRecapEntry extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Plate Recap', style: AppTypography.cardHeading()),
+                    Text(l10n.recapTitle, style: AppTypography.cardHeading()),
                     const SizedBox(height: 4),
                     Text(
-                      'Your $month, on a plate — one card to share.',
+                      l10n.recapEntryBody(month),
                       style: AppTypography.meta(color: AppColors.placeholder),
                     ),
                   ],

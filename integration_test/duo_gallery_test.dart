@@ -29,6 +29,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
 import '../test/support/screens.dart';
+import 'package:carbsai/l10n/l10n.dart';
 
 /// Every screen, sheet and dialog in the app, shown one at a time on whichever
 /// iPhone Duo display is active, photographed, and checked.
@@ -76,6 +77,8 @@ class _OpensState extends ConsumerState<_Opens> {
   Widget build(BuildContext context) =>
       const Scaffold(backgroundColor: AppColors.background);
 }
+
+const _locale = String.fromEnvironment('LOCALE');
 
 void _checkStatusColumn(WidgetTester tester, String name) {
   final view = tester.view;
@@ -198,6 +201,10 @@ void main() {
             debugShowCheckedModeBanner: false,
             // The app's own default, so what is photographed is what ships.
             builder: appSystemBars,
+            // `--dart-define=LOCALE=ur` (or ar) photographs a translation.
+            locale: _locale.isEmpty ? null : Locale(_locale),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: appLocalizationsDelegates,
             home: screen,
           ),
         ),

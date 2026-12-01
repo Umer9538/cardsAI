@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../l10n/l10n.dart';
 
 /// The dark circle CTA the onboarding artboards end on.
 ///
@@ -15,15 +16,16 @@ class RoundNextButton extends StatelessWidget {
   const RoundNextButton({
     super.key,
     required this.onTap,
-    this.label = 'Next',
+    this.label,
     this.showArrow = true,
     this.enabled = true,
   });
 
   final VoidCallback? onTap;
 
-  /// A newline renders as the artboard's two-line "Get\nStarted".
-  final String label;
+  /// A newline renders as the artboard's two-line "Get\nStarted". Null is
+  /// "Next" in the reader's language.
+  final String? label;
   final bool showArrow;
 
   /// Dimmed and inert until the step has an answer.
@@ -31,6 +33,7 @@ class RoundNextButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final label = this.label ?? context.l10n.onboardingNext;
     return Opacity(
       opacity: enabled ? 1 : 0.35,
       child: Material(

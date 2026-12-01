@@ -9,6 +9,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../app/presentation/widgets/bottom_nav.dart';
 import 'health_sync_screen.dart' show healthStoreName;
+import '../../../l10n/l10n.dart';
+import 'widgets/language_sheet.dart';
 import 'widgets/settings_widgets.dart';
 
 /// Settings — Figma frames `33_Settings` (2002:981) and `47_Log out`
@@ -52,6 +54,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(profileProvider).value;
+    final l10n = context.l10n;
 
     // See DesignSpread: the account and its settings on the left, More and
     // Log Out beside them, level with the account card.
@@ -62,7 +65,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         top: 71,
         width: 300,
         height: 36,
-        child: Text('Settings', style: AppTypography.topBarTitle()),
+        child: Text(
+          l10n.settingsTitle,
+          style: AppTypography.topBarTitle(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
 
       // Account card.
@@ -138,15 +146,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         child: SettingsCard(
           children: [
             SettingsRow(
-              label: 'Profile',
+              label: l10n.settingsProfile,
               onTap: () => widget.onOpen?.call('profile'),
             ),
             SettingsRow(
-              label: 'Change Password',
+              label: l10n.settingsChangePassword,
               onTap: () => widget.onOpen?.call('password'),
             ),
             SettingsRow(
-              label: 'Notification',
+              label: l10n.settingsNotification,
               onTap: () => widget.onOpen?.call('notifications'),
             ),
             // Named for the platform's own store, because "Health
@@ -160,11 +168,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               // The artboard says "Payment Method"; the screen it
               // opens is about the subscription, because the stores
               // own the payment method and the app cannot show it.
-              label: 'Subscription',
+              label: l10n.settingsSubscription,
               onTap: () => widget.onOpen?.call('payment'),
             ),
             SettingsRow(
-              label: 'Favorite',
+              label: l10n.settingsFavorite,
               onTap: () => widget.onOpen?.call('favorites'),
             ),
           ],
@@ -184,8 +192,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         width: 388,
         child: SettingsCard(
           children: [
+            // Not on the artboard. Beside More because it is a preference
+            // about the app, and it is named in the current language with
+            // each option in its own — see showLanguageSheet.
             SettingsRow(
-              label: 'More',
+              label: context.l10n.languageSetting,
+              onTap: () => showLanguageSheet(context),
+            ),
+            SettingsRow(
+              label: l10n.settingsMore,
               onTap: () => widget.onOpen?.call('more'),
             ),
           ],
@@ -193,12 +208,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       Positioned(
         left: 20,
-        top: 706,
+        // 706 on the artboard, +55 for the Language row above.
+        top: 761,
         width: 388,
         child: SettingsCard(
           children: [
             SettingsRow(
-              label: 'Log Out',
+              label: l10n.settingsLogOut,
               onTap: () => setState(() => _confirming = true),
             ),
           ],
@@ -226,7 +242,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       rightTo: 143,
                       height: DesignCanvas.designHeight,
                     )
-                  : DesignCanvas.designHeight,
+                  // Log Out now ends at 824, under the tab bar's 806: the
+                  // canvas scrolls by the clearance every tab screen owes.
+                  : 761 + 63 + AppBottomNav.clearance,
               children: [
                 if (spread)
                   ...DesignSpread.children(
@@ -243,12 +261,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 // Over the whole canvas, so its scrim covers both columns.
                 if (_confirming)
                   ConfirmDialog(
-                    title: 'Are you sure you want \nto log out?',
-                    body:
-                        'Log out will remove your access to personalized '
-                        'tracking and saved data until you log back in.',
-                    secondaryLabel: 'Cancel',
-                    primaryLabel: 'Log Out',
+                    title: l10n.settingsLogOutTitle,
+                    body: l10n.settingsLogOutBody,
+                    secondaryLabel: l10n.cancel,
+                    primaryLabel: l10n.settingsLogOut,
                     onSecondary: () => setState(() => _confirming = false),
                     onPrimary: widget.onLogOut,
                   ),

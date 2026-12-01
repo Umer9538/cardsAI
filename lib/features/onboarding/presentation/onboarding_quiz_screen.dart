@@ -13,6 +13,7 @@ import '../../../core/nutrition/target_calculator.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
 import 'quiz_answers.dart';
 import 'widgets/quiz_build_step.dart';
 import 'widgets/quiz_controls.dart';
@@ -77,26 +78,33 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
   bool _forward = true;
 
   List<_Step> get _steps => [
-        _Step.motivation,
-        _Step.gender,
-        _Step.age,
-        _Step.height,
-        _Step.weight,
-        _Step.activity,
-        _Step.goal,
-        // Maintaining has no goal weight to ask about, so the step disappears
-        // rather than showing a slider with nothing to set.
-        if (_answers.goal != null && _answers.goal != WeightGoal.maintain)
-          _Step.goalWeight,
-        _Step.diet,
-        _Step.meals,
-        _Step.obstacle,
-        _Step.reminders,
-        _Step.building,
-        _Step.plan,
-      ];
+    _Step.motivation,
+    _Step.gender,
+    _Step.age,
+    _Step.height,
+    _Step.weight,
+    _Step.activity,
+    _Step.goal,
+    // Maintaining has no goal weight to ask about, so the step disappears
+    // rather than showing a slider with nothing to set.
+    // Nor under 18, where the target is maintenance whatever the goal
+    // (TargetCalculator.isMinor) and a goal weight would be a number the
+    // app has said it will not aim at.
+    if (_answers.goal != null &&
+        _answers.goal != WeightGoal.maintain &&
+        !_minor)
+      _Step.goalWeight,
+    _Step.diet,
+    _Step.meals,
+    _Step.obstacle,
+    _Step.reminders,
+    _Step.building,
+    _Step.plan,
+  ];
 
   _Step get _step => _steps[_index.clamp(0, _steps.length - 1)];
+
+  bool get _minor => _answers.age < TargetCalculator.adultAge;
 
   /// One colour per question, cycled, so moving through the quiz is visibly
   /// moving rather than the same screen with new words.
@@ -108,14 +116,14 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
   static final _blankProfile = UserProfile(id: 'draft', name: '', email: '');
 
   bool get _canAdvance => switch (_step) {
-        _Step.motivation => _answers.motivation != null,
-        _Step.gender => _answers.gender != null,
-        _Step.activity => _answers.activity != null,
-        _Step.goal => _answers.goal != null,
-        _Step.diet => _answers.dietPreference != null,
-        _Step.obstacle => _answers.obstacle != null,
-        _ => true,
-      };
+    _Step.motivation => _answers.motivation != null,
+    _Step.gender => _answers.gender != null,
+    _Step.activity => _answers.activity != null,
+    _Step.goal => _answers.goal != null,
+    _Step.diet => _answers.dietPreference != null,
+    _Step.obstacle => _answers.obstacle != null,
+    _ => true,
+  };
 
   void _set(QuizAnswers next) => setState(() => _answers = next);
 
@@ -216,13 +224,16 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
               Positioned(
                 left: 20,
                 top: wide ? 65 : (short ? 60 : 96),
-                child: QuizTextButton(label: 'Back', onTap: _back),
+                child: QuizTextButton(label: context.l10n.back, onTap: _back),
               ),
             if (!isPlan && !isBuilding)
               Positioned(
                 right: 20,
                 top: wide ? 65 : (short ? 60 : 96),
-                child: QuizTextButton(label: 'Skip', onTap: widget.onFinished),
+                child: QuizTextButton(
+                  label: context.l10n.skip,
+                  onTap: widget.onFinished,
+                ),
               ),
             // The question moves with its answers rather than snapping while
             // the cards slide, which made the two read as separate screens.
@@ -234,7 +245,7 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
               child: QuizFade(
                 step: _step,
                 child: Text(
-                  _title,
+                  _title(context.l10n),
                   style: AppTypography.authTitle(color: QuizPalette.ink),
                   textAlign: TextAlign.center,
                   maxLines: 2,
@@ -250,7 +261,7 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
               child: QuizFade(
                 step: _step,
                 child: Text(
-                  _subtitle,
+                  _subtitle(context.l10n),
                   style: AppTypography.body(color: AppColors.inkMuted),
                   textAlign: TextAlign.center,
                   // The box is two lines tall, inside a hard-clipped Stack, so
@@ -311,7 +322,9 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
                 width: 388,
                 height: 58,
                 child: StickerButton(
-                  label: isPlan ? "Let's go" : 'Continue',
+                  label: isPlan
+                      ? context.l10n.quizLetsGo
+                      : context.l10n.continueLabel,
                   accent: _accent,
                   busy: _saving,
                   onPressed: _canAdvance && !_saving ? _advance : null,
@@ -326,44 +339,39 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
   /// The open iPhone Duo shows about 660 artboard units at once.
   static const double _wideHeight = 660;
 
-  String get _title => switch (_step) {
-        _Step.motivation => 'What brings you here?',
-        _Step.gender => 'Tell us about you',
-        _Step.age => 'How old are you?',
-        _Step.height => 'How tall are you?',
-        _Step.weight => 'What do you weigh?',
-        _Step.activity => 'How active are you?',
-        _Step.goal => 'What is your goal?',
-        _Step.goalWeight => 'Where are you heading?',
-        _Step.diet => 'How do you eat?',
-        _Step.meals => 'How many meals a day?',
-        _Step.obstacle => 'What trips you up?',
-        _Step.reminders => 'Want a nudge?',
-        _Step.building => 'Building your plan',
-        _Step.plan => 'Your daily plan',
-      };
+  String _title(AppLocalizations l) => switch (_step) {
+    _Step.motivation => l.quizTitleMotivation,
+    _Step.gender => l.quizTitleGender,
+    _Step.age => l.quizTitleAge,
+    _Step.height => l.quizTitleHeight,
+    _Step.weight => l.quizTitleWeight,
+    _Step.activity => l.quizTitleActivity,
+    _Step.goal => l.quizTitleGoal,
+    _Step.goalWeight => l.quizTitleGoalWeight,
+    _Step.diet => l.quizTitleDiet,
+    _Step.meals => l.quizTitleMeals,
+    _Step.obstacle => l.quizTitleObstacle,
+    _Step.reminders => l.quizTitleReminders,
+    _Step.building => l.quizTitleBuilding,
+    _Step.plan => l.quizTitlePlan,
+  };
 
-  String get _subtitle => switch (_step) {
-        _Step.motivation => 'So the plan we build answers the thing you '
-            'actually came for.',
-        _Step.gender => 'Your body uses energy differently, so this changes '
-            'the number.',
-        _Step.age => 'Energy needs fall gradually with age.',
-        _Step.height => 'Used only to work out your daily energy.',
-        _Step.weight => 'You can change this any time in your profile.',
-        _Step.activity => 'Be honest rather than optimistic — this sets '
-            'your whole target.',
-        _Step.goal => 'This decides whether your target sits above or below '
-            'what you burn.',
-        _Step.goalWeight => 'A steady pace is easier to keep than a fast one.',
-        _Step.diet => 'We will lead with a plan that suits how you eat.',
-        _Step.meals => 'Used to space out reminders, not to police anything.',
-        _Step.obstacle => 'Everyone has one. Yours decides the tip we leave '
-            'you with.',
-        _Step.reminders => 'A quiet reminder around mealtimes. Off is fine.',
-        _Step.building => 'Working out what you burn, and what to eat.',
-        _Step.plan => 'From your height, weight, age and how much you move.',
-      };
+  String _subtitle(AppLocalizations l) => switch (_step) {
+    _Step.motivation => l.quizSubtitleMotivation,
+    _Step.gender => l.quizSubtitleGender,
+    _Step.age => l.quizSubtitleAge,
+    _Step.height => l.quizSubtitleHeight,
+    _Step.weight => l.quizSubtitleWeight,
+    _Step.activity => l.quizSubtitleActivity,
+    _Step.goal => _minor ? l.quizSubtitleGoalMinor : l.quizSubtitleGoal,
+    _Step.goalWeight => l.quizSubtitleGoalWeight,
+    _Step.diet => l.quizSubtitleDiet,
+    _Step.meals => l.quizSubtitleMeals,
+    _Step.obstacle => l.quizSubtitleObstacle,
+    _Step.reminders => l.quizSubtitleReminders,
+    _Step.building => l.quizSubtitleBuilding,
+    _Step.plan => l.quizSubtitlePlan,
+  };
 
   /// Flipping units mid-quiz is deliberate: the height and weight steps are
   /// exactly where someone realises the app is asking in the wrong unit, and
@@ -372,137 +380,199 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
 
   Widget _body() {
     final units = ref.watch(unitSystemProvider);
+    final l = context.l10n;
     return switch (_step) {
-        _Step.motivation => QuizOptions<Motivation>(
-            accent: _accent,
-            value: _answers.motivation,
-            options: [
-              for (final m in Motivation.values) (m, m.label, m.detail),
-            ],
-            onChanged: (v) => _set(_answers.copyWith(motivation: v)),
+      _Step.motivation => QuizOptions<Motivation>(
+        accent: _accent,
+        value: _answers.motivation,
+        options: [
+          for (final m in Motivation.values)
+            (m, _motivationLabel(l, m), _motivationDetail(l, m)),
+        ],
+        onChanged: (v) => _set(_answers.copyWith(motivation: v)),
+      ),
+      _Step.gender => QuizOptions<Gender>(
+        accent: _accent,
+        value: _answers.gender,
+        options: [
+          (Gender.female, l.quizGenderFemale, null),
+          (Gender.male, l.quizGenderMale, null),
+          (Gender.unspecified, l.quizGenderUnspecified, l.quizGenderAverage),
+        ],
+        onChanged: (v) => _set(_answers.copyWith(gender: v)),
+      ),
+      _Step.age => QuizNumberSlider(
+        accent: _accent,
+        value: _answers.age.toDouble(),
+        min: 13,
+        max: 90,
+        divisions: 77,
+        unit: l.quizUnitYears,
+        format: (v) => v.round().toString(),
+        onChanged: (v) => _set(_answers.copyWith(age: v.round())),
+      ),
+      // The slider stays metric on both sides — its range, its divisions and
+      // the value it hands back. Only the caption changes, so nothing
+      // downstream has to know which units were on screen.
+      _Step.height => QuizNumberSlider(
+        accent: _accent,
+        value: _answers.heightCm,
+        min: 120,
+        max: 220,
+        divisions: 100,
+        unit: units.heightUnit,
+        format: units.formatHeight,
+        onChanged: (v) => _set(_answers.copyWith(heightCm: v)),
+        onToggleUnits: _toggleUnits,
+        unitsLabel: units.isMetric
+            ? l.quizUnitsToImperial
+            : l.quizUnitsToMetric,
+      ),
+      _Step.weight => QuizNumberSlider(
+        accent: _accent,
+        value: _answers.weightKg,
+        min: 35,
+        max: 200,
+        divisions: 330,
+        unit: units.weightUnit,
+        format: units.formatWeight,
+        onChanged: (v) => _set(_answers.copyWith(weightKg: v)),
+        onToggleUnits: _toggleUnits,
+        unitsLabel: units.isMetric
+            ? l.quizUnitsToImperial
+            : l.quizUnitsToMetric,
+      ),
+      _Step.activity => QuizOptions<ActivityLevel>(
+        accent: _accent,
+        value: _answers.activity,
+        options: [
+          for (final level in ActivityLevel.values)
+            (level, _activityLabel(l, level), _activityDetail(l, level)),
+        ],
+        onChanged: (v) => _set(_answers.copyWith(activity: v)),
+      ),
+      _Step.goal => QuizOptions<WeightGoal>(
+        accent: _accent,
+        value: _answers.goal,
+        options: [
+          (WeightGoal.lose, l.quizGoalLose, null),
+          (WeightGoal.maintain, l.quizGoalMaintain, null),
+          (WeightGoal.gain, l.quizGoalGain, null),
+        ],
+        onChanged: (v) => _set(
+          _answers.copyWith(
+            goal: v,
+            goalWeightKg:
+                _answers.goalWeightKg ??
+                (v == WeightGoal.lose
+                    ? _answers.weightKg - 5
+                    : _answers.weightKg + 5),
           ),
-        _Step.gender => QuizOptions<Gender>(
-            accent: _accent,
-            value: _answers.gender,
-            options: const [
-              (Gender.female, 'Female', null),
-              (Gender.male, 'Male', null),
-              (Gender.unspecified, 'Prefer not to say', 'We use an average'),
-            ],
-            onChanged: (v) => _set(_answers.copyWith(gender: v)),
-          ),
-        _Step.age => QuizNumberSlider(
-            accent: _accent,
-            value: _answers.age.toDouble(),
-            min: 13,
-            max: 90,
-            divisions: 77,
-            unit: 'years',
-            format: (v) => v.round().toString(),
-            onChanged: (v) => _set(_answers.copyWith(age: v.round())),
-          ),
-        // The slider stays metric on both sides — its range, its divisions and
-        // the value it hands back. Only the caption changes, so nothing
-        // downstream has to know which units were on screen.
-        _Step.height => QuizNumberSlider(
-            accent: _accent,
-            value: _answers.heightCm,
-            min: 120,
-            max: 220,
-            divisions: 100,
-            unit: units.heightUnit,
-            format: units.formatHeight,
-            onChanged: (v) => _set(_answers.copyWith(heightCm: v)),
-            onToggleUnits: _toggleUnits,
-            unitsLabel: units.isMetric ? 'Use feet & pounds' : 'Use cm & kg',
-          ),
-        _Step.weight => QuizNumberSlider(
-            accent: _accent,
-            value: _answers.weightKg,
-            min: 35,
-            max: 200,
-            divisions: 330,
-            unit: units.weightUnit,
-            format: units.formatWeight,
-            onChanged: (v) => _set(_answers.copyWith(weightKg: v)),
-            onToggleUnits: _toggleUnits,
-            unitsLabel: units.isMetric ? 'Use feet & pounds' : 'Use cm & kg',
-          ),
-        _Step.activity => QuizOptions<ActivityLevel>(
-            accent: _accent,
-            value: _answers.activity,
-            options: [
-              for (final level in ActivityLevel.values)
-                (level, level.label, level.detail),
-            ],
-            onChanged: (v) => _set(_answers.copyWith(activity: v)),
-          ),
-        _Step.goal => QuizOptions<WeightGoal>(
-            accent: _accent,
-            value: _answers.goal,
-            options: const [
-              (WeightGoal.lose, 'Lose weight', null),
-              (WeightGoal.maintain, 'Maintain weight', null),
-              (WeightGoal.gain, 'Gain weight', null),
-            ],
-            onChanged: (v) => _set(
-              _answers.copyWith(
-                goal: v,
-                goalWeightKg: _answers.goalWeightKg ??
-                    (v == WeightGoal.lose
-                        ? _answers.weightKg - 5
-                        : _answers.weightKg + 5),
-              ),
-            ),
-          ),
-        _Step.goalWeight => _GoalWeight(
-            accent: _accent,
-            answers: _answers,
-            onWeight: (v) => _set(_answers.copyWith(goalWeightKg: v)),
-            onRate: (v) => _set(_answers.copyWith(weeklyRateKg: v)),
-          ),
-        _Step.diet => QuizOptions<DietPreference>(
-            accent: _accent,
-            value: _answers.dietPreference,
-            options: [
-              for (final d in DietPreference.values) (d, d.label, null),
-            ],
-            onChanged: (v) => _set(_answers.copyWith(dietPreference: v)),
-          ),
-        _Step.meals => QuizNumberSlider(
-            accent: _accent,
-            value: _answers.mealsPerDay.toDouble(),
-            min: 2,
-            max: 6,
-            divisions: 4,
-            unit: 'a day',
-            format: (v) => v.round().toString(),
-            onChanged: (v) => _set(_answers.copyWith(mealsPerDay: v.round())),
-          ),
-        _Step.obstacle => QuizOptions<Obstacle>(
-            accent: _accent,
-            value: _answers.obstacle,
-            options: [for (final o in Obstacle.values) (o, o.label, null)],
-            onChanged: (v) => _set(_answers.copyWith(obstacle: v)),
-          ),
-        _Step.reminders => QuizOptions<bool>(
-            accent: _accent,
-            value: _answers.wantsReminders,
-            options: const [
-              (true, 'Yes, remind me', 'Around your mealtimes'),
-              (false, 'No thanks', 'You can turn this on later'),
-            ],
-            onChanged: (v) => _set(_answers.copyWith(wantsReminders: v)),
-          ),
-        _Step.building => _Building(
-            accent: _accent,
-            profile: _draft,
-            onDone: _advance,
-          ),
-        _Step.plan => _Plan(profile: _draft, answers: _answers, accent: _accent),
+        ),
+      ),
+      _Step.goalWeight => _GoalWeight(
+        accent: _accent,
+        answers: _answers,
+        onWeight: (v) => _set(_answers.copyWith(goalWeightKg: v)),
+        onRate: (v) => _set(_answers.copyWith(weeklyRateKg: v)),
+      ),
+      _Step.diet => QuizOptions<DietPreference>(
+        accent: _accent,
+        value: _answers.dietPreference,
+        options: [
+          for (final d in DietPreference.values) (d, _dietLabel(l, d), null),
+        ],
+        onChanged: (v) => _set(_answers.copyWith(dietPreference: v)),
+      ),
+      _Step.meals => QuizNumberSlider(
+        accent: _accent,
+        value: _answers.mealsPerDay.toDouble(),
+        min: 2,
+        max: 6,
+        divisions: 4,
+        unit: l.quizUnitPerDay,
+        format: (v) => v.round().toString(),
+        onChanged: (v) => _set(_answers.copyWith(mealsPerDay: v.round())),
+      ),
+      _Step.obstacle => QuizOptions<Obstacle>(
+        accent: _accent,
+        value: _answers.obstacle,
+        options: [
+          for (final o in Obstacle.values) (o, _obstacleLabel(l, o), null),
+        ],
+        onChanged: (v) => _set(_answers.copyWith(obstacle: v)),
+      ),
+      _Step.reminders => QuizOptions<bool>(
+        accent: _accent,
+        value: _answers.wantsReminders,
+        options: [
+          (true, l.quizRemindYes, l.quizRemindYesDetail),
+          (false, l.quizRemindNo, l.quizRemindNoDetail),
+        ],
+        onChanged: (v) => _set(_answers.copyWith(wantsReminders: v)),
+      ),
+      _Step.building => _Building(
+        accent: _accent,
+        profile: _draft,
+        onDone: _advance,
+      ),
+      _Step.plan => _Plan(profile: _draft, answers: _answers, accent: _accent),
     };
   }
 }
+
+// ---------------------------------------------------------------------------
+// Option labels
+// ---------------------------------------------------------------------------
+// The enums carry English labels for code that has no BuildContext; the quiz
+// shows them in the reader's language. Exhaustive switches, so a new value is
+// a compile error here rather than an English word in an Urdu quiz.
+
+String _motivationLabel(AppLocalizations l, Motivation m) => switch (m) {
+  Motivation.lose => l.quizMotivationLose,
+  Motivation.muscle => l.quizMotivationMuscle,
+  Motivation.healthier => l.quizMotivationHealthier,
+  Motivation.understand => l.quizMotivationUnderstand,
+};
+
+String _motivationDetail(AppLocalizations l, Motivation m) => switch (m) {
+  Motivation.lose => l.quizMotivationLoseDetail,
+  Motivation.muscle => l.quizMotivationMuscleDetail,
+  Motivation.healthier => l.quizMotivationHealthierDetail,
+  Motivation.understand => l.quizMotivationUnderstandDetail,
+};
+
+String _activityLabel(AppLocalizations l, ActivityLevel a) => switch (a) {
+  ActivityLevel.sedentary => l.quizActivitySedentary,
+  ActivityLevel.light => l.quizActivityLight,
+  ActivityLevel.moderate => l.quizActivityModerate,
+  ActivityLevel.very => l.quizActivityVery,
+  ActivityLevel.athlete => l.quizActivityAthlete,
+};
+
+String _activityDetail(AppLocalizations l, ActivityLevel a) => switch (a) {
+  ActivityLevel.sedentary => l.quizActivitySedentaryDetail,
+  ActivityLevel.light => l.quizActivityLightDetail,
+  ActivityLevel.moderate => l.quizActivityModerateDetail,
+  ActivityLevel.very => l.quizActivityVeryDetail,
+  ActivityLevel.athlete => l.quizActivityAthleteDetail,
+};
+
+String _dietLabel(AppLocalizations l, DietPreference d) => switch (d) {
+  DietPreference.anything => l.quizDietAnything,
+  DietPreference.vegetarian => l.quizDietVegetarian,
+  DietPreference.vegan => l.quizDietVegan,
+  DietPreference.keto => l.quizDietKeto,
+  DietPreference.lowCarb => l.quizDietLowCarb,
+  DietPreference.mediterranean => l.quizDietMediterranean,
+};
+
+String _obstacleLabel(AppLocalizations l, Obstacle o) => switch (o) {
+  Obstacle.snacking => l.quizObstacleSnacking,
+  Obstacle.portions => l.quizObstaclePortions,
+  Obstacle.eatingOut => l.quizObstacleEatingOut,
+  Obstacle.consistency => l.quizObstacleConsistency,
+};
 
 // ---------------------------------------------------------------------------
 // Pieces
@@ -524,6 +594,7 @@ class _GoalWeight extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final rate = answers.weeklyRateKg;
 
     // The floor moves with height rather than being a constant, because a
@@ -539,7 +610,7 @@ class _GoalWeight extends StatelessWidget {
           min: floor,
           max: 200,
           divisions: ((200 - floor) * 2).round(),
-          unit: 'kg goal',
+          unit: l.quizUnitGoalKg,
           format: (v) => v.toStringAsFixed(1),
           onChanged: onWeight,
         ),
@@ -547,8 +618,7 @@ class _GoalWeight extends StatelessWidget {
         // Say the floor out loud. A slider that silently refuses to go lower
         // reads as broken; one that explains itself reads as looking after you.
         Text(
-          "We won't set a goal below ${floor.toStringAsFixed(0)} kg — that's the "
-          'bottom of the healthy range for your height.',
+          l.quizGoalFloor(floor.toStringAsFixed(0)),
           style: AppTypography.meta(color: AppColors.inkMuted),
           textAlign: TextAlign.center,
         ),
@@ -563,7 +633,7 @@ class _GoalWeight extends StatelessWidget {
                 child: _RateChip(
                   accent: accent,
                   label: '${option.toStringAsFixed(2)} kg',
-                  detail: option == 0.5 ? 'Recommended' : 'per week',
+                  detail: option == 0.5 ? l.quizRecommended : l.quizPerWeek,
                   selected: (rate - option).abs() < 0.01,
                   onTap: () => onRate(option),
                 ),
@@ -600,9 +670,7 @@ class _RateChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: selected ? accent : QuizPalette.card,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: selected ? accent : QuizPalette.ink,
-        ),
+        border: Border.all(color: selected ? accent : QuizPalette.ink),
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
@@ -662,35 +730,44 @@ class _Building extends StatelessWidget {
   final VoidCallback onDone;
 
   /// The real intermediate values, in the order they are computed.
-  List<(String, String)> get _stages {
+  List<(String, String)> _stages(AppLocalizations l) {
     final p = profile;
     if (!p.canPersonaliseTargets) {
-      return const [
-        ('Reading your answers', ''),
-        ('Working out your burn', ''),
-        ('Setting your target', ''),
-        ('Splitting the macros', ''),
+      return [
+        (l.quizStageReading, ''),
+        (l.quizStageBurn, ''),
+        (l.quizStageTarget, ''),
+        (l.quizStageMacros, ''),
       ];
     }
     final t = p.targets;
     return [
-      ('Burn at rest', '${TargetCalculator.basalRate(
-        weightKg: p.weightKg!,
-        heightCm: p.heightCm!,
-        age: p.age!,
-        gender: p.gender,
-      ).round()} kcal'),
-      ('With how you move',
-          '${TargetCalculator.maintenance(p).round()} kcal'),
-      ('Your daily target', '${t.calories.round()} kcal'),
-      ('Protein · carbs · fat',
-          '${t.protein.round()} · ${t.carbs.round()} · ${t.fat.round()} g'),
+      (
+        l.quizStageAtRest,
+        '${TargetCalculator.basalRate(weightKg: p.weightKg!, heightCm: p.heightCm!, age: p.age!, gender: p.gender).round()} ${NutritionFormat.kcalUnit}',
+      ),
+      (
+        l.quizStageWithMovement,
+        '${TargetCalculator.maintenance(p).round()} ${NutritionFormat.kcalUnit}',
+      ),
+      (
+        l.quizStageDailyTarget,
+        '${t.calories.round()} ${NutritionFormat.kcalUnit}',
+      ),
+      (
+        l.quizStageMacroSplit,
+        '${t.protein.round()} · ${t.carbs.round()} · '
+            '${NutritionFormat.grams(t.fat.roundToDouble())}',
+      ),
     ];
   }
 
   @override
-  Widget build(BuildContext context) =>
-      QuizBuildStep(accent: accent, stages: _stages, onDone: onDone);
+  Widget build(BuildContext context) => QuizBuildStep(
+    accent: accent,
+    stages: _stages(context.l10n),
+    onDone: onDone,
+  );
 }
 
 /// The payoff: the number the whole quiz was for.
@@ -707,22 +784,17 @@ class _Plan extends StatelessWidget {
 
   /// The tip is chosen by the obstacle they named, and every one of them points
   /// at something the app can actually do.
-  String get _tip => switch (answers.obstacle) {
-        Obstacle.snacking =>
-          'Log the snack before you eat it — that is the one that gets '
-              'forgotten.',
-        Obstacle.portions =>
-          'Use the portion buttons on a scan. An estimate you correct beats '
-              'one you accept.',
-        Obstacle.eatingOut =>
-          'No photo? Describe the meal instead — same result, no camera.',
-        Obstacle.consistency =>
-          'Two meals logged keeps your streak. Missing one does not end it.',
-        null => 'Scan a meal to get started.',
-      };
+  String _tip(AppLocalizations l) => switch (answers.obstacle) {
+    Obstacle.snacking => l.quizTipSnacking,
+    Obstacle.portions => l.quizTipPortions,
+    Obstacle.eatingOut => l.quizTipEatingOut,
+    Obstacle.consistency => l.quizTipConsistency,
+    null => l.quizTipDefault,
+  };
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final targets = profile.targets;
     final goalDate = TargetCalculator.goalDate(profile);
 
@@ -752,12 +824,13 @@ class _Plan extends StatelessWidget {
           curve: Curves.easeOutCubic,
           builder: (context, value, _) => Text(
             NutritionFormat.calories(value),
-            style: AppTypography.authTitle(color: QuizPalette.ink)
-                .copyWith(fontSize: 46),
+            style: AppTypography.authTitle(
+              color: QuizPalette.ink,
+            ).copyWith(fontSize: 46),
           ),
         ),
         Text(
-          'calories a day',
+          l.quizCaloriesADay,
           style: AppTypography.body(color: AppColors.inkMuted),
         ),
         const SizedBox(height: 16),
@@ -766,17 +839,17 @@ class _Plan extends StatelessWidget {
         Row(
           children: [
             _Macro(
-              label: 'Protein',
+              label: l.quizMacroProtein,
               grams: targets.protein,
               colour: AppColors.accentGreen,
             ),
             _Macro(
-              label: 'Carbs',
+              label: l.quizMacroCarbs,
               grams: targets.carbs,
               colour: AppColors.planYellow,
             ),
             _Macro(
-              label: 'Fat',
+              label: l.quizMacroFat,
               grams: targets.fat,
               colour: AppColors.accentOrange,
             ),
@@ -785,8 +858,10 @@ class _Plan extends StatelessWidget {
         const SizedBox(height: 14),
         if (goalDate != null)
           Text(
-            'On track for ${profile.goalWeightKg!.toStringAsFixed(0)} kg by '
-            '${DateFormat('d MMMM y').format(goalDate)}.',
+            l.quizOnTrack(
+              profile.goalWeightKg!.toStringAsFixed(0),
+              DateFormat('d MMMM y').format(goalDate),
+            ),
             style: AppTypography.socialLabel(color: AppColors.inkMuted),
             textAlign: TextAlign.center,
             maxLines: 2,
@@ -805,7 +880,7 @@ class _Plan extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  _tip,
+                  _tip(l),
                   style: AppTypography.socialLabel(color: QuizPalette.ink),
                   maxLines: 3,
                 ),
@@ -815,7 +890,7 @@ class _Plan extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          'An estimate, not medical advice.',
+          l.quizDisclaimer,
           style: AppTypography.divider(color: AppColors.inkMuted),
           textAlign: TextAlign.center,
         ),

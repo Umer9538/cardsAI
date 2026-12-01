@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/design/design_canvas.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/l10n.dart';
 
 /// The five destinations in the floating tab bar.
 enum AppTab {
@@ -18,6 +19,15 @@ enum AppTab {
   /// this is the *only* thing announcing them — without it the whole bottom bar
   /// is five unlabelled buttons.
   final String label;
+
+  /// [label] in the reader's language — what the tab bar actually announces.
+  String spokenLabel(AppLocalizations l10n) => switch (this) {
+    AppTab.home => l10n.navHome,
+    AppTab.analysis => l10n.navAnalysis,
+    AppTab.scan => l10n.navScan,
+    AppTab.diets => l10n.navDiets,
+    AppTab.settings => l10n.navSettings,
+  };
 }
 
 /// Floating tab bar — Figma `Master bottom Menu`.
@@ -97,7 +107,7 @@ class _NavButton extends StatelessWidget {
       // nowhere — the failure `no_dead_controls_test` exists to make
       // impossible.
       enabled: onTap != null,
-      label: tab.label,
+      label: tab.spokenLabel(context.l10n),
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,

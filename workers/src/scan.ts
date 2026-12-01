@@ -2,7 +2,13 @@ import { HttpsError } from "./callable.js";
 import { assertUnderDailyCap, recordSpend } from "./spend.js";
 import type { Env } from "./env.js";
 import { Firestore, documentId, increment, serverTimestamp } from "./firestore.js";
-import { PROMPT_VERSION, SYSTEM_PROMPT, describePrompt, photoPrompt } from "./prompt.js";
+import {
+  PROMPT_VERSION,
+  SYSTEM_PROMPT,
+  describePrompt,
+  photoPrompt,
+  readerLanguage,
+} from "./prompt.js";
 import { freeBucketId, premiumBucketId, quotaPath } from "./quota.js";
 import { MEAL_ANALYSIS_SCHEMA, sanitize, type MealAnalysis } from "./schema.js";
 import { isPremium } from "./subscription.js";
@@ -189,6 +195,8 @@ export interface ScanRequest {
   hint?: string;
   /** Free-text meal description, for the "describe it" fallback. */
   description?: string;
+  /** The app's language (`ur`, `ar`); foods are also named in it. */
+  language?: string;
 }
 
 interface ChatBody {
@@ -230,6 +238,7 @@ export async function analyzeMeal(
   // attack, and 400 characters is far more than the field is for.
   const hint = clampText(data.hint, MAX_TEXT);
   const description = clampText(data.description, MAX_TEXT);
+  const language = readerLanguage(data.language);
 
   if (!isPhoto && !description?.trim()) {
     throw new HttpsError("invalid-argument", "Send either a photo or a description.");
@@ -274,7 +283,7 @@ export async function analyzeMeal(
   try {
     const content = isPhoto
       ? [
-          { type: "text", text: photoPrompt(hint) },
+          { type: "text", text: photoPrompt(hint, language) },
           {
             type: "image_url",
             image_url: {
@@ -285,7 +294,7 @@ export async function analyzeMeal(
             },
           },
         ]
-      : [{ type: "text", text: describePrompt(description!.trim()) }];
+      : [{ type: "text", text: describePrompt(description!.trim(), language) }];
 
     const response = await fetch(`${config.baseUrl}/chat/completions`, {
       method: "POST",

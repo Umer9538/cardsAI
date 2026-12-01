@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:carbsai/core/widget/home_widget_bridge.dart';
 import 'package:carbsai/core/app_config.dart';
 import 'package:carbsai/core/providers/providers.dart';
 import 'package:carbsai/data/local/json_store.dart';
@@ -57,6 +58,7 @@ Future<Widget Function(Widget)> designScopeBuilder() async {
     // already fails softly, but softly and repeatedly, which buries the test
     // output.
     reminderServiceProvider.overrideWithValue(FakeReminderService()),
+    homeWidgetBridgeProvider.overrideWithValue(NoHomeWidgetBridge()),
   ];
   return (child) => ProviderScope(overrides: overrides, child: child);
 }
@@ -66,6 +68,14 @@ Future<void> loadDesignFonts() async {
     final data = File('assets/fonts/SpaceGrotesk-$f.ttf').readAsBytesSync();
     await (FontLoader('SpaceGrotesk')
           ..addFont(Future.value(ByteData.view(data.buffer))))
+        .load();
+    // Urdu and Arabic glyphs, as the app falls back to them — so a render in
+    // those languages measures real Naskh, not the test font's boxes.
+    final arabic = File(
+      'assets/fonts/NotoNaskhArabic-$f.ttf',
+    ).readAsBytesSync();
+    await (FontLoader('NotoNaskhArabic')
+          ..addFont(Future.value(ByteData.view(arabic.buffer))))
         .load();
   }
 }

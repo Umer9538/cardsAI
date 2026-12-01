@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../ads/ads_providers.dart';
 import '../providers/providers.dart';
+import 'device_time_zone.dart';
 import 'notification_category.dart';
+import 'notification_language.dart';
+import 'ramadan.dart';
 import 'reminder_schedule.dart';
 import '../recap/plate_recap.dart';
 
@@ -223,6 +226,16 @@ class MealReminders {
           meals,
           now,
           enabled: NotificationCategory.progressSummary.isOn(settings),
+        ),
+        // Suhoor and iftar in place of the meals, when the person has
+        // switched Ramadan mode on and their time zone has a known city.
+        ramadan: _ref.read(ramadanModeProvider)
+            ? RamadanPlace.forZone(DeviceTimeZone.name)
+            : null,
+        // The app's language, or the phone's when it follows the phone.
+        language: NotificationLanguage.parse(
+          _ref.read(appLanguageProvider).code ??
+              PlatformDispatcher.instance.locale.languageCode,
         ),
       );
     } catch (error) {

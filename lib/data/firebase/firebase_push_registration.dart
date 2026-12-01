@@ -33,6 +33,11 @@ class FirebasePushRegistration extends PushRegistration {
   @override
   set voice(String name) => _voice = name;
 
+  String _language = 'en';
+
+  @override
+  set language(String code) => _language = code;
+
   @override
   Future<void> register({required bool permitted}) async {
     final user = _auth.currentUser;
@@ -72,6 +77,7 @@ class FirebasePushRegistration extends PushRegistration {
             now: DateTime.now(),
             timeZone: DeviceTimeZone.name,
             voice: _voice,
+            language: _language,
           ),
           'lastSeen': FieldValue.serverTimestamp(),
         }),

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/models/models.dart';
+import '../../../../core/nutrition/household_measure.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../auth/presentation/widgets/auth_widgets.dart';
 
 /// Opens the correction sheet for [food] and returns what the user changed.
@@ -26,11 +28,7 @@ Future<ItemEdit?> showItemEditSheet(BuildContext context, FoodItem food) {
 
 /// What the correction sheet hands back.
 class ItemEdit {
-  const ItemEdit({
-    required this.name,
-    required this.nutrition,
-    this.grams,
-  });
+  const ItemEdit({required this.name, required this.nutrition, this.grams});
 
   final String name;
   final Nutrition nutrition;
@@ -65,21 +63,34 @@ class ItemEditSheet extends StatefulWidget {
 }
 
 class _ItemEditSheetState extends State<ItemEditSheet> {
-  late final TextEditingController _name =
-      TextEditingController(text: widget.food.name);
+  /// The name as the reader saw it — "چکن کڑاہی" over an English
+  /// "Chicken karahi". Left as it is, the English goes back, so a food's
+  /// database name is only replaced when someone actually types a new one.
+  late final String _shownName = ContentText.food(
+    widget.food,
+    context.languageCode,
+  );
+
+  late final TextEditingController _name = TextEditingController(
+    text: _shownName,
+  );
   late final TextEditingController _grams = TextEditingController(
     text: widget.food.portionGrams == null
         ? ''
         : _trim(widget.food.portionGrams!),
   );
-  late final TextEditingController _calories =
-      TextEditingController(text: _trim(widget.food.nutrition.calories));
-  late final TextEditingController _protein =
-      TextEditingController(text: _trim(widget.food.nutrition.protein));
-  late final TextEditingController _carbs =
-      TextEditingController(text: _trim(widget.food.nutrition.carbs));
-  late final TextEditingController _fat =
-      TextEditingController(text: _trim(widget.food.nutrition.fat));
+  late final TextEditingController _calories = TextEditingController(
+    text: _trim(widget.food.nutrition.calories),
+  );
+  late final TextEditingController _protein = TextEditingController(
+    text: _trim(widget.food.nutrition.protein),
+  );
+  late final TextEditingController _carbs = TextEditingController(
+    text: _trim(widget.food.nutrition.carbs),
+  );
+  late final TextEditingController _fat = TextEditingController(
+    text: _trim(widget.food.nutrition.fat),
+  );
 
   /// The figures the sheet opened with, and the weight they belong to. Grams
   /// rescale from here rather than from the current field values, so nudging
@@ -88,6 +99,11 @@ class _ItemEditSheetState extends State<ItemEditSheet> {
   late final Nutrition _baseline = widget.food.nutrition;
   late final String _baselineName = widget.food.name;
   late final double? _baselineGrams = widget.food.portionGrams;
+
+  /// Household measures for this food — rotis, katoris, plates — if any.
+  late final List<HouseholdMeasure> _measures = HouseholdMeasure.forFood(
+    widget.food.name,
+  );
 
   /// Macro fields the user has typed into. Rescaling leaves these alone.
   final Set<String> _pinned = {};
@@ -147,7 +163,11 @@ class _ItemEditSheetState extends State<ItemEditSheet> {
       ItemEdit(
         // Trimmed, and never empty — a blank name reached the diary from the
         // scan result path, which did not guard it the way the meal sheet did.
-        name: _name.text.trim().isEmpty ? _baselineName : _name.text.trim(),
+        name: switch (_name.text.trim()) {
+          '' => _baselineName,
+          final typed when typed == _shownName => _baselineName,
+          final typed => typed,
+        },
         grams: grams != null && grams > 0 ? grams : null,
         // Fibre and sugar are carried through untouched: the sheet does not
         // offer them, so it must not silently zero them.
@@ -196,29 +216,51 @@ class _ItemEditSheetState extends State<ItemEditSheet> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                Text('Fix this item', style: AppTypography.cardHeading()),
+                Text(
+                  context.l10n.editTitle,
+                  style: AppTypography.cardHeading(),
+                ),
                 const SizedBox(height: 4),
                 Text(
-                  'Change anything the scan got wrong. Nothing here is '
-                  'guesswork once you have edited it.',
+                  context.l10n.editSubtitle,
                   style: AppTypography.meta(color: AppColors.placeholder),
                 ),
                 const SizedBox(height: 18),
-                SheetField(label: 'Food', controller: _name),
+                SheetField(label: context.l10n.editFood, controller: _name),
                 const SizedBox(height: 14),
                 SheetField(
-                  label: 'Weight (g)',
+                  label: context.l10n.editWeight,
                   controller: _grams,
                   numeric: true,
                   hint: widget.food.portionDescription.isEmpty
-                      ? 'Optional'
-                      : widget.food.portionDescription,
+                      ? context.l10n.editOptional
+                      : ContentText.portion(widget.food, context.languageCode),
                   onChanged: _onGramsChanged,
                 ),
+                // Rotis, katoris, plates: the units the food is counted in.
+                if ((_baselineGrams ?? 0) > 0 && _measures.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final m in _measures)
+                        _MeasureChip(
+                          measure: m,
+                          selected:
+                              double.tryParse(_grams.text.trim()) == m.grams,
+                          onTap: () {
+                            _grams.text = _trim(m.grams);
+                            _onGramsChanged(_grams.text);
+                          },
+                        ),
+                    ],
+                  ),
+                ],
                 if ((_baselineGrams ?? 0) > 0) ...[
                   const SizedBox(height: 6),
                   Text(
-                    'Changing the weight rescales the numbers below.',
+                    context.l10n.editRescaleNote,
                     style: AppTypography.meta(color: AppColors.textSecondary),
                   ),
                 ],
@@ -227,7 +269,7 @@ class _ItemEditSheetState extends State<ItemEditSheet> {
                   children: [
                     Expanded(
                       child: SheetField(
-                        label: 'Calories',
+                        label: context.l10n.editCalories,
                         controller: _calories,
                         numeric: true,
                         onChanged: (_) => _pinned.add('calories'),
@@ -236,7 +278,7 @@ class _ItemEditSheetState extends State<ItemEditSheet> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: SheetField(
-                        label: 'Protein (g)',
+                        label: context.l10n.editProtein,
                         controller: _protein,
                         numeric: true,
                         onChanged: (_) => _pinned.add('protein'),
@@ -249,7 +291,7 @@ class _ItemEditSheetState extends State<ItemEditSheet> {
                   children: [
                     Expanded(
                       child: SheetField(
-                        label: 'Carbs (g)',
+                        label: context.l10n.editCarbs,
                         controller: _carbs,
                         numeric: true,
                         onChanged: (_) => _pinned.add('carbs'),
@@ -258,7 +300,7 @@ class _ItemEditSheetState extends State<ItemEditSheet> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: SheetField(
-                        label: 'Fat (g)',
+                        label: context.l10n.editFat,
                         controller: _fat,
                         numeric: true,
                         onChanged: (_) => _pinned.add('fat'),
@@ -273,7 +315,7 @@ class _ItemEditSheetState extends State<ItemEditSheet> {
                       child: SizedBox(
                         height: 50,
                         child: GhostButton(
-                          label: 'Cancel',
+                          label: context.l10n.cancel,
                           onPressed: () => Navigator.of(context).pop(),
                         ),
                       ),
@@ -282,7 +324,10 @@ class _ItemEditSheetState extends State<ItemEditSheet> {
                     Expanded(
                       child: SizedBox(
                         height: 50,
-                        child: PrimaryButton(label: 'Save', onPressed: _save),
+                        child: PrimaryButton(
+                          label: context.l10n.save,
+                          onPressed: _save,
+                        ),
                       ),
                     ),
                   ],
@@ -378,6 +423,54 @@ class GhostButton extends StatelessWidget {
           border: Border.all(color: AppColors.outline),
         ),
         child: Text(label, style: AppTypography.buttonLabel()),
+      ),
+    );
+  }
+}
+
+/// One household measure: "2 roti", with the weight it stands for beneath.
+class _MeasureChip extends StatelessWidget {
+  const _MeasureChip({
+    required this.measure,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final HouseholdMeasure measure;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: context.l10n.editMeasureSemantics(
+        ContentText.measure(measure.label, context.languageCode),
+        measure.grams.round(),
+      ),
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 36),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primary : null,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: selected ? AppColors.primary : AppColors.outline,
+            ),
+          ),
+          child: Text(
+            '${ContentText.measure(measure.label, context.languageCode)} · '
+            '${context.languageCode == 'en' ? '${measure.grams.round()} g' : NutritionFormat.grams(measure.grams.roundToDouble())}',
+            style: AppTypography.meta(
+              color: selected ? AppColors.white : AppColors.textSecondary,
+            ),
+          ),
+        ),
       ),
     );
   }

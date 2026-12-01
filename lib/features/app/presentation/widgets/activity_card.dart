@@ -5,6 +5,7 @@ import '../../../../core/models/models.dart';
 import '../../../../core/providers/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../l10n/l10n.dart';
 import 'activity_sheet.dart';
 
 /// Activity, on Home.
@@ -72,11 +73,14 @@ class ActivityCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(
-                  child: Text('Activity', style: AppTypography.cardHeading()),
+                  child: Text(
+                    context.l10n.activityTitle,
+                    style: AppTypography.cardHeading(),
+                  ),
                 ),
                 if (!log.isEmpty)
                   Text(
-                    '${log.minutes} min · ${log.kcal.round()} kcal',
+                    context.l10n.activityTotal(log.minutes, log.kcal.round()),
                     style: AppTypography.meta(color: AppColors.placeholder),
                   ),
               ],
@@ -84,12 +88,12 @@ class ActivityCard extends ConsumerWidget {
             const SizedBox(height: 12),
             if (failed)
               Text(
-                "Today's activity could not be loaded.",
+                context.l10n.activityLoadFailed,
                 style: AppTypography.meta(color: AppColors.error),
               )
             else if (log.isEmpty)
               Text(
-                'Nothing logged today.',
+                context.l10n.activityEmpty,
                 style: AppTypography.meta(color: AppColors.placeholder),
               )
             else
@@ -116,9 +120,11 @@ class _ActivityRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: interactive,
-      label:
-          '${entry.name}, ${entry.minutes} minutes, '
-          '${entry.kcal.round()} kilocalories',
+      label: context.l10n.activityRowSpoken(
+        context.content(entry.name),
+        entry.minutes,
+        entry.kcal.round(),
+      ),
       // Declared here, not only on the child: `excludeSemantics` drops the
       // child's own tap action, so without this the control announced itself
       // as a button that a screen reader then could not activate.
@@ -136,16 +142,21 @@ class _ActivityRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 36),
           child: Row(
             children: [
-              Expanded(child: Text(entry.name, style: AppTypography.body())),
+              Expanded(
+                child: Text(
+                  context.content(entry.name),
+                  style: AppTypography.body(),
+                ),
+              ),
               Text(
-                '${entry.minutes} min',
+                context.l10n.activityMinutes(entry.minutes),
                 style: AppTypography.meta(color: AppColors.placeholder),
               ),
               const SizedBox(width: 12),
               SizedBox(
                 width: 68,
                 child: Text(
-                  '${entry.kcal.round()} kcal',
+                  '${entry.kcal.round()} ${NutritionFormat.kcalUnit}',
                   textAlign: TextAlign.end,
                   style: AppTypography.meta(color: AppColors.accentBlue),
                 ),
@@ -167,7 +178,7 @@ class _AddButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Log activity',
+      label: context.l10n.activityLog,
       // Declared here, not only on the child: `excludeSemantics` drops the
       // child's own tap action, so without this the control announced itself
       // as a button that a screen reader then could not activate.
@@ -183,7 +194,10 @@ class _AddButton extends StatelessWidget {
             height: 40,
             width: double.infinity,
             child: Center(
-              child: Text('Log activity', style: AppTypography.meta()),
+              child: Text(
+                context.l10n.activityLog,
+                style: AppTypography.meta(),
+              ),
             ),
           ),
         ),

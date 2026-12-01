@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/design/design_canvas.dart';
+import '../../../core/models/nutrition_format.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
 import '../../auth/presentation/widgets/auth_widgets.dart';
 
 /// How it works — a twelve-second demonstration of the scan loop, shown once
@@ -108,11 +110,11 @@ class _HowItWorksScreenState extends State<HowItWorksScreen>
 
   // The four steps and where each begins on the 0–1 timeline.
   static const List<double> _starts = [0, 0.22, 0.50, 0.78];
-  static const List<(String, String)> _copy = [
-    ('Snap your plate', 'Or describe it in words. Both work.'),
-    ('CarbsAI reads it', 'It finds each food and estimates the portion.'),
-    ('Every item, with its numbers', 'Calories and macros, food by food.'),
-    ('Wrong? Fix it in one tap', 'Correcting an estimate is always free.'),
+  static List<(String, String)> _copy(AppLocalizations l) => [
+    (l.onboardingDemoStep1Title, l.onboardingDemoStep1Body),
+    (l.onboardingDemoStep2Title, l.onboardingDemoStep2Body),
+    (l.onboardingDemoStep3Title, l.onboardingDemoStep3Body),
+    (l.onboardingDemoStep4Title, l.onboardingDemoStep4Body),
   ];
 
   int _stepAt(double t) {
@@ -208,14 +210,14 @@ class _HowItWorksScreenState extends State<HowItWorksScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _copy[step].$1,
+                  _copy(context.l10n)[step].$1,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.onboardingTitle(color: AppColors.white),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  _copy[step].$2,
+                  _copy(context.l10n)[step].$2,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.body(color: AppColors.placeholder),
@@ -284,7 +286,7 @@ class _HowItWorksScreenState extends State<HowItWorksScreen>
                           vertical: 5,
                         ),
                         child: Text(
-                          'Example meal',
+                          context.l10n.onboardingDemoExampleMeal,
                           style: AppTypography.divider(color: AppColors.white),
                         ),
                       ),
@@ -320,14 +322,14 @@ class _HowItWorksScreenState extends State<HowItWorksScreen>
                       children: [
                         Expanded(
                           child: Text(
-                            'Estimated total',
+                            context.l10n.onboardingDemoEstimatedTotal,
                             style: AppTypography.socialLabel(
                               color: AppColors.placeholder,
                             ),
                           ),
                         ),
                         Text(
-                          '$total kcal',
+                          '$total ${NutritionFormat.kcalUnit}',
                           style: AppTypography.sectionTitle(
                             color: AppColors.white,
                           ),
@@ -367,7 +369,7 @@ class _HowItWorksScreenState extends State<HowItWorksScreen>
           width: g.button.width,
           height: 50,
           child: PrimaryButton(
-            label: 'Get Started',
+            label: context.l10n.onboardingGetStarted,
             onPressed: widget.onFinished,
           ),
         ),
@@ -404,7 +406,7 @@ class _FoodRow extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                name,
+                context.content(name),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.socialLabel(color: AppColors.white),
@@ -429,7 +431,7 @@ class _FoodRow extends StatelessWidget {
             SizedBox(
               width: 76,
               child: Text(
-                '$kcal kcal',
+                '$kcal ${NutritionFormat.kcalUnit}',
                 textAlign: TextAlign.right,
                 maxLines: 1,
                 style: AppTypography.socialLabel(color: AppColors.white),

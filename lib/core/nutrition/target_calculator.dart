@@ -88,6 +88,29 @@ abstract final class TargetCalculator {
   /// by every scan and rendered nowhere.
   static const double fibrePer1000Kcal = 14;
 
+  /// The age below which nobody gets a deficit or a surplus.
+  static const int adultAge = 18;
+
+  /// Under [adultAge]: the target is maintenance whatever the goal, and no
+  /// goal date is drawn.
+  ///
+  /// A teenager is still growing, the BMI floor under the goal weight is an
+  /// adult measure, and the research on young users of calorie trackers is
+  /// that restriction is where they come to harm — the Body Image review of
+  /// 38 studies (2024) asks developers to protect adolescents specifically.
+  /// The UK Online Safety Act and Google Play's health-app policy both name
+  /// eating-disorder content aimed at children. So under 18 the app counts
+  /// food and does not set a weight-loss number, and says so in the quiz.
+  /// The Worker's `targetsFor` and `purposeFor` follow the same rule.
+  static bool isMinor(UserProfile profile) {
+    final age = profile.age;
+    return age != null && age < adultAge;
+  }
+
+  /// The goal the arithmetic uses: the person's own, or maintenance under 18.
+  static WeightGoal? goalFor(UserProfile profile) =>
+      isMinor(profile) ? WeightGoal.maintain : profile.goal;
+
   /// Basal metabolic rate, kcal/day.
   ///
   /// The constant is the only place sex enters the equation: +5 for male, -161
@@ -136,7 +159,7 @@ abstract final class TargetCalculator {
     // energy, spread over seven days.
     final dailyChange = (profile.weeklyRateKg.abs() * kcalPerKg) / 7;
 
-    var calories = switch (profile.goal!) {
+    var calories = switch (goalFor(profile)!) {
       WeightGoal.lose => tdee - math.min(dailyChange, tdee * maxDeficitFraction),
       WeightGoal.gain => tdee + dailyChange,
       WeightGoal.maintain => tdee,
@@ -170,6 +193,8 @@ abstract final class TargetCalculator {
   /// Shown on the plan screen. It is arithmetic, not a promise, and the copy
   /// around it says so.
   static DateTime? goalDate(UserProfile profile, {DateTime? from}) {
+    // No date on a growing body's weight; see [isMinor].
+    if (isMinor(profile)) return null;
     final goal = profile.goal;
     final target = profile.goalWeightKg;
     final weight = profile.weightKg;

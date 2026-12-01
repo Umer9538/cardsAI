@@ -12,8 +12,10 @@ import '../../../core/providers/providers.dart';
 import '../../../core/repositories/repositories.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
 import '../../onboarding/presentation/widgets/quiz_build_step.dart';
 import '../../onboarding/presentation/widgets/quiz_controls.dart';
+import 'widgets/diet_labels.dart';
 import 'widgets/taste_widgets.dart';
 
 enum _Kind { gridA, gridB, pair, avoid, cookTime, notes, building }
@@ -68,14 +70,17 @@ class TasteQuizScreen extends ConsumerStatefulWidget {
   @visibleForTesting
   static List<String> get debugTitles => [
     for (final s in _TasteQuizScreenState._steps)
-      _TasteQuizScreenState._titleFor(s),
+      _TasteQuizScreenState._titleFor(s, _english),
   ];
 
   @visibleForTesting
   static List<String> get debugSubtitles => [
     for (final s in _TasteQuizScreenState._steps)
-      _TasteQuizScreenState._subtitleFor(s.kind),
+      _TasteQuizScreenState._subtitleFor(s.kind, _english),
   ];
+
+  static AppLocalizations get _english =>
+      lookupAppLocalizations(const Locale('en'));
 
   @override
   ConsumerState<TasteQuizScreen> createState() => _TasteQuizScreenState();
@@ -306,7 +311,7 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
       plan = await planner.generate(taste: profile);
     } on RepositoryException catch (e) {
       if (!mounted || attempt != _attempt) return;
-      setState(() => _error = e.message);
+      setState(() => _error = context.content(e.message));
       return;
     } catch (error, stack) {
       // Anything the repository did not translate. The message below is the
@@ -316,9 +321,7 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
       // being broken.
       debugPrint('plan generation failed: $error\n$stack');
       if (!mounted || attempt != _attempt) return;
-      setState(
-        () => _error = 'The plan could not be built. Try again in a moment.',
-      );
+      setState(() => _error = context.l10n.tasteBuildFailed);
       return;
     } finally {
       _generating = false;
@@ -365,12 +368,10 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
       _maybeFinish();
     } on RepositoryException catch (e) {
       if (!mounted || attempt != _attempt) return;
-      setState(() => _error = e.message);
+      setState(() => _error = context.content(e.message));
     } catch (_) {
       if (!mounted || attempt != _attempt) return;
-      setState(
-        () => _error = 'The plan was built but could not be saved. Try again.',
-      );
+      setState(() => _error = context.l10n.tasteSaveFailed);
     }
   }
 
@@ -458,13 +459,13 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
               Positioned(
                 left: 20,
                 top: wide ? 65 : (short ? 60 : 96),
-                child: QuizTextButton(label: 'Back', onTap: _back),
+                child: QuizTextButton(label: context.l10n.back, onTap: _back),
               ),
             if (!isBuilding)
               Positioned(
                 right: 20,
                 top: wide ? 65 : (short ? 60 : 96),
-                child: QuizTextButton(label: 'Skip', onTap: _skip),
+                child: QuizTextButton(label: context.l10n.skip, onTap: _skip),
               ),
             Positioned(
               left: 20,
@@ -540,7 +541,9 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
                 width: 388,
                 height: 58,
                 child: StickerButton(
-                  label: isNotes ? 'Build my plan' : 'Next',
+                  label: isNotes
+                      ? context.l10n.tasteBuildMyPlan
+                      : context.l10n.tasteNext,
                   accent: _accent,
                   onPressed: _advance,
                 ),
@@ -551,36 +554,37 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
     );
   }
 
-  String get _title => _titleFor(_step);
-  String get _subtitle => _subtitleFor(_step.kind);
+  String get _title => _titleFor(_step, context.l10n);
+  String get _subtitle => _subtitleFor(_step.kind, context.l10n);
 
-  static String _titleFor(_Step step) => switch (step) {
-    (kind: _Kind.gridA, axis: _) => 'Tap what looks good',
-    (kind: _Kind.gridB, axis: _) => 'And these?',
-    (kind: _Kind.pair, axis: TasteAxis.spice) => 'Heat, or not?',
-    (kind: _Kind.pair, axis: TasteAxis.starch) => 'Rice, or bread?',
-    (kind: _Kind.pair, axis: TasteAxis.protein) => 'Meat, or plants?',
-    (kind: _Kind.pair, axis: TasteAxis.breakfast) => 'Big breakfast, or light?',
-    (kind: _Kind.pair, axis: _) => 'Cook it, or build it?',
-    (kind: _Kind.avoid, axis: _) => 'Anything to leave out?',
-    (kind: _Kind.cookTime, axis: _) => 'How much time to cook?',
-    (kind: _Kind.notes, axis: _) => 'Anything else?',
-    (kind: _Kind.building, axis: _) => 'Building your plan',
+  static String _titleFor(_Step step, AppLocalizations l10n) => switch (step) {
+    (kind: _Kind.gridA, axis: _) => l10n.tasteTitleGridA,
+    (kind: _Kind.gridB, axis: _) => l10n.tasteTitleGridB,
+    (kind: _Kind.pair, axis: TasteAxis.spice) => l10n.tasteTitleSpice,
+    (kind: _Kind.pair, axis: TasteAxis.starch) => l10n.tasteTitleStarch,
+    (kind: _Kind.pair, axis: TasteAxis.protein) => l10n.tasteTitleProtein,
+    (kind: _Kind.pair, axis: TasteAxis.breakfast) => l10n.tasteTitleBreakfast,
+    (kind: _Kind.pair, axis: _) => l10n.tasteTitlePrep,
+    (kind: _Kind.avoid, axis: _) => l10n.tasteTitleAvoid,
+    (kind: _Kind.cookTime, axis: _) => l10n.tasteTitleCookTime,
+    (kind: _Kind.notes, axis: _) => l10n.tasteTitleNotes,
+    (kind: _Kind.building, axis: _) => l10n.tasteTitleBuilding,
   };
 
   /// One line each, at the text-scale ceiling. The box under the title is
   /// 50 tall and two lines of body at 1.15x need 57.5, so a subtitle that
   /// wraps loses its second line to the clip. `taste_quiz_copy_test` lays
   /// every one of these out and fails on the first that wraps.
-  static String _subtitleFor(_Kind kind) => switch (kind) {
-    _Kind.gridA => 'Tap as many as you like.',
-    _Kind.gridB => 'A different corner of the map.',
-    _Kind.pair => "Tap the one you'd rather eat.",
-    _Kind.avoid => 'The plan will never include these.',
-    _Kind.cookTime => 'On a normal weekday.',
-    _Kind.notes => 'Optional. What the pictures miss.',
-    _Kind.building => 'From your taste, to your targets.',
-  };
+  static String _subtitleFor(_Kind kind, AppLocalizations l10n) =>
+      switch (kind) {
+        _Kind.gridA => l10n.tasteSubGridA,
+        _Kind.gridB => l10n.tasteSubGridB,
+        _Kind.pair => l10n.tasteSubPair,
+        _Kind.avoid => l10n.tasteSubAvoid,
+        _Kind.cookTime => l10n.tasteSubCookTime,
+        _Kind.notes => l10n.tasteSubNotes,
+        _Kind.building => l10n.tasteSubBuilding,
+      };
 
   Widget _body() {
     final step = _step;
@@ -606,7 +610,14 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
       _Kind.cookTime => QuizOptions<CookTime>(
         accent: _accent,
         value: _profile.cookTime,
-        options: [for (final t in CookTime.values) (t, t.label, t.detail)],
+        options: [
+          for (final t in CookTime.values)
+            (
+              t,
+              DietLabels.cookTime(context.l10n, t),
+              DietLabels.cookTimeDetail(context.l10n, t),
+            ),
+        ],
         onChanged: (v) => _set(_profile.copyWith(cookTime: v)),
       ),
       _Kind.notes => _Notes(
@@ -627,7 +638,10 @@ class _TasteQuizScreenState extends ConsumerState<TasteQuizScreen> {
                 accent: _accent,
                 profile: _profile,
                 calories: ref.read(targetsProvider).calories,
-                purpose: ref.read(planPurposeProvider)?.label,
+                purpose: switch (ref.read(planPurposeProvider)) {
+                  final p? => DietLabels.purpose(context.l10n, p),
+                  null => null,
+                },
                 waiting: _animationDone && _saved == null,
                 onDone: _onAnimationDone,
               ),
@@ -711,7 +725,7 @@ class _Pair extends StatelessWidget {
         // Room for the tiles' shadow before the button.
         const SizedBox(height: 22),
         NeitherButton(
-          label: axis.neitherLabel,
+          label: DietLabels.neither(context.l10n, axis),
           pressed: neitherPressed,
           onTap: onNeither,
         ),
@@ -738,7 +752,8 @@ class _OrBadge extends StatelessWidget {
         ],
       ),
       child: Text(
-        'or',
+        context.l10n.tasteOr,
+        maxLines: 1,
         style: AppTypography.meta(
           color: QuizPalette.ink,
         ).copyWith(fontWeight: FontWeight.w700),
@@ -768,14 +783,14 @@ class _AvoidChips extends StatelessWidget {
       runSpacing: 14,
       children: [
         TasteChip(
-          label: 'Nothing',
+          label: context.l10n.tasteNothing,
           accent: accent,
           selected: avoid.isEmpty,
           onTap: () => onChanged(const {}),
         ),
         for (final a in Avoidance.values)
           TasteChip(
-            label: a.label,
+            label: DietLabels.avoidance(context.l10n, a),
             accent: accent,
             selected: avoid.contains(a),
             onTap: () {
@@ -831,7 +846,7 @@ class _Notes extends StatelessWidget {
               // The ceiling is enforced, not advertised: a "0/400" under an
               // optional box makes it read as a form.
               counterText: '',
-              hintText: 'e.g. no mushrooms · love Thai · big dinners',
+              hintText: context.l10n.tasteNotesHint,
               hintStyle: AppTypography.body(
                 color: AppColors.inkMuted.withValues(alpha: 0.45),
               ),
@@ -842,7 +857,7 @@ class _Notes extends StatelessWidget {
         Text(
           // Said before they wait, not after. The model writes the plan; the
           // numbers it is hitting are the app's own.
-          'Written for your targets. It is a suggestion, not medical advice.',
+          context.l10n.tasteNotesDisclaimer,
           style: AppTypography.meta(color: AppColors.inkMuted),
           textAlign: TextAlign.center,
           maxLines: 2,
@@ -882,18 +897,34 @@ class _Building extends StatelessWidget {
   final bool waiting;
   final VoidCallback onDone;
 
-  List<(String, String)> get _stages {
-    final cuisines = profile.cuisines.take(2).map((c) => c.label).join(' & ');
-    final avoid = profile.avoid.map((a) => a.label).join(', ');
+  List<(String, String)> _stages(AppLocalizations l10n) {
+    final cuisines = profile.cuisines
+        .take(2)
+        .map((c) => DietLabels.cuisine(l10n, c))
+        .join(' & ');
+    final avoid = profile.avoid
+        .map((a) => DietLabels.avoidance(l10n, a))
+        .join(', ');
+    final cookTime = profile.cookTime;
     return [
-      ('Reading your taste', cuisines.isEmpty ? 'Open to anything' : cuisines),
-      ('Leaving out', avoid.isEmpty ? 'Nothing' : avoid),
-      ('Fitting your time', profile.cookTime?.label ?? 'No limit'),
+      (
+        l10n.tasteStageTaste,
+        cuisines.isEmpty ? l10n.tasteOpenToAnything : cuisines,
+      ),
+      (l10n.tasteStageLeavingOut, avoid.isEmpty ? l10n.tasteNothing : avoid),
+      (
+        l10n.tasteStageTime,
+        cookTime == null
+            ? l10n.tasteNoLimit
+            : DietLabels.cookTime(l10n, cookTime),
+      ),
       // "For weight loss — 1700 kcal": the label lower-cased mid-sentence,
       // since "For Weight loss" reads as a heading that lost its line break.
       (
-        purpose == null ? 'Adding up to' : 'For ${purpose!.toLowerCase()}',
-        '${calories.round()} kcal',
+        purpose == null
+            ? l10n.tasteStageAddingUp
+            : l10n.tasteStageFor(purpose!.toLowerCase()),
+        '${calories.round()} ${NutritionFormat.kcalUnit}',
       ),
     ];
   }
@@ -905,7 +936,7 @@ class _Building extends StatelessWidget {
       children: [
         QuizBuildStep(
           accent: accent,
-          stages: _stages,
+          stages: _stages(context.l10n),
           onDone: onDone,
           // Four seconds, one line a second: the inputs are read out at a pace
           // that can be read, and the call underneath is well past that.
@@ -918,8 +949,8 @@ class _Building extends StatelessWidget {
           waiting: waiting,
           // Saying how long it usually takes is the one thing that makes a
           // wait feel shorter without lying about progress.
-          waitingCaption: 'Writing your day — usually 15 to 20 seconds.',
-          waitingLongCaption: 'Taking longer than usual. Still working.',
+          waitingCaption: context.l10n.tasteWaiting,
+          waitingLongCaption: context.l10n.tasteWaitingLong,
         ),
       ],
     );
@@ -973,9 +1004,13 @@ class _ErrorCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 26),
-        StickerButton(label: 'Try again', accent: accent, onPressed: onRetry),
+        StickerButton(
+          label: context.l10n.tryAgain,
+          accent: accent,
+          onPressed: onRetry,
+        ),
         const SizedBox(height: 12),
-        QuizTextButton(label: 'Back', onTap: onBack),
+        QuizTextButton(label: context.l10n.back, onTap: onBack),
       ],
     );
   }

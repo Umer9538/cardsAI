@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:health/health.dart';
 
 import '../models/meal.dart';
+import 'glucose.dart';
 import 'health_ledger.dart';
 import 'health_records.dart';
 
@@ -59,6 +60,16 @@ abstract interface class HealthService {
 
   /// Opens the Play listing for Health Connect. Does nothing on iOS.
   Future<void> promptInstall();
+
+  /// Asks to **read blood glucose** — the one thing this app reads, and only
+  /// when someone turns on "Glucose after meals". A separate sheet from the
+  /// write permissions above, so turning on the diary sync never asks for it.
+  Future<bool> requestGlucose();
+
+  /// Glucose readings between [from] and [to], in mg/dL, oldest first.
+  /// Empty when there are none or reading is not permitted — iOS does not
+  /// say which, by design.
+  Future<List<GlucoseReading>> glucoseBetween(DateTime from, DateTime to);
 }
 
 /// A service that does nothing, successfully.
@@ -87,6 +98,13 @@ class NoHealthService implements HealthService {
 
   @override
   Future<void> promptInstall() async {}
+
+  @override
+  Future<bool> requestGlucose() async => false;
+
+  @override
+  Future<List<GlucoseReading>> glucoseBetween(DateTime from, DateTime to) async =>
+      const [];
 }
 
 /// The real one, over the `health` plugin.
@@ -336,4 +354,47 @@ class PlatformHealthService implements HealthService {
         WorkoutKind.housework => HealthWorkoutActivityType.OTHER,
         WorkoutKind.other => HealthWorkoutActivityType.OTHER,
       };
+
+  @override
+  Future<bool> requestGlucose() async {
+    try {
+      await _configure();
+      return await _health.requestAuthorization(
+        const [HealthDataType.BLOOD_GLUCOSE],
+        permissions: const [HealthDataAccess.READ],
+      );
+    } catch (error) {
+      debugPrint('health: glucose authorization failed — $error');
+      return false;
+    }
+  }
+
+  @override
+  Future<List<GlucoseReading>> glucoseBetween(DateTime from, DateTime to) async {
+    try {
+      await _configure();
+      final points = await _health.getHealthDataFromTypes(
+        types: const [HealthDataType.BLOOD_GLUCOSE],
+        preferredUnits: const {
+          HealthDataType.BLOOD_GLUCOSE: HealthDataUnit.MILLIGRAM_PER_DECILITER,
+        },
+        startTime: from,
+        endTime: to,
+      );
+      final readings = <GlucoseReading>[
+        for (final p in points)
+          if (p.value case NumericHealthValue(:final numericValue))
+            GlucoseReading(
+              p.dateFrom,
+              p.unit == HealthDataUnit.MILLIMOLES_PER_LITER
+                  ? numericValue * 18.0182
+                  : numericValue.toDouble(),
+            ),
+      ]..sort((a, b) => a.at.compareTo(b.at));
+      return readings;
+    } catch (error) {
+      debugPrint('health: glucose read failed — $error');
+      return const [];
+    }
+  }
 }

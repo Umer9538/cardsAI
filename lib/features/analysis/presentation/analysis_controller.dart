@@ -1,9 +1,12 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/models/models.dart';
 import '../../../core/providers/providers.dart';
+import '../../../l10n/l10n.dart';
 
 /// The three tabs on the Analysis screen.
 enum AnalysisPeriod {
@@ -12,8 +15,18 @@ enum AnalysisPeriod {
   monthly('Monthly');
 
   const AnalysisPeriod(this.label);
+
+  /// English, for logs and tests; the tab shows [labelIn].
   final String label;
+
+  String labelIn(AppLocalizations l10n) => switch (this) {
+    AnalysisPeriod.daily => l10n.analysisPeriodDaily,
+    AnalysisPeriod.weekly => l10n.analysisPeriodWeekly,
+    AnalysisPeriod.monthly => l10n.analysisPeriodMonthly,
+  };
 }
+
+AppLocalizations get _english => lookupAppLocalizations(const Locale('en'));
 
 /// One plotted point: a bucket of days and what was eaten across them.
 @immutable
@@ -108,21 +121,20 @@ class AnalysisSummary {
   bool get isEmpty => loggedDays == 0;
 
   /// Share of the window's days that carried two or more eating occasions.
-  double get consistency =>
-      windowDays == 0 ? 0 : daysLoggedTwice / windowDays;
+  double get consistency => windowDays == 0 ? 0 : daysLoggedTwice / windowDays;
 
   /// The plain read on consistency. Descriptive, never scolding — this is the
   /// number most likely to be low, and a tracker that tells people off for
   /// missing days is the tracker they delete.
-  String get consistencyInsight {
+  String get consistencyInsight => consistencyInsightIn(_english);
+
+  /// [consistencyInsight] in the reader's language.
+  String consistencyInsightIn(AppLocalizations l10n) {
     if (windowDays == 0) return '';
-    if (daysLoggedTwice == 0) return 'No days with a full picture yet.';
-    if (consistency >= 0.75) {
-      return 'Most days have a full picture. That is what makes the numbers '
-          'worth reading.';
-    }
-    if (consistency >= 0.4) return 'A good half of the window is covered.';
-    return 'Most days are missing meals, so the averages above run low.';
+    if (daysLoggedTwice == 0) return l10n.analysisConsistencyNone;
+    if (consistency >= 0.75) return l10n.analysisConsistencyMost;
+    if (consistency >= 0.4) return l10n.analysisConsistencyHalf;
+    return l10n.analysisConsistencyLow;
   }
 
   /// Energy split across meals, largest first, ignoring empty slots.
@@ -132,11 +144,7 @@ class AnalysisSummary {
     final rows = [
       for (final entry in bySlot.entries)
         if (entry.value > 0)
-          (
-            slot: entry.key,
-            calories: entry.value,
-            share: entry.value / energy,
-          ),
+          (slot: entry.key, calories: entry.value, share: entry.value / energy),
     ]..sort((a, b) => b.calories.compareTo(a.calories));
     return rows;
   }
@@ -148,11 +156,7 @@ class AnalysisSummary {
     final rows = [
       for (final entry in bySource.entries)
         if (entry.value > 0)
-          (
-            source: entry.key,
-            count: entry.value,
-            share: entry.value / total,
-          ),
+          (source: entry.key, count: entry.value, share: entry.value / total),
     ]..sort((a, b) => b.count.compareTo(a.count));
     return rows;
   }
@@ -180,7 +184,11 @@ class AnalysisSummary {
     final protein = total.protein * 4;
     final energy = fat + carbs + protein;
     if (energy <= 0) return (fat: 0, carbs: 0, protein: 0);
-    return (fat: fat / energy, carbs: carbs / energy, protein: protein / energy);
+    return (
+      fat: fat / energy,
+      carbs: carbs / energy,
+      protein: protein / energy,
+    );
   }
 
   /// How far a share may sit from its target before it is worth mentioning.
@@ -200,32 +208,44 @@ class AnalysisSummary {
   /// against an 18% target, was congratulated for being close to a plan it
   /// missed by eighteen points. A summary that says everything is fine
   /// whenever it has no rule for what went wrong is worse than no summary.
-  String get macroInsight {
-    if (isEmpty) return 'Log a few meals to see your split.';
+  String get macroInsight => macroInsightIn(_english);
+
+  /// [macroInsight] in the reader's language.
+  String macroInsightIn(AppLocalizations l10n) {
+    if (isEmpty) return l10n.analysisMacroEmpty;
 
     final share = macroShare;
     final targetEnergy =
         targets.protein * 4 + targets.carbs * 4 + targets.fat * 9;
-    if (targetEnergy <= 0) return 'Your macro split across this period.';
+    if (targetEnergy <= 0) return l10n.analysisMacroSplit;
 
     // Signed gaps, in percentage points of energy.
     final gaps = <({String noun, double gap})>[
-      (noun: 'protein', gap: share.protein - targets.protein * 4 / targetEnergy),
-      (noun: 'carbs', gap: share.carbs - targets.carbs * 4 / targetEnergy),
-      (noun: 'fat', gap: share.fat - targets.fat * 9 / targetEnergy),
+      (
+        noun: l10n.analysisNounProtein,
+        gap: share.protein - targets.protein * 4 / targetEnergy,
+      ),
+      (
+        noun: l10n.analysisNounCarbs,
+        gap: share.carbs - targets.carbs * 4 / targetEnergy,
+      ),
+      (
+        noun: l10n.analysisNounFat,
+        gap: share.fat - targets.fat * 9 / targetEnergy,
+      ),
     ];
 
     // The biggest miss is the one worth a sentence; naming three at once is a
     // paragraph nobody reads.
     final worst = gaps.reduce((a, b) => a.gap.abs() >= b.gap.abs() ? a : b);
     if (worst.gap.abs() <= macroTolerance) {
-      return 'Your split is close to your plan.';
+      return l10n.analysisMacroClose;
     }
 
     final points = (worst.gap.abs() * 100).round();
     return worst.gap < 0
-        ? 'Running $points points under your plan on ${worst.noun}.'
-        : 'Running $points points over your plan on ${worst.noun}.';
+        ? l10n.analysisMacroUnder(points, worst.noun)
+        : l10n.analysisMacroOver(points, worst.noun);
   }
 }
 
@@ -239,8 +259,8 @@ class AnalysisPeriodNotifier extends Notifier<AnalysisPeriod> {
 
 final analysisPeriodProvider =
     NotifierProvider<AnalysisPeriodNotifier, AnalysisPeriod>(
-  AnalysisPeriodNotifier.new,
-);
+      AnalysisPeriodNotifier.new,
+    );
 
 /// Buckets the diary into the seven points the chart draws.
 final analysisSummaryProvider = FutureProvider<AnalysisSummary>((ref) async {
@@ -371,8 +391,7 @@ final analysisSummaryProvider = FutureProvider<AnalysisSummary>((ref) async {
     daysUnderGoal: under,
     daysOverBudget: over,
     windowDays: buckets.last.end.difference(buckets.first.start).inDays,
-    daysLoggedTwice:
-        occasions.values.where((count) => count >= 2).length,
+    daysLoggedTwice: occasions.values.where((count) => count >= 2).length,
     bySlot: bySlot,
     bySource: bySource,
   );

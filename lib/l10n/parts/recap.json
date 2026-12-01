@@ -1,0 +1,121 @@
+{
+  "recapTitle": {
+    "en": "Plate Recap",
+    "ur": "پلیٹ ریکیپ",
+    "ar": "ملخص الأطباق",
+    "description": "Name of the monthly photo recap feature"
+  },
+  "recapEntrySemantics": {
+    "en": "Plate Recap. Your {month}, on a plate.",
+    "ur": "پلیٹ ریکیپ۔ آپ کا {month}، ایک پلیٹ پر۔",
+    "ar": "ملخص الأطباق. شهر {month} الخاص بك في طبق.",
+    "description": "Spoken label of the Plate Recap card on Analysis",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapEntryBody": {
+    "en": "Your {month}, on a plate — one card to share.",
+    "ur": "آپ کا {month}، ایک پلیٹ پر — شیئر کرنے کے لیے ایک کارڈ۔",
+    "ar": "شهر {month} في طبق — بطاقة واحدة للمشاركة.",
+    "description": "Caption of the Plate Recap card on Analysis",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapShareText": {
+    "en": "My {month}, on a plate. Logged with Carbs AI.",
+    "ur": "میرا {month}، ایک پلیٹ پر۔ Carbs AI کے ساتھ درج کیا گیا۔",
+    "ar": "شهر {month} في طبق. سُجّل باستخدام Carbs AI.",
+    "description": "Text shared alongside the recap image",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapShareFailed": {
+    "en": "That could not be shared. Try again.",
+    "ur": "یہ شیئر نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
+    "ar": "تعذّرت المشاركة. حاول مرة أخرى.",
+    "description": "Toast when sharing the recap fails"
+  },
+  "recapHeadline": {
+    "en": "Your {month}, on a plate",
+    "ur": "آپ کا {month}، ایک پلیٹ پر",
+    "ar": "شهر {month} في طبق",
+    "description": "Headline beside the card on a wide window",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapBody": {
+    "en": "Just your photos — no numbers about what you ate. Share it, or keep it for yourself.",
+    "ur": "صرف آپ کی تصاویر — آپ نے کیا کھایا اس کے بارے میں کوئی نمبر نہیں۔ شیئر کریں، یا اپنے پاس رکھیں۔",
+    "ar": "صورك فقط — بلا أرقام عمّا أكلت. شاركها أو احتفظ بها لنفسك.",
+    "description": "Body under the recap headline on a wide window"
+  },
+  "recapShare": {
+    "en": "Share",
+    "ur": "شیئر کریں",
+    "ar": "مشاركة",
+    "description": "Button that shares the recap card"
+  },
+  "recapCardTitle": {
+    "en": "{month}, on a plate",
+    "ur": "{month}، ایک پلیٹ پر",
+    "ar": "{month} في طبق",
+    "description": "Title on the shareable recap card",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapCardCounts": {
+    "en": "{days, plural, =1{{plates} plates across 1 day} other{{plates} plates across {days} days}}",
+    "ur": "{days, plural, =1{1 دن میں {plates} پلیٹیں} other{{days} دنوں میں {plates} پلیٹیں}}",
+    "ar": "{days, plural, =1{الأطباق: {plates} · يوم واحد} other{الأطباق: {plates} · الأيام: {days}}}",
+    "description": "Counts on the recap card: plates and days",
+    "placeholders": {
+      "plates": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "recapTagline": {
+    "en": "Snap. Log. Done.",
+    "ur": "تصویر لیں۔ درج کریں۔ ہو گیا۔",
+    "ar": "صوّر. سجّل. انتهى.",
+    "description": "Tagline at the foot of the recap card"
+  },
+  "recapEmptyTitle": {
+    "en": "Not enough plates yet",
+    "ur": "ابھی کافی پلیٹیں نہیں ہیں",
+    "ar": "لا توجد أطباق كافية بعد",
+    "description": "Empty state title"
+  },
+  "recapEmptyBody": {
+    "en": "Snap at least {minimum} meals in {month} and your recap appears here.",
+    "ur": "{month} میں کم از کم {minimum} کھانوں کی تصویر لیں اور آپ کا ریکیپ یہاں نظر آئے گا۔",
+    "ar": "صوّر {minimum} وجبات على الأقل في {month} وسيظهر ملخصك هنا.",
+    "description": "Empty state body",
+    "placeholders": {
+      "minimum": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  }
+}

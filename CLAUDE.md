@@ -1031,6 +1031,73 @@ four stars or one depending only on whether fixing it is fast and free. So:
 - Fibre and sugar are carried through every edit untouched. The sheet does not offer them, so
   it must not silently zero them.
 
+### What the complaints research changed (30 November 2026)
+
+`reports/Nutrition app customer complaints.md` ranks what users of this category complain about;
+these five came out of it.
+
+- **Hidden cooking fat.** A weighed-meal test (NIH/NIDDK, NUTRITION 2026, not yet peer reviewed)
+  found Cal AI, MyFitnessPal, Lose It! and Appediet all under by 252–345 kcal a meal, mostly fat
+  in the pan. `prompt.ts` (version `2026-11-30.1`) now assumes a cuisine's usual cooking fat
+  and says how much in `observations`; the result screen has **+ Oil or ghee** (`CookingFat`,
+  one tablespoon = 120 kcal / 13.6 g a tap, one growing row, never for barcode or search).
+- **An eval harness, finally** — `workers/eval/` (`npm run eval`). Labelled, weighed photos in
+  `eval/meals.json`, the app's own prompt and schema, MAPE and signed bias per nutrient and per
+  cuisine, run-to-run spread with `--repeat`. It has no photos yet; the PRD bar is 150.
+- **A way out and a person.** The subscription screen's button opens the store's own
+  subscription page (`StoreLinks`) instead of a Cancel that ended in "the store owns this";
+  "Email us" there and "Email Support" in More open a mail to `LegalOperator.email`. Billing is
+  the largest one-star cluster in the category.
+- **Home measures** (`HouseholdMeasure`): roti/paratha/naan by the piece, daal and curries by the
+  katori, rice dishes by the cup, dates, chai, lassi — one tap sets the weight in the edit
+  sheet. Word-start matching with exclusions ("teaspoon" is not tea); the test holds the false
+  friends.
+- **Ramadan mode** (`ramadan.dart`, Notification settings, under the meal times). Suhoor an hour
+  before dawn and iftar 40 minutes after sunset, computed per day (NOAA solar equations, 18°
+  dawn, one-seventh rule at high latitudes) for the main city of the phone's **time zone** — no
+  location permission, and the card names the city. Water only between iftar and 23:30, no
+  evening nudge. Off by default and switched off by hand at Eid; a month that ends on a
+  sighting is not the phone's to decide.
+- **Under 18 gets maintenance.** `TargetCalculator.isMinor`: no deficit, no surplus, no goal
+  date, no goal-weight step, and the planner's purpose reads the goal as maintenance. The Worker
+  mirrors it (`ADULT_AGE`, `isMinor` in `planner.ts`), and `minor_targets_test` reads the TS.
+
+### Urdu, Arabic, Gulf dishes, glucose and a widget (30 November 2026)
+
+- **Three languages** — English, Urdu, Arabic (`lib/l10n/`). Strings live in
+  `lib/l10n/parts/<feature>.json` with all three side by side; `python3 tool/merge_l10n.py &&
+  flutter gen-l10n` writes the ARBs and `lib/l10n/gen/`. **Edit the parts, never the ARBs.** The
+  merge refuses a missing language, a key in two parts, or placeholders that differ. Widgets use
+  `context.l10n.x`, which falls back to English where no localisations are installed (a bare
+  test `MaterialApp`). Settings → Language picks System / English / اردو / العربية, each named
+  in itself. **Geometry does not mirror**: `Positioned` artboard numbers stay put in RTL; only
+  text alignment and row order follow the direction. Urdu and Arabic are set in **Noto Naskh
+  Arabic** (bundled static weights, `fontFamilyFallback`), Naskh not Nastaliq because every box
+  is a fixed height. Food names, legal text and the AI's output stay English. Notifications are
+  pure code with no context, so they take a `NotificationLanguage` (`notification_language.dart`)
+  from the coordinator; English is still `VoiceCopy`, untouched. Server pushes read `language`
+  off the device record (`parseLang` in `pushPlan.ts`). `l10n_overflow_test` renders every
+  screen in both at the 1.15× ceiling. **The translations are machine-quality until a native
+  speaker has read them** — have one review the parts files before launch.
+- **Gulf dishes from their own governments.** `tool/gulf_dishes_source.json` holds 212 dishes
+  copied, with page references, from the Saudi Food Composition Tables (SFDA, 2026) and the
+  Bahrain Food Composition Tables (MOH, 2025). `tool/build_regional_foods.py` turns it into
+  `regional_foods_data.dart` (206 rows: six the sources contradict themselves on are left out,
+  not "fixed"), and `RegionalFoodRepository` puts matches ahead of USDA on every backend, offline
+  too. Credited on Help. Neither PDF states a licence — ask SFDA and MOH Bahrain before a paid
+  launch.
+- **Glucose after meals** — the app's **only read** from Apple Health / Health Connect, blood
+  glucose, behind its own switch and its own permission sheet. The meal sheet shows the reading
+  before and the peak in three hours after; numbers only, never stored or uploaded, no ranges,
+  no advice. `READ_BLOOD_GLUCOSE` is now in the manifest and `health_platform_test` allows that
+  one read and no other; the Play Health Apps declaration and Data safety form need a line for
+  it before release.
+- **Home-screen widget** — calories left today and a camera button, small and medium on iOS
+  (WidgetKit, `ios/CarbsWidget/`), resizable on Android (`CarbsWidgetProvider`). The app writes
+  figures and its translated captions through `HomeWidgetBridge`; a snapshot from an earlier day
+  reads as a fresh day. **iOS needs the App Group registered before a device build signs** —
+  `WIDGET-SETUP.md`.
+
 ### The scan result surfaces what the model actually said
 
 The pipeline returns three things the UI used to discard or bury, and each one is the

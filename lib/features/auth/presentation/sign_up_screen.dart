@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/password_strength.dart';
+import '../../../l10n/l10n.dart';
 import 'auth_controller.dart';
 
 import 'widgets/auth_scaffold.dart';
@@ -63,11 +64,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
   /// The live verdict, judged against the name and email on this same form —
   /// so "Does not contain your name or email" means the one they just typed.
-  PasswordCheck get _check => PasswordCheck.of(
-        _password.text,
-        name: _name.text,
-        email: _email.text,
-      );
+  PasswordCheck get _check =>
+      PasswordCheck.of(_password.text, name: _name.text, email: _email.text);
 
   @override
   void dispose() {
@@ -80,16 +78,16 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   Future<void> _submit() async {
     setState(() {
       _nameError = _name.text.trim().isEmpty
-          ? 'Please enter your full name'
+          ? context.l10n.authEnterFullName
           : null;
       _emailError = _email.text.trim().isEmpty
-          ? 'Please enter your email'
+          ? context.l10n.authEnterEmail
           : null;
       // Checked here rather than left to Firebase: Firebase enforces six
       // characters and nothing else, and it only says so after a round trip.
       _passwordError = _password.text.isEmpty
-          ? 'Please enter a password'
-          : _check.error;
+          ? context.l10n.authEnterAPassword
+          : passwordCheckError(context.l10n, _check);
     });
     if (_nameError != null || _emailError != null || _passwordError != null) {
       return;
@@ -106,7 +104,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       widget.onSignedUp?.call(_email.text.trim());
     } else {
       setState(() {
-        final message = controller.errorMessage;
+        final message = controller.errorMessageIn(context.l10n);
         // Route it to the field it is actually about, exactly as the login
         // screen already does. Sending every failure to `_emailError` put
         // "Use at least 6 characters." — a `weak-password` message — under the
@@ -130,8 +128,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       // against a 388pt box, so "Account" wrapped onto a line the 42pt box
       // cannot show. The brand is already on the screen before this one and on
       // the home screen itself; the verb is what this title has to carry.
-      title: 'Create Your Account',
-      subtitle: 'Eat better. Get back on track.',
+      title: context.l10n.authCreateAccount,
+      subtitle: context.l10n.authTagline,
       children: [
         // One auto-layout column at y=254 with 20pt gaps, so an inline
         // validation message pushes the fields below it down as in frame 06.
@@ -144,8 +142,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               AuthTextField(
-                label: 'Full Name',
-                hint: 'Enter Full Name',
+                label: context.l10n.authFullName,
+                hint: context.l10n.authFullNameHint,
                 controller: _name,
                 errorText: _nameError,
                 keyboardType: TextInputType.name,
@@ -153,8 +151,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
               ),
               const SizedBox(height: 20),
               AuthTextField(
-                label: 'Email',
-                hint: 'Enter Email',
+                label: context.l10n.authEmail,
+                hint: context.l10n.authEmailHint,
                 controller: _email,
                 errorText: _emailError,
                 keyboardType: TextInputType.emailAddress,
@@ -162,8 +160,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
               ),
               const SizedBox(height: 20),
               AuthTextField(
-                label: 'Password',
-                hint: 'Enter Password',
+                label: context.l10n.authPassword,
+                hint: context.l10n.authPasswordHint,
                 controller: _password,
                 errorText: _passwordError,
                 obscure: true,
@@ -185,7 +183,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           width: 388,
           height: 50,
           child: PrimaryButton(
-            label: 'Sign Up',
+            label: context.l10n.authSignUp,
             onPressed: _submit,
             busy: busy,
           ),
@@ -196,8 +194,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           width: 388,
           height: 25,
           child: AuthFooterLink(
-            text: 'Already have an account? ',
-            actionText: 'Log In',
+            text: context.l10n.authHaveAccount,
+            actionText: context.l10n.authLogIn,
             onTap: widget.onLogIn,
           ),
         ),

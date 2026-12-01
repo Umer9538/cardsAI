@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/hero_card.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/providers/providers.dart';
+import '../../../l10n/l10n.dart';
 import '../../app/presentation/widgets/bottom_nav.dart';
 import '../../app/presentation/widgets/segmented_tabs.dart';
 import 'analysis_controller.dart';
@@ -74,7 +75,10 @@ class AnalysisScreen extends ConsumerWidget {
         top: 71,
         width: 300,
         height: 36,
-        child: Text('Analysis', style: AppTypography.topBarTitle()),
+        child: Text(
+          context.l10n.analysisTitle,
+          style: AppTypography.topBarTitle(),
+        ),
       ),
       Positioned(
         left: 20,
@@ -84,12 +88,13 @@ class AnalysisScreen extends ConsumerWidget {
         child: HeroCard(
           colour: AppColors.accentGreen,
           ink: AppColors.white,
-          title: 'Your Nutrition Analysis',
+          title: context.l10n.analysisHeroTitle,
           body: summary.isEmpty
-              ? 'Track trends. Spot patterns. Crush your goals.'
-              : '${summary.averageCalories.round()} kcal a day '
-                    'across ${summary.loggedDays} logged '
-                    '${summary.loggedDays == 1 ? "day" : "days"}.',
+              ? context.l10n.analysisHeroEmpty
+              : context.l10n.analysisHeroBody(
+                  summary.averageCalories.round(),
+                  summary.loggedDays,
+                ),
         ),
       ),
       Positioned(
@@ -98,7 +103,9 @@ class AnalysisScreen extends ConsumerWidget {
         width: 388,
         height: SegmentedTabs.height,
         child: SegmentedTabs(
-          labels: [for (final p in AnalysisPeriod.values) p.label],
+          labels: [
+            for (final p in AnalysisPeriod.values) p.labelIn(context.l10n),
+          ],
           selected: period.index,
           onChanged: (i) => ref
               .read(analysisPeriodProvider.notifier)

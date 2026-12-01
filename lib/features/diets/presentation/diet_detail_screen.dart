@@ -12,9 +12,11 @@ import '../../../core/models/models.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
 import '../../auth/presentation/widgets/auth_widgets.dart';
 import '../../scan/presentation/scan_result_screen.dart';
 import '../../../core/design/app_toast.dart';
+import 'widgets/diet_labels.dart';
 
 /// Diet details — Figma frame `28_Diet details` (2002:1196).
 ///
@@ -28,9 +30,23 @@ class DietDetailScreen extends ConsumerWidget {
     this.onBack,
     this.onAdd,
     this.onRebuild,
-  });
+  }) : _translated = false;
+
+  /// The same screen over [plan] already in the reader's language.
+  const DietDetailScreen._translated({
+    required this.plan,
+    this.onBack,
+    this.onAdd,
+    this.onRebuild,
+  }) : _translated = true;
 
   final DietPlan plan;
+
+  /// Whether [plan] has been put into the reader's language. The catalogue's
+  /// words are data and stay English underneath; this screen draws, measures
+  /// and logs the translated copy, so the height it reserves is the height of
+  /// what it shows.
+  final bool _translated;
   final VoidCallback? onBack;
   final VoidCallback? onAdd;
 
@@ -46,26 +62,27 @@ class DietDetailScreen extends ConsumerWidget {
   /// This is the one place a percentage is of the plan rather than of the
   /// day: the artboard's captions read "100%", and a plan's macro split is
   /// conventionally expressed against its own energy.
-  static List<MacroStat> macrosOf(Nutrition n) {
+  static List<MacroStat> macrosOf(Nutrition n, [AppLocalizations? l10n]) {
+    final l = l10n ?? lookupAppLocalizations(const Locale('en'));
     final energy = n.calories <= 0 ? 1.0 : n.calories;
     return [
       MacroStat(
-        label: 'Calories',
+        label: l.dietMacroCalories,
         colour: AppColors.lilac,
         value: NutritionFormat.calories(n.calories),
       ),
       MacroStat(
-        label: 'Protein',
+        label: l.dietMacroProtein,
         colour: AppColors.accentGreen,
         percent: n.protein * 4 / energy,
       ),
       MacroStat(
-        label: 'Carbs',
+        label: l.dietMacroCarbs,
         colour: AppColors.planYellow,
         percent: n.carbs * 4 / energy,
       ),
       MacroStat(
-        label: 'Fat',
+        label: l.dietMacroFat,
         colour: AppColors.accentOrange,
         percent: n.fat * 9 / energy,
       ),
@@ -117,12 +134,13 @@ class DietDetailScreen extends ConsumerWidget {
       ).clamp(maxScaleFactor: DesignCanvas.maxTextScale),
     );
     final chips = AppTypography.meta();
+    final l10n = context.l10n;
 
     var height = _bodyTop;
 
     if (plan.builtFor.isNotEmpty) {
       height +=
-          measure.line('Built for you', AppTypography.sectionTitle()) +
+          measure.line(l10n.dietBuiltForYou, AppTypography.sectionTitle()) +
           12 +
           measure.chipRows(plan.builtFor, chips) +
           24;
@@ -130,11 +148,11 @@ class DietDetailScreen extends ConsumerWidget {
 
     double ruleRow(List<String> values) => values.isEmpty
         ? 0
-        : measure.line('Eat', AppTypography.label()) +
+        : measure.line(l10n.dietEat, AppTypography.label()) +
               6 +
               measure.chipRows(values, chips);
     height +=
-        measure.line('How It Works', AppTypography.sectionTitle()) +
+        measure.line(l10n.dietHowItWorks, AppTypography.sectionTitle()) +
         12 +
         ruleRow(plan.eat) +
         10 +
@@ -142,12 +160,12 @@ class DietDetailScreen extends ConsumerWidget {
         24;
 
     height +=
-        measure.line('A Day on This Plan', AppTypography.sectionTitle()) +
+        measure.line(l10n.dietDayTitle, AppTypography.sectionTitle()) +
         4 +
-        measure.height(_ExampleDay.caption(plan), chips) +
+        measure.height(_ExampleDay.caption(plan, l10n), chips) +
         12;
     for (final meal in plan.day) {
-      height += _PlannedMealCard.heightFor(meal, measure) + 12;
+      height += _PlannedMealCard.heightFor(meal, measure, l10n) + 12;
     }
 
     // The CTA, and "Something else" above it when there is one. The canvas is
@@ -159,6 +177,15 @@ class DietDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final language = context.languageCode;
+    if (!_translated && language != 'en') {
+      return DietDetailScreen._translated(
+        plan: ContentText.plan(plan, language),
+        onBack: onBack,
+        onAdd: onAdd,
+        onRebuild: onRebuild,
+      );
+    }
     // Owns its bars. This screen is pushed straight over the cream taste quiz,
     // and a system-bar style only holds while the widget that set it is on
     // screen — so without one here the quiz's nav bar colour stayed behind on
@@ -257,7 +284,7 @@ class DietDetailScreen extends ConsumerWidget {
         ),
       ),
       // 2x2 macro grid, 184pt columns 20 apart, 100pt rows 12 apart.
-      for (final (i, macro) in macrosOf(plan.nutrition).indexed)
+      for (final (i, macro) in macrosOf(plan.nutrition, context.l10n).indexed)
         Positioned(
           left: 20 + (i.isOdd ? 204 : 0),
           top: 496 + (i >= 2 ? 112 : 0),
@@ -290,7 +317,12 @@ class DietDetailScreen extends ConsumerWidget {
         top: 752,
         width: 292,
         height: 30,
-        child: Text('Goal', style: AppTypography.sectionTitle()),
+        child: Text(
+          context.l10n.dietGoal,
+          style: AppTypography.sectionTitle(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
       Positioned(
         left: 96,
@@ -342,7 +374,9 @@ class DietDetailScreen extends ConsumerWidget {
               height: 50,
               width: double.infinity,
               child: PrimaryButton(
-                label: plan.isMine ? 'Remove from My Diet' : 'Add to My Diet',
+                label: plan.isMine
+                    ? context.l10n.dietRemoveFromMine
+                    : context.l10n.dietAddToMine,
                 onPressed: () {
                   ref
                       .read(dietRepositoryProvider)
@@ -415,7 +449,7 @@ class _BuiltFor extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Built for you', style: AppTypography.sectionTitle()),
+        Text(context.l10n.dietBuiltForYou, style: AppTypography.sectionTitle()),
         const SizedBox(height: 12),
         Wrap(
           spacing: _BuiltFor.chipSpacing,
@@ -457,12 +491,16 @@ class _Rules extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('How It Works', style: AppTypography.sectionTitle()),
+        Text(context.l10n.dietHowItWorks, style: AppTypography.sectionTitle()),
         const SizedBox(height: 12),
-        _RuleRow(label: 'Eat', colour: AppColors.accentGreen, values: plan.eat),
+        _RuleRow(
+          label: context.l10n.dietEat,
+          colour: AppColors.accentGreen,
+          values: plan.eat,
+        ),
         const SizedBox(height: 10),
         _RuleRow(
-          label: 'Keep low',
+          label: context.l10n.dietKeepLow,
           colour: AppColors.accentOrange,
           values: plan.limit,
         ),
@@ -526,23 +564,26 @@ class _ExampleDay extends ConsumerWidget {
 
   final DietPlan plan;
 
-  static String caption(DietPlan plan) =>
-      'About ${NutritionFormat.calories(plan.day.fold(0.0, (s, m) => s + m.nutrition.calories))} '
-      'as written — scale the portions to your own day.';
+  static String caption(DietPlan plan, AppLocalizations l10n) =>
+      l10n.dietDayCaption(
+        NutritionFormat.calories(
+          plan.day.fold(0.0, (s, m) => s + m.nutrition.calories),
+        ),
+      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('A Day on This Plan', style: AppTypography.sectionTitle()),
+        Text(context.l10n.dietDayTitle, style: AppTypography.sectionTitle()),
         const SizedBox(height: 4),
         // Its own total, stated. The macro cards above are the user's target;
         // this is an example of the pattern, and pretending the two are the
         // same number would mean rescaling portions whose names spell them
         // out.
         Text(
-          caption(plan),
+          caption(plan, context.l10n),
           style: AppTypography.meta(color: AppColors.placeholder),
         ),
         const SizedBox(height: 12),
@@ -572,10 +613,14 @@ class _PlannedMealCard extends ConsumerStatefulWidget {
 
   /// What the card will measure, from the same texts, styles and gaps
   /// `build` draws — the two must move together.
-  static double heightFor(PlannedMeal meal, _Measure measure) {
+  static double heightFor(
+    PlannedMeal meal,
+    _Measure measure,
+    AppLocalizations l10n,
+  ) {
     final inner = DietDetailScreen._column - padding.horizontal - 2 * border;
     final content =
-        measure.line(meal.slot.label, AppTypography.label()) +
+        measure.line(DietLabels.slot(l10n, meal.slot), AppTypography.label()) +
         4 +
         measure.line(meal.title, AppTypography.body()) +
         4 +
@@ -600,6 +645,7 @@ class _PlannedMealCardState extends ConsumerState<_PlannedMealCard> {
 
   Future<void> _log() async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final meal = widget.meal;
     final now = DateTime.now();
     try {
@@ -621,12 +667,12 @@ class _PlannedMealCardState extends ConsumerState<_PlannedMealCard> {
       if (!mounted) return;
       setState(() => _logged = true);
       messenger.showSnackBar(
-        appToast('${meal.title} logged.', tone: ToastTone.success),
+        appToast(l10n.dietMealLogged(meal.title), tone: ToastTone.success),
       );
     } catch (_) {
       if (!mounted) return;
       messenger.showSnackBar(
-        appToast('That could not be logged. Try again.', tone: ToastTone.error),
+        appToast(l10n.dietLogFailed, tone: ToastTone.error),
       );
     }
   }
@@ -653,7 +699,7 @@ class _PlannedMealCardState extends ConsumerState<_PlannedMealCard> {
             children: [
               Expanded(
                 child: Text(
-                  meal.slot.label,
+                  DietLabels.slot(context.l10n, meal.slot),
                   style: AppTypography.label(color: AppColors.placeholder),
                 ),
               ),
@@ -692,7 +738,9 @@ class _PlannedMealCardState extends ConsumerState<_PlannedMealCard> {
                   ),
                 ),
                 child: Text(
-                  _logged ? 'Added to today' : 'Log this meal',
+                  _logged
+                      ? context.l10n.dietAddedToday
+                      : context.l10n.dietLogThisMeal,
                   style: AppTypography.meta(
                     color: _logged
                         ? AppColors.accentGreen
@@ -796,7 +844,7 @@ class _SomethingElseButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Build a different plan from the same answers',
+      label: context.l10n.dietRebuildSemantics,
       // Declared here, not only on the child: `excludeSemantics` drops the
       // child's own tap action, so without this the control announced itself
       // as a button that a screen reader then could not activate.
@@ -815,11 +863,11 @@ class _SomethingElseButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Something else',
+                  context.l10n.dietSomethingElse,
                   style: AppTypography.socialLabel(color: AppColors.primary),
                 ),
                 Text(
-                  'Same answers, a different day',
+                  context.l10n.dietSomethingElseBody,
                   style: AppTypography.meta(color: AppColors.placeholder),
                 ),
               ],

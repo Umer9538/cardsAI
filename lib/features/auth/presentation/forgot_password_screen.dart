@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
 import 'auth_controller.dart';
 import 'widgets/auth_scaffold.dart';
 import 'widgets/auth_widgets.dart';
@@ -12,6 +13,7 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key, this.onBack, this.onSent});
 
   final VoidCallback? onBack;
+
   /// Receives the address the link went to, so the next screen can show it.
   final ValueChanged<String>? onSent;
 
@@ -32,7 +34,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   Future<void> _submit() async {
     setState(() {
-      _error = _email.text.trim().isEmpty ? 'Please enter your email' : null;
+      _error = _email.text.trim().isEmpty ? context.l10n.authEnterEmail : null;
     });
     if (_error != null) return;
 
@@ -42,7 +44,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     if (ok) {
       widget.onSent?.call(_email.text.trim());
     } else {
-      setState(() => _error = controller.errorMessage);
+      setState(() => _error = controller.errorMessageIn(context.l10n));
     }
   }
 
@@ -52,9 +54,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
     return AuthScaffold(
       onBack: widget.onBack,
-      title: 'Forgot Your Password?',
-      subtitle: 'No worries! Enter your email, and we’ll \n'
-          'send you a reset link.',
+      title: context.l10n.authForgotTitle,
+      subtitle: context.l10n.authForgotSubtitle,
       subtitleHeight: 50,
       children: [
         Positioned(
@@ -62,8 +63,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           top: 279,
           width: 388,
           child: AuthTextField(
-            label: 'Email',
-            hint: 'Enter Email',
+            label: context.l10n.authEmail,
+            hint: context.l10n.authEmailHint,
             controller: _email,
             errorText: _error,
             keyboardType: TextInputType.emailAddress,
@@ -77,7 +78,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           width: 388,
           height: 50,
           child: PrimaryButton(
-            label: 'Send Reset Link',
+            label: context.l10n.authSendResetLink,
             onPressed: _submit,
             busy: busy,
           ),
@@ -91,7 +92,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             onTap: widget.onBack,
             behavior: HitTestBehavior.opaque,
             child: Text(
-              'Back to Login',
+              context.l10n.authBackToLogin,
               style: AppTypography.buttonLabel(color: AppColors.primary),
               textAlign: TextAlign.center,
             ),

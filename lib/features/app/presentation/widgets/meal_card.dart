@@ -7,6 +7,8 @@ import '../../../../core/models/models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/photos/meal_photos.dart';
+import '../../../../l10n/l10n.dart';
+import 'meal_slot_label.dart';
 
 /// One logged meal in the day's list.
 ///
@@ -16,12 +18,7 @@ import '../../../../core/photos/meal_photos.dart';
 /// 16, #232220 on a 1pt #2F2F2F outline) with the meal's own photo in place of
 /// the leading space.
 class MealCard extends StatelessWidget {
-  const MealCard({
-    super.key,
-    required this.meal,
-    this.onTap,
-    this.onDelete,
-  });
+  const MealCard({super.key, required this.meal, this.onTap, this.onDelete});
 
   final Meal meal;
   final VoidCallback? onTap;
@@ -67,14 +64,15 @@ class MealCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    meal.name,
+                    ContentText.meal(meal, context.languageCode),
                     style: AppTypography.body(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${meal.slot.label} · ${_time.format(meal.eatenAt)}',
+                    '${meal.slot.localized(context.l10n)} · '
+                    '${_time.format(meal.eatenAt)}',
                     style: AppTypography.meta(color: AppColors.placeholder),
                     maxLines: 1,
                   ),
@@ -114,7 +112,11 @@ class _Thumbnail extends StatelessWidget {
       );
     }
     if (path.startsWith('assets/')) {
-      return Image.asset(path, fit: BoxFit.cover, filterQuality: FilterQuality.high);
+      return Image.asset(
+        path,
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.high,
+      );
     }
     return Image.file(
       // Kept photos are found again after iOS moves the app's container on an
@@ -145,7 +147,7 @@ class _Placeholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = meal.name.trim();
+    final name = ContentText.meal(meal, context.languageCode).trim();
     final tint = _tints[name.hashCode.abs() % _tints.length];
 
     return ColoredBox(

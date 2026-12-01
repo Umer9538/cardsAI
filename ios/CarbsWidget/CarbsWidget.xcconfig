@@ -1,0 +1,5 @@
+// The widget extension's build settings base. Only Generated.xcconfig, for
+// FLUTTER_BUILD_NAME / FLUTTER_BUILD_NUMBER — not Flutter/Debug.xcconfig,
+// which pulls in the Runner's CocoaPods settings and would link every pod
+// into the widget.
+#include "../Flutter/Generated.xcconfig"

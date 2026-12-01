@@ -8,7 +8,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../premium/presentation/widgets/premium_widgets.dart';
 import '../../../core/nutrition/dish_photo_credits.dart';
+import '../../../core/nutrition/regional_foods.dart';
 import 'legal_content.dart';
+import '../../../l10n/l10n.dart';
 
 /// Long-form text page — Figma frames `43_Terms and Conditions` (2002:804),
 /// `44_Privacy Policy` (2002:781) and `45_Help` (2002:757).
@@ -21,32 +23,49 @@ class LegalPageScreen extends StatelessWidget {
     required this.title,
     required this.blocks,
     this.onBack,
-  });
+  }) : _page = null;
 
+  const LegalPageScreen._({
+    required this.title,
+    required this.blocks,
+    required _LegalPage page,
+    this.onBack,
+  }) : _page = page;
+
+  /// The English title. Tests read it; the screen shows [_page]'s translation
+  /// where there is one.
   final String title;
+
+  /// Which of the three artboards this is, so the top bar can be translated
+  /// — the factories below have no [BuildContext] to do it with. The policy
+  /// text itself stays in English (see legal_content.dart).
+  final _LegalPage? _page;
   final List<LegalBlock> blocks;
   final VoidCallback? onBack;
 
   /// Convenience constructors for the three artboards.
-  factory LegalPageScreen.terms({VoidCallback? onBack}) => LegalPageScreen(
-        title: 'Terms and Conditions',
-        blocks: termsAndConditions,
-        onBack: onBack,
-      );
+  factory LegalPageScreen.terms({VoidCallback? onBack}) => LegalPageScreen._(
+    title: 'Terms and Conditions',
+    page: _LegalPage.terms,
+    blocks: termsAndConditions,
+    onBack: onBack,
+  );
 
-  factory LegalPageScreen.privacy({VoidCallback? onBack}) => LegalPageScreen(
-        title: 'Privacy Policy',
-        blocks: privacyPolicy,
-        onBack: onBack,
-      );
+  factory LegalPageScreen.privacy({VoidCallback? onBack}) => LegalPageScreen._(
+    title: 'Privacy Policy',
+    page: _LegalPage.privacy,
+    blocks: privacyPolicy,
+    onBack: onBack,
+  );
 
-  factory LegalPageScreen.help({VoidCallback? onBack}) => LegalPageScreen(
-        title: 'Help',
-        // Photo credits at the foot: CC BY requires the creator to be named
-        // somewhere a person can read, and Help is the page people open.
-        blocks: [...help, ...DishPhotoCredits.blocks],
-        onBack: onBack,
-      );
+  factory LegalPageScreen.help({VoidCallback? onBack}) => LegalPageScreen._(
+    title: 'Help',
+    page: _LegalPage.help,
+    // Photo credits at the foot: CC BY requires the creator to be named
+    // somewhere a person can read, and Help is the page people open.
+    blocks: [...help, ...DishPhotoCredits.blocks, ...RegionalFood.credits],
+    onBack: onBack,
+  );
 
   /// Room the canvas has to reserve for the copy.
   ///
@@ -90,10 +109,7 @@ class LegalPageScreen extends StatelessWidget {
   double get _wideHeight {
     final split = _splitIndex;
     return 147.0 +
-        math.max(
-          _height(blocks.take(split)),
-          _height(blocks.skip(split)),
-        ) +
+        math.max(_height(blocks.take(split)), _height(blocks.skip(split))) +
         120;
   }
 
@@ -202,7 +218,17 @@ class LegalPageScreen extends StatelessWidget {
                   background: Colors.transparent,
                   width: canvasWidth,
                   height: _barBand,
-                  children: [PremiumTopBar(title: title, onBack: onBack)],
+                  children: [
+                    PremiumTopBar(
+                      title: switch (_page) {
+                        _LegalPage.terms => context.l10n.moreTerms,
+                        _LegalPage.privacy => context.l10n.morePrivacy,
+                        _LegalPage.help => context.l10n.moreHelp,
+                        null => title,
+                      },
+                      onBack: onBack,
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -212,3 +238,5 @@ class LegalPageScreen extends StatelessWidget {
     );
   }
 }
+
+enum _LegalPage { terms, privacy, help }

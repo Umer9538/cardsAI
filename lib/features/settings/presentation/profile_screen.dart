@@ -12,6 +12,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../auth/presentation/widgets/auth_widgets.dart';
 import '../../premium/presentation/widgets/premium_widgets.dart';
 import '../../../core/design/app_toast.dart';
+import '../../../l10n/l10n.dart';
 
 /// My Profile — Figma frame `34_My Profile` (2002:966).
 ///
@@ -90,9 +91,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         : (units.isMetric ? kg.round() : (kg * _lbPerKg).round()).toString();
   }
 
-  static String _genderLabel(Gender g) => g == Gender.unspecified
-      ? ''
-      : g.name[0].toUpperCase() + g.name.substring(1);
+  String _genderLabel(Gender g) => switch (g) {
+    Gender.unspecified => '',
+    Gender.female => context.l10n.profileFemale,
+    Gender.male => context.l10n.profileMale,
+    Gender.other => context.l10n.profileOther,
+  };
 
   String get _heightUnit => _units.isMetric ? 'cm' : 'in';
   String get _weightUnit => _units.isMetric ? 'kg' : 'lb';
@@ -105,36 +109,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   /// success and showed the old value when you came back. That is what "the
   /// profile is not saveable" was.
   String? _problem() {
-    if (_name.text.trim().isEmpty) return 'Enter your name.';
+    final l10n = context.l10n;
+    if (_name.text.trim().isEmpty) return l10n.profileErrName;
 
     final height = double.tryParse(_height.text.trim());
     if (_height.text.trim().isNotEmpty) {
-      if (height == null) return 'Height must be a number.';
+      if (height == null) return l10n.profileErrHeightNumber;
       final cm = _units.isMetric ? height : height * _cmPerInch;
       if (cm < 80 || cm > 250) {
         return _units.isMetric
-            ? 'Height must be between 80 and 250 cm.'
-            : 'Height must be between 32 and 98 in.';
+            ? l10n.profileErrHeightCm
+            : l10n.profileErrHeightIn;
       }
     }
 
     final weight = double.tryParse(_weight.text.trim());
     if (_weight.text.trim().isNotEmpty) {
-      if (weight == null) return 'Weight must be a number.';
+      if (weight == null) return l10n.profileErrWeightNumber;
       final kg = _units.isMetric ? weight : weight / _lbPerKg;
       // The same 25-350 kg band the weight sheet uses.
       if (kg < 25 || kg > 350) {
         return _units.isMetric
-            ? 'Weight must be between 25 and 350 kg.'
-            : 'Weight must be between 55 and 770 lb.';
+            ? l10n.profileErrWeightKg
+            : l10n.profileErrWeightLb;
       }
     }
 
     final dob = _dobValue;
     if (dob != null) {
       final age = DateTime.now().difference(dob).inDays / 365.2425;
-      if (age < 13) return 'You must be at least 13 to use Carbs AI.';
-      if (age > 120) return 'Check the date of birth.';
+      if (age < 13) return l10n.profileErrAge;
+      if (age > 120) return l10n.profileErrDob;
     }
     return null;
   }
@@ -152,6 +157,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.profileSaveFailed;
     try {
       final height = double.tryParse(_height.text.trim());
       final weight = double.tryParse(_weight.text.trim());
@@ -178,9 +184,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _busy = false);
-      messenger.showSnackBar(
-        appToast('That could not be saved. Try again.', tone: ToastTone.error),
-      );
+      messenger.showSnackBar(appToast(failed, tone: ToastTone.error));
     }
   }
 
@@ -189,10 +193,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _pickGender() async {
     final picked = await showModalBottomSheet<Gender>(
       context: context,
-    // Placed inside the safe area, so on the iPhone Duo the sheet keeps
-    // clear of the status column itself and its own SafeArea adds no dead
-    // 84pt strip down the right of a sheet nowhere near it.
-    useSafeArea: true,
+      // Placed inside the safe area, so on the iPhone Duo the sheet keeps
+      // clear of the status column itself and its own SafeArea adds no dead
+      // 84pt strip down the right of a sheet nowhere near it.
+      useSafeArea: true,
       backgroundColor: AppColors.inkMuted,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -206,7 +210,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ListTile(
                 title: Text(
                   g == Gender.unspecified
-                      ? 'Prefer not to say'
+                      ? context.l10n.profilePreferNotToSay
                       : _genderLabel(g),
                   style: AppTypography.body(),
                 ),
@@ -236,7 +240,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       firstDate: DateTime(now.year - 120),
       // 13 is the floor the Terms already set.
       lastDate: DateTime(now.year - 13, now.month, now.day),
-      helpText: 'Date of birth',
+      helpText: context.l10n.profileDobHelp,
       // The picker is a Material dialog and this app is dark everywhere else.
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
@@ -268,6 +272,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final profile = ref.watch(profileProvider).value;
     final units = ref.watch(unitSystemProvider);
     if (profile != null) _seed(profile, units);
+    final l10n = context.l10n;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -285,7 +290,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         background: AppColors.background,
         height: DesignSpread.wanted(context) ? 660 : DesignCanvas.designHeight,
         children: DesignSpread.page(context, splitAt: 483, [
-          PremiumTopBar(title: 'My Profile', onBack: widget.onBack),
+          PremiumTopBar(title: l10n.profileTitle, onBack: widget.onBack),
           DesignImage(
             asset: profile?.avatar ?? 'assets/images/app/avatar.png',
             left: 174,
@@ -298,9 +303,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             top: 285,
             width: 388,
             child: AuthTextField(
-              label: 'Name',
+              label: l10n.profileName,
               keyboardType: TextInputType.name,
-              hint: 'Full name',
+              hint: l10n.profileNameHint,
               controller: _name,
             ),
           ),
@@ -320,8 +325,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             // failed to find it and minted a fresh profile with a new id, no
             // height, no weight, no goal and no targets.
             child: AuthTextField(
-              label: 'Email',
-              hint: 'Email',
+              label: l10n.profileEmail,
+              hint: l10n.profileEmail,
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               readOnly: true,
@@ -332,8 +337,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             top: 483,
             width: 184,
             child: AuthTextField(
-              label: 'DOB',
-              hint: 'Tap to choose',
+              label: l10n.profileDob,
+              hint: l10n.profileTapToChoose,
               controller: _dob,
               readOnly: true,
               onTap: _pickDob,
@@ -344,8 +349,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             top: 483,
             width: 184,
             child: AuthTextField(
-              label: 'Gender',
-              hint: 'Tap to choose',
+              label: l10n.profileGender,
+              hint: l10n.profileTapToChoose,
               controller: _gender,
               readOnly: true,
               onTap: _pickGender,
@@ -356,7 +361,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             top: 582,
             width: 184,
             child: AuthTextField(
-              label: 'Height ($_heightUnit)',
+              label: l10n.profileHeight(_heightUnit),
               hint: _units.isMetric ? '175' : '69',
               controller: _height,
               keyboardType: const TextInputType.numberWithOptions(
@@ -375,7 +380,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             top: 582,
             width: 184,
             child: AuthTextField(
-              label: 'Weight ($_weightUnit)',
+              label: l10n.profileWeight(_weightUnit),
               hint: _units.isMetric ? '72' : '159',
               controller: _weight,
               keyboardType: const TextInputType.numberWithOptions(
@@ -402,7 +407,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             width: 388,
             height: 50,
             child: PrimaryButton(
-              label: 'Save',
+              label: l10n.save,
               busy: _busy,
               onPressed: _busy ? null : _save,
             ),
@@ -426,13 +431,27 @@ class _GoalRow extends StatelessWidget {
     final motivation = profile?.motivation;
     // Goal and motivation share a label when both are "Lose weight"; saying
     // it twice read as a bug on the phone.
+    final l10n = context.l10n;
     final detail = goal == null
-        ? 'Not set yet — answer a few questions'
-        : {goal.label, ?motivation?.label}.join(' · ');
+        ? l10n.profileGoalNotSet
+        : {
+            switch (goal) {
+              WeightGoal.lose => l10n.quizGoalLose,
+              WeightGoal.maintain => l10n.quizGoalMaintain,
+              WeightGoal.gain => l10n.quizGoalGain,
+            },
+            if (motivation != null)
+              switch (motivation) {
+                Motivation.lose => l10n.quizMotivationLose,
+                Motivation.muscle => l10n.quizMotivationMuscle,
+                Motivation.healthier => l10n.quizMotivationHealthier,
+                Motivation.understand => l10n.quizMotivationUnderstand,
+              },
+          }.join(' · ');
 
     return Semantics(
       button: true,
-      label: 'Goal and targets, $detail',
+      label: l10n.profileGoalSemantics(detail),
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
@@ -448,25 +467,38 @@ class _GoalRow extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(15, 8, 15, 8),
           child: Row(
             children: [
+              // Scales down rather than overflowing: Naskh's line box is
+              // taller than Space Grotesk's, two pixels over in Urdu.
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Goal & targets',
-                      style: AppTypography.body(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                child: LayoutBuilder(
+                  builder: (context, box) => FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: SizedBox(
+                      width: box.maxWidth,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.profileGoalTargets,
+                            style: AppTypography.body(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            detail,
+                            style: AppTypography.meta(
+                              color: AppColors.placeholder,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      detail,
-                      style: AppTypography.meta(color: AppColors.placeholder),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                  ),
                 ),
               ),
               const SizedBox(width: 12),

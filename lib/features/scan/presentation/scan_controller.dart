@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/models/models.dart';
+import '../../../core/nutrition/cooking_fat.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/repositories/repositories.dart';
 import '../../../core/photos/meal_photos.dart';
+import '../../../l10n/l10n.dart';
 
 /// Owns one capture, from analysing through editing to logged.
 ///
@@ -27,6 +29,17 @@ class ScanController extends AsyncNotifier<ScanResult?> {
     return error is RepositoryException
         ? error.message
         : 'We could not read that one. Try again, or describe your meal.';
+  }
+
+  /// [errorMessage] in the reader's language. A [RepositoryException]'s own
+  /// sentence is passed through as written; only the fallback for a failure
+  /// nothing translated is localised.
+  String? errorMessageIn(AppLocalizations l10n) {
+    final error = state.error;
+    if (error == null) return null;
+    return error is RepositoryException
+        ? ContentText.of(error.message, l10n.localeName)
+        : l10n.scanReadFailed;
   }
 
   /// The repository's code for the current failure, so the UI can offer the
@@ -249,6 +262,24 @@ class ScanController extends AsyncNotifier<ScanResult?> {
         items: current.items.where((item) => item.id != itemId).toList(),
       ),
     );
+  }
+
+  /// One more tablespoon of oil or ghee — see [CookingFat]. The new amount
+  /// becomes the item's baseline, so a portion factor applies to it rather
+  /// than to the amount before the tap.
+  void addCookingFat() {
+    final current = state.value;
+    if (current == null) return;
+    final items = CookingFat.addSpoon(current.items);
+    if (identical(items, current.items)) return;
+    final fat = items.firstWhere((item) => item.id == CookingFat.id);
+    _asAnalysed = [
+      for (final item in _asAnalysed)
+        if (item.id != CookingFat.id) item,
+      fat,
+    ];
+    _portions[CookingFat.id] = 1;
+    state = AsyncData(current.copyWith(items: items));
   }
 
   void addItem(FoodItem item) {

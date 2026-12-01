@@ -6,6 +6,7 @@ import '../../../../core/providers/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import 'settings_widgets.dart';
+import '../../../../l10n/l10n.dart';
 
 /// The weekly weigh-in prompt — switch, weekday and time.
 ///
@@ -27,14 +28,15 @@ class WeighInCard extends ConsumerWidget {
   /// the search result row shipped 2px over its box.
   final WeighInPreference? preview;
 
-  static const List<String> _weekdays = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
+  /// ISO weekday names, Monday first, in the reader's language.
+  static List<String> _weekdays(AppLocalizations l10n) => [
+    l10n.notifMonday,
+    l10n.notifTuesday,
+    l10n.notifWednesday,
+    l10n.notifThursday,
+    l10n.notifFriday,
+    l10n.notifSaturday,
+    l10n.notifSunday,
   ];
 
   @override
@@ -46,7 +48,7 @@ class WeighInCard extends ConsumerWidget {
       gap: 18,
       children: [
         SettingsToggleRow(
-          label: 'Weekly weigh-in',
+          label: context.l10n.notifWeighIn,
           value: prefs.enabled,
           // Through the coordinator, not the preference: this may be the
           // first notification anyone enables, so it needs the same OS
@@ -59,8 +61,7 @@ class WeighInCard extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: Text(
-              'One reading a week is what the trend on Home is built from — '
-              'daily weight swings too much to mean anything.',
+              context.l10n.notifWeighInBody,
               style: AppTypography.meta(color: AppColors.placeholder),
             ),
           ),
@@ -78,7 +79,7 @@ class _WeighInRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final label = WeighInCard._weekdays[prefs.weekday - 1];
+    final label = WeighInCard._weekdays(context.l10n)[prefs.weekday - 1];
     final time = TimeOfDay(hour: prefs.hour, minute: prefs.minute);
 
     // minHeight, not height: 44 is exactly the tap target and leaves no slack
@@ -119,10 +120,10 @@ class _WeighInRow extends ConsumerWidget {
   Future<void> _pickDay(BuildContext context, WidgetRef ref) async {
     final chosen = await showModalBottomSheet<int>(
       context: context,
-    // Placed inside the safe area, so on the iPhone Duo the sheet keeps
-    // clear of the status column itself and its own SafeArea adds no dead
-    // 84pt strip down the right of a sheet nowhere near it.
-    useSafeArea: true,
+      // Placed inside the safe area, so on the iPhone Duo the sheet keeps
+      // clear of the status column itself and its own SafeArea adds no dead
+      // 84pt strip down the right of a sheet nowhere near it.
+      useSafeArea: true,
       backgroundColor: AppColors.inkMuted,
       builder: (context) => SafeArea(
         child: Column(
@@ -131,7 +132,7 @@ class _WeighInRow extends ConsumerWidget {
             for (var day = 1; day <= 7; day++)
               ListTile(
                 title: Text(
-                  WeighInCard._weekdays[day - 1],
+                  WeighInCard._weekdays(context.l10n)[day - 1],
                   style: AppTypography.body(),
                 ),
                 trailing: day == prefs.weekday

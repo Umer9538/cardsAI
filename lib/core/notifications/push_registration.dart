@@ -17,6 +17,9 @@ class PushRegistration {
   /// The voice server messages should speak in, carried on the device record.
   set voice(String name) {}
 
+  /// The language they should be written in (`NotificationLanguage` name).
+  set language(String code) {}
+
   /// Removes this phone before its owner signs out, so a shared phone does
   /// not go on receiving the previous person's weekly report.
   Future<void> forget() async {}
@@ -39,6 +42,7 @@ abstract final class PushDevice {
     required DateTime now,
     String? timeZone,
     String voice = 'gentle',
+    String language = 'en',
   }) => {
     'token': token,
     'platform': platform,
@@ -48,6 +52,8 @@ abstract final class PushDevice {
     // So the weekly report and win-back speak in the voice the person chose
     // for their reminders (`NotificationVoice`).
     'voice': voice,
+    // And in the app's language — `parseLang` in pushPlan.ts.
+    'language': language,
   };
 
   /// `YYYY-MM-DD` of [local], the form the server compares.

@@ -15,6 +15,8 @@ void main() {
     VoiceCopy.evening(voice),
     VoiceCopy.water(voice),
     VoiceCopy.weighIn(voice),
+    VoiceCopy.suhoor(voice),
+    VoiceCopy.iftar(voice),
   ];
 
   const forbidden = [

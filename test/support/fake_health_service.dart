@@ -1,3 +1,4 @@
+import 'package:carbsai/core/health/glucose.dart';
 import 'package:carbsai/core/health/health_ledger.dart';
 import 'package:carbsai/core/health/health_records.dart';
 import 'package:carbsai/core/health/health_service.dart';
@@ -79,4 +80,18 @@ class FakeHealthService implements HealthService {
 
   @override
   Future<void> promptInstall() async => installPrompts++;
+
+  /// What the glucose sheet answers, and the readings the store holds.
+  bool grantGlucose = true;
+  final List<GlucoseReading> glucose = [];
+
+  @override
+  Future<bool> requestGlucose() async => grantGlucose;
+
+  @override
+  Future<List<GlucoseReading>> glucoseBetween(DateTime from, DateTime to) async =>
+      [
+        for (final r in glucose)
+          if (!r.at.isBefore(from) && !r.at.isAfter(to)) r,
+      ];
 }

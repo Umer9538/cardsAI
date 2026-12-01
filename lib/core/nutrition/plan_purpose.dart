@@ -1,4 +1,5 @@
 import '../models/user_profile.dart';
+import 'target_calculator.dart';
 
 /// What a plan is for, as the app reads it off the profile.
 ///
@@ -30,8 +31,12 @@ enum PlanPurpose {
   final String label;
 
   /// The purpose for [profile], or null when it has no goal.
-  static PlanPurpose? of(UserProfile? profile) =>
-      from(goal: profile?.goal, motivation: profile?.motivation);
+  /// Under 18 the goal is read as maintenance — the targets are, so the plan
+  /// must not claim weight loss over them. See `TargetCalculator.isMinor`.
+  static PlanPurpose? of(UserProfile? profile) => from(
+    goal: profile == null ? null : TargetCalculator.goalFor(profile),
+    motivation: profile?.motivation,
+  );
 
   static PlanPurpose? from({WeightGoal? goal, Motivation? motivation}) {
     if (motivation == Motivation.muscle) return PlanPurpose.muscle;

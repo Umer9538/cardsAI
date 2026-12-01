@@ -1,5 +1,7 @@
 import '../models/models.dart';
+import 'notification_language.dart';
 import 'notification_voice.dart';
+import 'ramadan.dart';
 import '../recap/plate_recap.dart';
 import 'reminder_payload.dart';
 import 'reminder_schedule.dart';
@@ -128,10 +130,22 @@ abstract final class ReminderHorizon {
     int mealsLoggedToday = 0,
     NotificationVoice voice = NotificationVoice.gentle,
     DateTime? recapAt,
+    RamadanPlace? ramadan,
+    NotificationLanguage language = NotificationLanguage.en,
   }) {
+    final lang = language;
     final out = <PlannedNotification>[];
     DateTime on(int day, int hour, int minute) =>
         DateTime(now.year, now.month, now.day + day, hour, minute);
+
+    // Ramadan mode: suhoor and iftar in place of the day's meals, water only
+    // after iftar, and no evening nudge — the night after iftar is family
+    // time, and the iftar reminder already asks for the plate. Only while
+    // meal reminders are on at all, which is what a non-empty [meals] says.
+    if (ramadan != null && meals.isNotEmpty) {
+      _planRamadan(out, ramadan, meals, water, now, voice, lang, on);
+      return _rest(out, weighIn, recapAt, now, voice, lang, on);
+    }
 
     for (var day = 0; day < mealDays; day++) {
       for (final meal in meals) {
@@ -139,11 +153,11 @@ abstract final class ReminderHorizon {
         if (day == 0 && meal.loggedToday) continue;
         final at = on(day, meal.hour, meal.minute);
         if (!at.isAfter(now)) continue;
-        final body = VoiceCopy.meal(meal.slot, voice, at);
+        final body = NotificationText.meal(meal.slot, voice, at, lang);
         out.add(
           PlannedNotification(
             id: mealId(day, meal.slot),
-            title: ReminderSchedule.title(meal.slot),
+            title: NotificationText.mealTitle(meal.slot, lang),
             body: body,
             at: at,
             channel: NotificationChannel.meals,
@@ -166,8 +180,8 @@ abstract final class ReminderHorizon {
         out.add(
           PlannedNotification(
             id: summaryId(day),
-            title: DaySummarySchedule.title,
-            body: VoiceCopy.evening(voice),
+            title: NotificationText.eveningTitle(lang),
+            body: NotificationText.evening(voice, lang),
             at: at,
             channel: NotificationChannel.progress,
             payload: ReminderPayload(
@@ -186,8 +200,8 @@ abstract final class ReminderHorizon {
         out.add(
           PlannedNotification(
             id: waterId(day, drink.index),
-            title: WaterSchedule.title,
-            body: VoiceCopy.water(voice),
+            title: NotificationText.water(lang),
+            body: NotificationText.waterBody(voice, lang),
             at: at,
             channel: NotificationChannel.water,
             payload: ReminderPayload(
@@ -199,6 +213,98 @@ abstract final class ReminderHorizon {
       }
     }
 
+    return _rest(out, weighIn, recapAt, now, voice, lang, on);
+  }
+
+  /// Suhoor, iftar and post-iftar water for the coming days. Times move with
+  /// the sun, so each day is computed on its own.
+  static void _planRamadan(
+    List<PlannedNotification> out,
+    RamadanPlace place,
+    List<MealReminder> meals,
+    List<WaterReminder> water,
+    DateTime now,
+    NotificationVoice voice,
+    NotificationLanguage lang,
+    DateTime Function(int, int, int) on,
+  ) {
+    bool logged(MealSlot slot) =>
+        meals.any((m) => m.slot == slot && m.loggedToday);
+
+    for (var day = 0; day < mealDays; day++) {
+      final date = on(day, 12, 0);
+      final (suhoor, iftar) = RamadanSchedule.mealsOn(place, date);
+      for (final (slot, minute, title, body) in [
+        (
+          MealSlot.breakfast,
+          suhoor,
+          NotificationText.suhoorTitle(lang),
+          NotificationText.suhoor(voice, lang),
+        ),
+        (
+          MealSlot.dinner,
+          iftar,
+          NotificationText.iftarTitle(lang),
+          NotificationText.iftar(voice, lang),
+        ),
+      ]) {
+        if (day == 0 && logged(slot)) continue;
+        final at = on(day, minute ~/ 60, minute % 60);
+        if (!at.isAfter(now)) continue;
+        out.add(
+          PlannedNotification(
+            id: mealId(day, slot),
+            title: title,
+            body: body,
+            at: at,
+            channel: NotificationChannel.meals,
+            payload: ReminderPayload(
+              kind: ReminderPayload.meal,
+              slot: slot,
+              day: ReminderPayload.dayOf(at),
+            ).encode(),
+          ),
+        );
+      }
+    }
+
+    if (water.isEmpty) return;
+    for (var day = 0; day < waterDays; day++) {
+      final date = on(day, 12, 0);
+      for (final (i, minute) in RamadanSchedule.waterOn(
+        place,
+        date,
+        water.length,
+      ).indexed) {
+        final at = on(day, minute ~/ 60, minute % 60);
+        if (!at.isAfter(now)) continue;
+        out.add(
+          PlannedNotification(
+            id: waterId(day, i),
+            title: NotificationText.water(lang),
+            body: NotificationText.waterBody(voice, lang),
+            at: at,
+            channel: NotificationChannel.water,
+            payload: ReminderPayload(
+              kind: ReminderPayload.water,
+              day: ReminderPayload.dayOf(at),
+            ).encode(),
+          ),
+        );
+      }
+    }
+  }
+
+  /// The weigh-in and the recap, which Ramadan does not change, then the sort.
+  static List<PlannedNotification> _rest(
+    List<PlannedNotification> out,
+    WeightReminder? weighIn,
+    DateTime? recapAt,
+    DateTime now,
+    NotificationVoice voice,
+    NotificationLanguage lang,
+    DateTime Function(int, int, int) on,
+  ) {
     if (weighIn != null) {
       // The next one only. Someone who has not opened the app in a week has
       // not been weighing in through it either.
@@ -212,8 +318,8 @@ abstract final class ReminderHorizon {
       out.add(
         PlannedNotification(
           id: weighInId,
-          title: WeighInSchedule.title,
-          body: VoiceCopy.weighIn(voice),
+          title: NotificationText.weighInTitle(lang),
+          body: NotificationText.weighIn(voice, lang),
           at: at,
           channel: NotificationChannel.weighIn,
           payload: ReminderPayload(
@@ -227,12 +333,15 @@ abstract final class ReminderHorizon {
     // The monthly Plate Recap, when the coordinator says one is due within
     // the horizon. About the month that has just ended at [recapAt].
     if (recapAt != null && recapAt.isAfter(now)) {
-      final month = PlateRecap.monthName(PlateRecap.previousMonth(recapAt));
+      final month = NotificationText.monthName(
+        PlateRecap.previousMonth(recapAt).month,
+        lang,
+      );
       out.add(
         PlannedNotification(
           id: recapId,
-          title: 'Plate Recap',
-          body: VoiceCopy.recap(voice, month),
+          title: NotificationText.recapTitle(lang),
+          body: NotificationText.recap(voice, month, lang),
           at: recapAt,
           channel: NotificationChannel.progress,
           payload: ReminderPayload(

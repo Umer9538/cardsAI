@@ -5,6 +5,7 @@ import '../../../core/design/design_canvas.dart';
 import '../../../core/design/design_spread.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
 import '../../auth/presentation/widgets/auth_widgets.dart';
 import '../../premium/presentation/widgets/premium_widgets.dart';
 import 'scan_controller.dart';
@@ -44,10 +45,10 @@ class _DescribeMealScreenState extends ConsumerState<DescribeMealScreen> {
   final _fieldKey = GlobalKey();
   String? _error;
 
-  static const List<String> _examples = [
-    'Two slices of pepperoni pizza and a side salad with ranch',
-    'Large flat white and a blueberry muffin',
-    'Chicken burrito, no rice, extra guacamole',
+  static List<String> _examples(AppLocalizations l10n) => [
+    l10n.describeExample1,
+    l10n.describeExample2,
+    l10n.describeExample3,
   ];
 
   @override
@@ -59,7 +60,7 @@ class _DescribeMealScreenState extends ConsumerState<DescribeMealScreen> {
   Future<void> _analyse() async {
     final description = _text.text.trim();
     if (description.length < 3) {
-      setState(() => _error = 'Describe what you ate.');
+      setState(() => _error = context.l10n.describeEmpty);
       return;
     }
     setState(() => _error = null);
@@ -69,7 +70,7 @@ class _DescribeMealScreenState extends ConsumerState<DescribeMealScreen> {
     if (!mounted) return;
 
     if (ref.read(scanControllerProvider).hasError) {
-      setState(() => _error = controller.errorMessage);
+      setState(() => _error = controller.errorMessageIn(context.l10n));
     } else {
       widget.onAnalysed?.call();
     }
@@ -81,15 +82,14 @@ class _DescribeMealScreenState extends ConsumerState<DescribeMealScreen> {
     final wide = DesignSpread.wanted(context);
 
     final entry = <Widget>[
-      PremiumTopBar(title: 'Describe', onBack: widget.onBack),
+      PremiumTopBar(title: context.l10n.describeTitle, onBack: widget.onBack),
 
       Positioned(
         left: 20,
         top: 147,
         width: 388,
         child: Text(
-          'Say what you ate, in your own words. The more detail — how much, '
-          'how it was cooked, what was on it — the closer the estimate.',
+          context.l10n.describeIntro,
           style: AppTypography.socialLabel(color: AppColors.placeholder),
         ),
       ),
@@ -133,7 +133,7 @@ class _DescribeMealScreenState extends ConsumerState<DescribeMealScreen> {
               cursorColor: AppColors.primary,
               textInputAction: TextInputAction.newline,
               decoration: InputDecoration.collapsed(
-                hintText: 'e.g. two eggs on toast with butter',
+                hintText: context.l10n.describeHint,
                 hintStyle: AppTypography.body(color: AppColors.placeholder),
               ),
               onChanged: (_) {
@@ -160,7 +160,10 @@ class _DescribeMealScreenState extends ConsumerState<DescribeMealScreen> {
         top: 455,
         width: 388,
         height: 25,
-        child: Text('Try something like', style: AppTypography.label()),
+        child: Text(
+          context.l10n.describeExamplesHeading,
+          style: AppTypography.label(),
+        ),
       ),
 
       // Tapping an example fills the field. Staring at an empty box is the
@@ -176,7 +179,7 @@ class _DescribeMealScreenState extends ConsumerState<DescribeMealScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final (i, example) in _examples.indexed) ...[
+            for (final (i, example) in _examples(context.l10n).indexed) ...[
               if (i > 0) const SizedBox(height: 12),
               _ExampleChip(
                 text: example,
@@ -196,7 +199,11 @@ class _DescribeMealScreenState extends ConsumerState<DescribeMealScreen> {
       top: top,
       width: 388,
       height: 50,
-      child: PrimaryButton(label: 'Analyse', onPressed: _analyse, busy: busy),
+      child: PrimaryButton(
+        label: context.l10n.describeAnalyse,
+        onPressed: _analyse,
+        busy: busy,
+      ),
     );
 
     return Scaffold(

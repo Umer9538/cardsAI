@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import '../../../../core/nutrition/dish_taxonomy.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../onboarding/presentation/widgets/quiz_controls.dart';
+import 'diet_labels.dart';
 
 /// The taste quiz's own controls, in the same sticker-book idiom as the
 /// onboarding quiz — cream ground, flat colour, a thick black outline and a
@@ -51,7 +53,7 @@ class DishTile extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: selected,
-        label: dish.name,
+        label: context.content(dish.name),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOut,
@@ -174,16 +176,18 @@ class _Band extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            dish.name,
-            style: AppTypography.meta(color: QuizPalette.ink)
-                .copyWith(fontWeight: FontWeight.w700),
+            context.content(dish.name),
+            style: AppTypography.meta(
+              color: QuizPalette.ink,
+            ).copyWith(fontWeight: FontWeight.w700),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           Text(
-            dish.cuisine.label,
-            style: AppTypography.divider(color: AppColors.inkMuted)
-                .copyWith(fontSize: 11, height: 14 / 11),
+            DietLabels.cuisine(context.l10n, dish.cuisine),
+            style: AppTypography.divider(
+              color: AppColors.inkMuted,
+            ).copyWith(fontSize: 11, height: 14 / 11),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -393,10 +397,7 @@ class NeitherButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: QuizPalette.card,
           borderRadius: BorderRadius.circular(100),
-          border: Border.all(
-            color: QuizPalette.ink,
-            width: QuizPalette.stroke,
-          ),
+          border: Border.all(color: QuizPalette.ink, width: QuizPalette.stroke),
           boxShadow: pressed ? const [] : QuizPalette.shadow,
         ),
         clipBehavior: Clip.antiAlias,
@@ -410,8 +411,9 @@ class NeitherButton extends StatelessWidget {
             child: Center(
               child: Text(
                 label,
-                style: AppTypography.buttonLabel(color: QuizPalette.ink)
-                    .copyWith(fontWeight: FontWeight.w600),
+                style: AppTypography.buttonLabel(
+                  color: QuizPalette.ink,
+                ).copyWith(fontWeight: FontWeight.w600),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

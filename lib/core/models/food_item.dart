@@ -22,6 +22,9 @@ class FoodItem {
     this.confidence = FoodConfidence.unknown,
     this.userEdited = false,
     this.imageUrl,
+    this.localName,
+    this.localPortion,
+    this.localLanguage,
   });
 
   final String id;
@@ -47,20 +50,45 @@ class FoodItem {
   /// is the picture.
   final String? imageUrl;
 
+  /// The food named in the reader's own language — "چکن کڑاہی" — when the
+  /// source gave one: the scan model writes it beside the English, and the
+  /// Gulf tables carry Arabic. [name] stays English underneath, because it is
+  /// what the databases, the home measures and Apple Health understand.
+  final String? localName;
+
+  /// [portionDescription] in the same language, "آدھی پلیٹ".
+  final String? localPortion;
+
+  /// Which language [localName] and [localPortion] are in (`ur`, `ar`).
+  final String? localLanguage;
+
+  /// The name to draw for a reader of [language]: the food's own local name
+  /// when it is in that language, else the English.
+  String displayName(String language) =>
+      language == localLanguage && (localName?.isNotEmpty ?? false)
+      ? localName!
+      : name;
+
+  /// The portion to draw for a reader of [language], or null to fall back to
+  /// translating [portionDescription] word by word.
+  String? displayPortion(String language) =>
+      language == localLanguage && (localPortion?.isNotEmpty ?? false)
+      ? localPortion
+      : null;
+
   /// Set once someone changes a value, so an edit is never silently overwritten
   /// by a re-analysis, and so the edit rate can be measured.
   final bool userEdited;
 
   /// True when the item should render a "check this" affordance.
-  bool get needsReview =>
-      confidence == FoodConfidence.low && !userEdited;
+  bool get needsReview => confidence == FoodConfidence.low && !userEdited;
 
   /// Re-scales the figures to [factor] times the current portion.
   FoodItem scaledBy(double factor) => copyWith(
-        nutrition: nutrition * factor,
-        portionGrams: portionGrams == null ? null : portionGrams! * factor,
-        userEdited: true,
-      );
+    nutrition: nutrition * factor,
+    portionGrams: portionGrams == null ? null : portionGrams! * factor,
+    userEdited: true,
+  );
 
   FoodItem copyWith({
     String? id,
@@ -72,48 +100,62 @@ class FoodItem {
     FoodConfidence? confidence,
     bool? userEdited,
     String? imageUrl,
-  }) =>
-      FoodItem(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        nutrition: nutrition ?? this.nutrition,
-        portionDescription: portionDescription ?? this.portionDescription,
-        portionGrams: portionGrams ?? this.portionGrams,
-        source: source ?? this.source,
-        confidence: confidence ?? this.confidence,
-        userEdited: userEdited ?? this.userEdited,
-        imageUrl: imageUrl ?? this.imageUrl,
-      );
+  }) {
+    // A new name is a new food as far as the translation goes: keeping the
+    // old local name would show "Chicken karahi" in Urdu over a food someone
+    // just renamed to "Mutton karahi".
+    final renamed = name != null && name != this.name;
+    return FoodItem(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      nutrition: nutrition ?? this.nutrition,
+      portionDescription: portionDescription ?? this.portionDescription,
+      portionGrams: portionGrams ?? this.portionGrams,
+      source: source ?? this.source,
+      confidence: confidence ?? this.confidence,
+      userEdited: userEdited ?? this.userEdited,
+      imageUrl: imageUrl ?? this.imageUrl,
+      localName: renamed ? null : localName,
+      localPortion: renamed ? null : localPortion,
+      localLanguage: renamed ? null : localLanguage,
+    );
+  }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'nutrition': nutrition.toJson(),
-        'portionDescription': portionDescription,
-        'portionGrams': portionGrams,
-        'source': source.name,
-        'confidence': confidence.name,
-        'userEdited': userEdited,
-        'imageUrl': imageUrl,
-      };
+    'id': id,
+    'name': name,
+    'nutrition': nutrition.toJson(),
+    'portionDescription': portionDescription,
+    'portionGrams': portionGrams,
+    'source': source.name,
+    'confidence': confidence.name,
+    'userEdited': userEdited,
+    'imageUrl': imageUrl,
+    if (localName != null) 'localName': localName,
+    if (localPortion != null) 'localPortion': localPortion,
+    if (localLanguage != null) 'localLanguage': localLanguage,
+  };
 
   factory FoodItem.fromJson(Map<String, dynamic> json) => FoodItem(
-        id: json['id'] as String,
-        name: json['name'] as String? ?? '',
-        nutrition: Nutrition.fromJson(
-          (json['nutrition'] as Map?)?.cast<String, dynamic>() ?? const {},
-        ),
-        portionDescription: json['portionDescription'] as String? ?? '',
-        portionGrams: (json['portionGrams'] as num?)?.toDouble(),
-        source: _enumOf(FoodSource.values, json['source'], FoodSource.ai),
-        confidence: _enumOf(
-          FoodConfidence.values,
-          json['confidence'],
-          FoodConfidence.unknown,
-        ),
-        userEdited: json['userEdited'] as bool? ?? false,
-        imageUrl: json['imageUrl'] as String?,
-      );
+    id: json['id'] as String,
+    name: json['name'] as String? ?? '',
+    nutrition: Nutrition.fromJson(
+      (json['nutrition'] as Map?)?.cast<String, dynamic>() ?? const {},
+    ),
+    portionDescription: json['portionDescription'] as String? ?? '',
+    portionGrams: (json['portionGrams'] as num?)?.toDouble(),
+    source: _enumOf(FoodSource.values, json['source'], FoodSource.ai),
+    confidence: _enumOf(
+      FoodConfidence.values,
+      json['confidence'],
+      FoodConfidence.unknown,
+    ),
+    userEdited: json['userEdited'] as bool? ?? false,
+    imageUrl: json['imageUrl'] as String?,
+    localName: json['localName'] as String?,
+    localPortion: json['localPortion'] as String?,
+    localLanguage: json['localLanguage'] as String?,
+  );
 
   /// Unknown names fall back to [fallback] rather than throwing, so a value
   /// added server-side cannot crash an older build.

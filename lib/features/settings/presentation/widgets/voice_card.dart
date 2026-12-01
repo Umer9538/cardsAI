@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/notifications/notification_voice.dart';
+import '../../../../core/notifications/notification_language.dart';
+import '../../../../core/models/models.dart';
 import '../../../../core/providers/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import 'settings_widgets.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Which voice the notifications speak in — Gentle, Deadpan or Minimal.
 ///
@@ -29,18 +32,22 @@ class VoiceCard extends ConsumerWidget {
       children: [
         SizedBox(
           width: double.infinity,
-          child: Text('Notification voice', style: AppTypography.body()),
+          child: Text(
+            context.l10n.notifVoiceTitle,
+            style: AppTypography.body(),
+          ),
         ),
         for (final voice in NotificationVoice.values)
           _VoiceRow(
             voice: voice,
             selected: voice == chosen,
-            onTap: () => ref.read(notificationVoiceProvider.notifier).set(voice),
+            onTap: () =>
+                ref.read(notificationVoiceProvider.notifier).set(voice),
           ),
         SizedBox(
           width: double.infinity,
           child: Text(
-            '“${VoiceCopy.sample(chosen)}”',
+            '“${NotificationText.meal(MealSlot.lunch, chosen, DateTime(2026), NotificationLanguage.parse(context.languageCode))}”',
             style: AppTypography.meta(color: AppColors.placeholder),
           ),
         ),
@@ -62,10 +69,26 @@ class _VoiceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // [NotificationVoice] carries its English label in core; translated here.
+    final (label, description) = switch (voice) {
+      NotificationVoice.gentle => (
+        l10n.notifVoiceGentle,
+        l10n.notifVoiceGentleBody,
+      ),
+      NotificationVoice.deadpan => (
+        l10n.notifVoiceDeadpan,
+        l10n.notifVoiceDeadpanBody,
+      ),
+      NotificationVoice.minimal => (
+        l10n.notifVoiceMinimal,
+        l10n.notifVoiceMinimalBody,
+      ),
+    };
     return Semantics(
       button: true,
       selected: selected,
-      label: '${voice.label}. ${voice.description}',
+      label: '$label. $description',
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
@@ -81,9 +104,9 @@ class _VoiceRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(voice.label, style: AppTypography.body()),
+                    Text(label, style: AppTypography.body()),
                     Text(
-                      voice.description,
+                      description,
                       style: AppTypography.meta(color: AppColors.placeholder),
                     ),
                   ],

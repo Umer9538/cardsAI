@@ -12,6 +12,7 @@ import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/hero_card.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
 import '../../app/presentation/home_screen.dart' show NutritionRow;
 import '../../app/presentation/widgets/bottom_nav.dart';
 import '../../app/presentation/widgets/segmented_tabs.dart';
@@ -118,7 +119,7 @@ class DietsScreen extends ConsumerWidget {
         top: 71,
         width: 300,
         height: 36,
-        child: Text('Diets', style: AppTypography.topBarTitle()),
+        child: Text(context.l10n.dietTitle, style: AppTypography.topBarTitle()),
       ),
       Positioned(
         left: 20,
@@ -126,7 +127,7 @@ class DietsScreen extends ConsumerWidget {
         width: 387,
         height: 49,
         child: SegmentedTabs(
-          labels: const ['All Diets', 'My Diets'],
+          labels: [context.l10n.dietTabAll, context.l10n.dietTabMine],
           selected: tab.index,
           onChanged: onTabChanged == null
               ? null
@@ -148,7 +149,10 @@ class DietsScreen extends ConsumerWidget {
           top: 216,
           width: 388,
           height: 36,
-          child: Text('Diets', style: AppTypography.topBarTitle()),
+          child: Text(
+            context.l10n.dietTitle,
+            style: AppTypography.topBarTitle(),
+          ),
         ),
       ],
       if (tab == DietsTab.mine)
@@ -215,7 +219,10 @@ class DietsScreen extends ConsumerWidget {
                     top: 71,
                     width: 300,
                     height: 36,
-                    child: Text('Diets', style: AppTypography.topBarTitle()),
+                    child: Text(
+                      context.l10n.dietTitle,
+                      style: AppTypography.topBarTitle(),
+                    ),
                   ),
                   Positioned(
                     left: 20,
@@ -223,7 +230,10 @@ class DietsScreen extends ConsumerWidget {
                     width: 387,
                     height: 49,
                     child: SegmentedTabs(
-                      labels: const ['All Diets', 'My Diets'],
+                      labels: [
+                        context.l10n.dietTabAll,
+                        context.l10n.dietTabMine,
+                      ],
                       selected: tab.index,
                       onChanged: onTabChanged == null
                           ? null
@@ -238,7 +248,10 @@ class DietsScreen extends ConsumerWidget {
                       top: 364,
                       width: 388,
                       height: 36,
-                      child: Text('Diets', style: AppTypography.topBarTitle()),
+                      child: Text(
+                        context.l10n.dietTitle,
+                        style: AppTypography.topBarTitle(),
+                      ),
                     ),
                   ],
 
@@ -298,11 +311,11 @@ class _HeaderCard extends StatelessWidget {
       top: 216,
       width: 388,
       height: 128,
-      child: const HeroCard(
+      child: HeroCard(
         colour: AppColors.lilac,
         ink: AppColors.ink,
-        title: 'Explore Diet Plans',
-        body: 'Personalized plans to match your goals and lifestyle.',
+        title: context.l10n.dietHeroTitle,
+        body: context.l10n.dietHeroBody,
       ),
     );
   }
@@ -346,7 +359,7 @@ class _EmptyTitle extends StatelessWidget {
   const _EmptyTitle();
   @override
   Widget build(BuildContext context) => Text(
-    'No Diet Plans Yet.',
+    context.l10n.dietEmptyTitle,
     style: AppTypography.cardTitle(),
     textAlign: TextAlign.center,
   );
@@ -356,7 +369,7 @@ class _EmptySubtitle extends StatelessWidget {
   const _EmptySubtitle();
   @override
   Widget build(BuildContext context) => Text(
-    'Start a personalized diet to make tracking even easier.',
+    context.l10n.dietEmptyBody,
     style: AppTypography.socialLabel(),
     textAlign: TextAlign.center,
   );
@@ -443,7 +456,10 @@ class DietCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Text(plan.name, style: AppTypography.cardHeading()),
+          Text(
+            context.content(plan.name),
+            style: AppTypography.cardHeading(),
+          ),
           const SizedBox(height: 4),
           SizedBox(height: 19, child: NutritionRow(nutrition: plan.nutrition)),
         ],
@@ -469,8 +485,9 @@ class _BuiltForTag extends StatelessWidget {
         border: Border.all(color: AppColors.primary),
       ),
       child: Text(
-        'Built for you',
+        context.l10n.dietBuiltForYou,
         style: AppTypography.meta(color: AppColors.primary),
+        maxLines: 1,
       ),
     );
   }
@@ -516,14 +533,14 @@ class _BuildPlanCard extends StatelessWidget {
                   // ellipsises is a promise cut off mid-word. 18pt measures
                   // 263 and still fits at the 1.15 text-scale ceiling.
                   Text(
-                    'Build a plan around your taste',
+                    context.l10n.dietBuildCardTitle,
                     style: AppTypography.cardHeading(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'A 50-second quiz — tap what looks good',
+                    context.l10n.dietBuildCardBody,
                     style: AppTypography.meta(color: AppColors.placeholder),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

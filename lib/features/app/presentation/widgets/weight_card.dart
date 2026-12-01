@@ -10,6 +10,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../auth/presentation/widgets/auth_widgets.dart';
 import '../../../../core/design/app_toast.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Weight, on Home.
 ///
@@ -59,7 +60,9 @@ class WeightCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final history =
-        preview ?? ref.watch(weightHistoryProvider).value ?? WeightHistory.empty;
+        preview ??
+        ref.watch(weightHistoryProvider).value ??
+        WeightHistory.empty;
     final units = ref.watch(unitSystemProvider);
     final goal = ref.watch(profileProvider).value?.goalWeightKg;
 
@@ -87,10 +90,15 @@ class WeightCard extends ConsumerWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text('Weight', style: AppTypography.cardHeading()),
+                    child: Text(
+                      context.l10n.weightTitle,
+                      style: AppTypography.cardHeading(),
+                    ),
                   ),
                   Text(
-                    trend == null ? 'Add' : 'Update',
+                    trend == null
+                        ? context.l10n.weightAdd
+                        : context.l10n.weightUpdate,
                     style: AppTypography.meta(color: AppColors.primary),
                   ),
                 ],
@@ -98,7 +106,7 @@ class WeightCard extends ConsumerWidget {
               const SizedBox(height: 10),
               if (trend == null)
                 Text(
-                  'No readings yet. One a week is enough to see a direction.',
+                  context.l10n.weightEmpty,
                   style: AppTypography.meta(color: AppColors.placeholder),
                 )
               else ...[
@@ -118,7 +126,7 @@ class WeightCard extends ConsumerWidget {
                     const SizedBox(width: 10),
                     if (change != null)
                       Text(
-                        _changeLabel(change, units),
+                        _changeLabel(context.l10n, change, units),
                         style: AppTypography.meta(
                           // Neither direction is coloured as good or bad. The
                           // app does not know whether someone is cutting or
@@ -131,7 +139,7 @@ class WeightCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _caption(trend, goal, units),
+                  _caption(context.l10n, trend, goal, units),
                   style: AppTypography.meta(color: AppColors.textSecondary),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -154,19 +162,29 @@ class WeightCard extends ConsumerWidget {
     );
   }
 
-  static String _changeLabel(double change, UnitSystem units) {
-    if (change.abs() < 0.05) return 'steady over 2 weeks';
+  static String _changeLabel(
+    AppLocalizations l10n,
+    double change,
+    UnitSystem units,
+  ) {
+    if (change.abs() < 0.05) return l10n.weightSteady;
     final sign = change > 0 ? '+' : '−';
-    return '$sign${units.formatWeight(change.abs())} '
-        '${units.weightUnit} in 2 weeks';
+    return l10n.weightChange(
+      '$sign${units.formatWeight(change.abs())}',
+      units.weightUnit,
+    );
   }
 
-  static String _caption(double trend, double? goal, UnitSystem units) {
-    if (goal == null) return '7-day average';
+  static String _caption(
+    AppLocalizations l10n,
+    double trend,
+    double? goal,
+    UnitSystem units,
+  ) {
+    if (goal == null) return l10n.weightAverage;
     final away = (trend - goal).abs();
-    if (away < 0.3) return '7-day average · at your goal';
-    return '7-day average · ${units.formatWeight(away)} '
-        '${units.weightUnit} from your goal';
+    if (away < 0.3) return l10n.weightAtGoal;
+    return l10n.weightFromGoal(units.formatWeight(away), units.weightUnit);
   }
 }
 
@@ -210,8 +228,7 @@ class _Sparkline extends CustomPainter {
     );
 
     final lastX = size.width;
-    final lastY =
-        size.height - ((values.last - min) / span) * size.height;
+    final lastY = size.height - ((values.last - min) / span) * size.height;
     canvas.drawCircle(
       Offset(lastX - 2, lastY),
       3,
@@ -258,6 +275,7 @@ class _WeightSheetState extends ConsumerState<_WeightSheet> {
   Future<void> _save() async {
     final units = ref.read(unitSystemProvider);
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     void refuse(String why) =>
         messenger.showSnackBar(appToast(why, tone: ToastTone.error));
 
@@ -265,7 +283,7 @@ class _WeightSheetState extends ConsumerState<_WeightSheet> {
     // Every one of these used to be a bare `return`, so the sheet simply did
     // not close and Save read as broken.
     if (typed == null || typed <= 0) {
-      refuse('Enter your weight as a number.');
+      refuse(l10n.weightNotANumber);
       return;
     }
 
@@ -273,9 +291,7 @@ class _WeightSheetState extends ConsumerState<_WeightSheet> {
     // every other body measurement here.
     final kg = units.isMetric ? typed : typed / 2.2046226218;
     if (kg < 25 || kg > 350) {
-      refuse(units.isMetric
-          ? 'Weight must be between 25 and 350 kg.'
-          : 'Weight must be between 55 and 770 lb.');
+      refuse(units.isMetric ? l10n.weightRangeKg : l10n.weightRangeLb);
       return;
     }
 
@@ -318,11 +334,13 @@ class _WeightSheetState extends ConsumerState<_WeightSheet> {
                 ),
               ),
               const SizedBox(height: 18),
-              Text("Today's weight", style: AppTypography.cardHeading()),
+              Text(
+                context.l10n.weightToday,
+                style: AppTypography.cardHeading(),
+              ),
               const SizedBox(height: 4),
               Text(
-                'First thing in the morning is the most comparable, but any '
-                'time beats skipping it.',
+                context.l10n.weightSheetHint,
                 style: AppTypography.meta(color: AppColors.placeholder),
               ),
               const SizedBox(height: 16),
@@ -353,7 +371,9 @@ class _WeightSheetState extends ConsumerState<_WeightSheet> {
                         onSubmitted: (_) => _save(),
                         decoration: InputDecoration.collapsed(
                           hintText: units.isMetric ? '80.5' : '177',
-                          hintStyle: AppTypography.body(color: AppColors.placeholder),
+                          hintStyle: AppTypography.body(
+                            color: AppColors.placeholder,
+                          ),
                         ),
                       ),
                     ),
@@ -379,14 +399,16 @@ class _WeightSheetState extends ConsumerState<_WeightSheet> {
                 alignment: Alignment.centerLeft,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () =>
-                      ref.read(unitSystemProvider.notifier).toggle(),
+                  onTap: () => ref.read(unitSystemProvider.notifier).toggle(),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Text(
-                      units.isMetric ? 'Use pounds' : 'Use kilograms',
-                      style: AppTypography.meta(color: AppColors.primary)
-                          .copyWith(decoration: TextDecoration.underline),
+                      units.isMetric
+                          ? context.l10n.weightUsePounds
+                          : context.l10n.weightUseKilograms,
+                      style: AppTypography.meta(
+                        color: AppColors.primary,
+                      ).copyWith(decoration: TextDecoration.underline),
                     ),
                   ),
                 ),
@@ -396,7 +418,7 @@ class _WeightSheetState extends ConsumerState<_WeightSheet> {
                 height: 50,
                 width: double.infinity,
                 child: PrimaryButton(
-                  label: 'Save',
+                  label: context.l10n.save,
                   busy: _busy,
                   onPressed: _busy ? null : _save,
                 ),

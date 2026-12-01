@@ -8,6 +8,7 @@ import '../../../core/design/design_spread.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../data/firebase/firebase_auth_repository.dart';
+import '../../../l10n/l10n.dart';
 import 'auth_controller.dart';
 import 'widgets/auth_widgets.dart';
 
@@ -64,10 +65,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _submit() async {
     setState(() {
       _emailError = _email.text.trim().isEmpty
-          ? 'Please enter your email'
+          ? context.l10n.authEnterEmail
           : null;
       _passwordError = _password.text.isEmpty
-          ? 'Please enter your password'
+          ? context.l10n.authEnterPassword
           : null;
     });
     if (_emailError != null || _passwordError != null) return;
@@ -82,7 +83,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       widget.onLoggedIn?.call();
     } else {
       setState(() {
-        final message = controller.errorMessage;
+        final message = controller.errorMessageIn(context.l10n);
         // 'weak-password' is the only failure that belongs under the password
         // field; everything else reads as an address problem.
         final aboutPassword = controller.errorCode == 'weak-password';
@@ -108,7 +109,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } else if (controller.errorCode == FirebaseAuthRepository.cancelledCode) {
       controller.clearError();
     } else {
-      setState(() => _emailError = controller.errorMessage);
+      setState(() => _emailError = controller.errorMessageIn(context.l10n));
     }
   }
 
@@ -119,8 +120,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final wide = DesignSpread.wanted(context);
     final fields = <Widget>[
       AuthTextField(
-        label: 'Email',
-        hint: 'Enter Email',
+        label: context.l10n.authEmail,
+        hint: context.l10n.authEmailHint,
         controller: _email,
         errorText: _emailError,
         keyboardType: TextInputType.emailAddress,
@@ -128,8 +129,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ),
       const SizedBox(height: 20),
       AuthTextField(
-        label: 'Password',
-        hint: 'Enter Password',
+        label: context.l10n.authPassword,
+        hint: context.l10n.authPasswordHint,
         controller: _password,
         errorText: _passwordError,
         obscure: true,
@@ -143,7 +144,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           onTap: widget.onForgotPassword,
           behavior: HitTestBehavior.opaque,
           child: Text(
-            'Forgot Password?',
+            context.l10n.authForgotPasswordLink,
             style: AppTypography.body(),
             textAlign: TextAlign.right,
           ),
@@ -155,7 +156,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       const SizedBox(height: 32),
       SocialButton(
         icon: 'assets/images/auth/icon_google.png',
-        label: 'Continue with Google',
+        label: context.l10n.authContinueGoogle,
         onPressed: busy
             ? null
             : () => _submitProvider(
@@ -166,7 +167,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         const SizedBox(height: 20),
         SocialButton(
           icon: 'assets/images/auth/icon_apple.png',
-          label: 'Continue with Apple',
+          label: context.l10n.authContinueApple,
           onPressed: busy
               ? null
               : () => _submitProvider(
@@ -176,13 +177,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ],
     ];
     final logIn = PrimaryButton(
-      label: 'Log In',
+      label: context.l10n.authLogIn,
       onPressed: _submit,
       busy: busy,
     );
     final footer = AuthFooterLink(
-      text: 'Don’t have an account? ',
-      actionText: 'Sign Up',
+      text: context.l10n.authNoAccount,
+      actionText: context.l10n.authSignUp,
       onTap: widget.onSignUp,
     );
 
@@ -217,19 +218,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             // the title and drops "Carbs AI". Left-aligned text does not move
             // when the box grows, so both are given the artboard's full content
             // width instead.
-            const Positioned(
+            Positioned(
               left: 20,
               top: 135,
               width: 388,
               height: 42,
-              child: _Title('Welcome Back to Carbs AI'),
+              child: _Title(context.l10n.authWelcomeBack),
             ),
-            const Positioned(
+            Positioned(
               left: 20,
               top: 181,
               width: 388,
               height: 25,
-              child: _Subtitle('Eat better. Get back on track.'),
+              child: _Subtitle(context.l10n.authTagline),
             ),
 
             // Everything from the email label down to the Apple button is one

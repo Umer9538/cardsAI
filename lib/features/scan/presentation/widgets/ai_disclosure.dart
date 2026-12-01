@@ -5,6 +5,7 @@ import '../../../../core/providers/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../data/local/json_store.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../auth/presentation/widgets/auth_widgets.dart';
 
 /// Told once, before the first thing that sends food data off the device.
@@ -57,20 +58,18 @@ class _Sheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Before your first scan', style: AppTypography.sectionTitle()),
+            Text(
+              context.l10n.scanDisclosureTitle,
+              style: AppTypography.sectionTitle(),
+            ),
             const SizedBox(height: 12),
             Text(
-              'To work out what is on your plate, the photo you take — or the '
-              'description you type — is sent to our AI provider, OpenRouter, '
-              'which routes it to OpenAI. The same happens with your targets '
-              'and your answers when you build a meal plan.',
+              context.l10n.scanDisclosureBody,
               style: AppTypography.body(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 10),
             Text(
-              'Your name, your email and your account are never sent with it. '
-              'Nothing is used to train AI models. Barcode, search and typing '
-              'a food in by hand never leave anything with the AI provider.',
+              context.l10n.scanDisclosurePrivacy,
               style: AppTypography.body(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 18),
@@ -78,7 +77,7 @@ class _Sheet extends StatelessWidget {
               height: 50,
               width: double.infinity,
               child: PrimaryButton(
-                label: 'Got it',
+                label: context.l10n.scanDisclosureAgree,
                 onPressed: () => Navigator.of(context).pop(true),
               ),
             ),
@@ -92,7 +91,7 @@ class _Sheet extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Text(
-                      'Not now',
+                      context.l10n.scanDisclosureNotNow,
                       style: AppTypography.socialLabel(
                         color: AppColors.placeholder,
                       ),

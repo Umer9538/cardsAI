@@ -151,6 +151,15 @@ abstract final class StoreKeys {
   /// handset's.
   static const String notificationVoice = 'carbsai.notificationVoice';
 
+  /// Ramadan mode on or off — see `RamadanPlace`.
+  static const String ramadanMode = 'carbsai.ramadanMode';
+
+  /// "Glucose after meals" on or off — see `GlucoseAroundMeal`.
+  static const String readGlucose = 'carbsai.readGlucose';
+
+  /// The app's language — an `AppLanguage` name; absent follows the phone.
+  static const String language = 'carbsai.language';
+
   /// Whether the diary is being copied into Apple Health / Health Connect.
   ///
   /// Device-scoped, because the health store being written to is this
@@ -193,6 +202,9 @@ abstract final class StoreKeys {
     weighInReminder,
     waterReminder,
     notificationVoice,
+    ramadanMode,
+    readGlucose,
+    language,
     // Both go, and the switch goes with the ledger on purpose: the next
     // account on this device must not quietly carry on writing meals into the
     // previous owner's Apple Health. Samples already written stay where they

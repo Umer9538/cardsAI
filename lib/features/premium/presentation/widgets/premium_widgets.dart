@@ -1,9 +1,53 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/models/models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Shared pieces of the premium flow (Figma frames 16–22).
+
+/// A plan's name in the reader's language.
+///
+/// [SubscriptionPlan] is a core model with English text and no context, so the
+/// paywall translates at the point of display. Matched on the English the
+/// catalogue carries, not the id, so a name the store supplies instead is shown
+/// as it came.
+String planNameOf(SubscriptionPlan plan, AppLocalizations l10n) =>
+    switch (plan.name) {
+      'Monthly Plan' => l10n.premiumMonthlyPlan,
+      'Annual Plan' => l10n.premiumAnnualPlan,
+      _ => plan.name,
+    };
+
+/// The plan's name without "Plan", for the congratulation sentence.
+String planShortNameOf(SubscriptionPlan plan, AppLocalizations l10n) =>
+    switch (plan.name) {
+      'Monthly Plan' => l10n.premiumMonthly,
+      'Annual Plan' => l10n.premiumAnnual,
+      _ => plan.name.replaceAll(' Plan', ''),
+    };
+
+/// "/Month" or "/Year", in the reader's language.
+String planPeriodOf(SubscriptionPlan plan, AppLocalizations l10n) =>
+    switch (plan.period) {
+      BillingPeriod.monthly => l10n.premiumPerMonth,
+      BillingPeriod.annual => l10n.premiumPerYear,
+    };
+
+/// The plan's feature lines, translated where the line is one the catalogue
+/// ships; anything else is shown as written.
+List<String> planFeaturesOf(SubscriptionPlan plan, AppLocalizations l10n) => [
+  for (final feature in plan.features)
+    switch (feature) {
+      '300 AI meal scans a month' => l10n.premiumFeatureScans,
+      'Meal plans built around your taste' => l10n.premiumFeatureTaste,
+      'Photo, barcode and text logging' => l10n.premiumFeatureLogging,
+      'Full macro and fibre breakdown' => l10n.premiumFeatureMacros,
+      'Two months free vs monthly' => l10n.premiumFeatureTwoMonths,
+      _ => feature,
+    },
+];
 
 /// The `TopBar` component: an optional 40pt circular button at x=20, y=71 and
 /// a 24/36 title beside it at x=80. Frame 16 uses the close variant on the
@@ -50,7 +94,14 @@ class PremiumTopBar extends StatelessWidget {
             // gets the remaining width to the right instead of wrapping.
             width: 328,
             height: 36,
-            child: Text(title!, style: AppTypography.topBarTitle()),
+            // One line: an Urdu or Arabic title set in Naskh is taller than
+            // the Latin one, and a wrap would fall out of the 36pt box.
+            child: Text(
+              title!,
+              style: AppTypography.topBarTitle(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
       ],
     );

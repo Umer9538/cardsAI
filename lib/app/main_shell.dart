@@ -2,8 +2,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
+import '../core/notifications/notification_language.dart';
+import '../core/widget/home_widget_bridge.dart';
 import '../core/models/models.dart';
 import '../core/app_config.dart';
 import '../core/notifications/reminder_payload.dart';
@@ -43,6 +46,7 @@ import '../features/settings/presentation/payment_method_screen.dart';
 import '../features/settings/presentation/profile_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../core/design/app_toast.dart';
+import '../l10n/l10n.dart';
 
 /// The signed-in application: four tabbed destinations plus a scan flow that
 /// opens over them.
@@ -73,16 +77,18 @@ class _MainShellState extends ConsumerState<MainShell>
     // app's own notification channels on Android.
     final reminders = ref.read(reminderServiceProvider);
     reminders.ensureChannels();
-    ref.read(pushRegistrationProvider).listen(
-      // Always the progress channel: the meal channel carries the meal
-      // reminder's buttons, which mean nothing on a server message.
-      (title, body, channel) => reminders.post(
-        id: Object.hash(title, body) & 0x7fffffff,
-        title: title,
-        body: body,
-        channel: NotificationChannel.progress,
-      ),
-    );
+    ref
+        .read(pushRegistrationProvider)
+        .listen(
+          // Always the progress channel: the meal channel carries the meal
+          // reminder's buttons, which mean nothing on a server message.
+          (title, body, channel) => reminders.post(
+            id: Object.hash(title, body) & 0x7fffffff,
+            title: title,
+            body: body,
+            channel: NotificationChannel.progress,
+          ),
+        );
     // A meal reminder's buttons — while the app is running, and the one that
     // launched it from cold.
     _reminderTaps = reminders.responses.listen(_onReminderTap);
@@ -90,12 +96,56 @@ class _MainShellState extends ConsumerState<MainShell>
       final launch = await reminders.launchResponse();
       if (launch != null && mounted) _onReminderTap(launch);
     });
+    // The home-screen widget: its camera button opens the camera, whether
+    // the app was running or the tap launched it.
+    final widget = ref.read(homeWidgetBridgeProvider);
+    unawaited(widget.init());
+    // onError: a platform without the plugin reports it on the stream, and
+    // an unhandled stream error would take the shell down with it.
+    _widgetTaps = widget.taps.listen(_onWidgetTap, onError: (_) {});
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // The day as it stands now; the listener in build keeps it current.
+      if (mounted) _publishWidget(ref.read(todayLogProvider));
+      final launch = await widget.launchTap();
+      if (launch != null && mounted) _onWidgetTap(launch);
+    });
   }
 
   StreamSubscription<NotificationResponse>? _reminderTaps;
+  StreamSubscription<Uri?>? _widgetTaps;
+
+  /// The last figures handed to the widget, so an unchanged day is not
+  /// rewritten on every rebuild.
+  WidgetSnapshot? _widgetShown;
+
+  void _onWidgetTap(Uri? uri) {
+    if (HomeWidgetBridge.isSnap(uri)) _openScan();
+  }
+
+  void _publishWidget(DailyLog log) {
+    final l10n = context.l10n;
+    final target = NumberFormat.decimalPattern().format(
+      log.targets.calories.round(),
+    );
+    final snapshot = WidgetSnapshot.of(
+      log,
+      labels: {
+        'label_caption': l10n.widgetCaption(target),
+        'label_meals': log.meals.isEmpty
+            ? l10n.widgetNothingYet
+            : l10n.widgetMeals(log.meals.length),
+        'label_none': l10n.widgetNothingYet,
+        'label_start': l10n.widgetOpenToStart,
+      },
+    );
+    if (snapshot == _widgetShown) return;
+    _widgetShown = snapshot;
+    unawaited(ref.read(homeWidgetBridgeProvider).publish(snapshot));
+  }
 
   @override
   void dispose() {
+    _widgetTaps?.cancel();
     _reminderTaps?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -137,6 +187,7 @@ class _MainShellState extends ConsumerState<MainShell>
   /// `scanId`, so the cost log does not count a scan that never ran.
   Future<void> _logSameAsLast(MealSlot slot) async {
     final now = DateTime.now();
+    final l10n = context.l10n;
     try {
       final diary = await ref
           .read(diaryRepositoryProvider)
@@ -144,7 +195,7 @@ class _MainShellState extends ConsumerState<MainShell>
       final last = sameAsLast(diary, slot, now);
       if (!mounted) return;
       if (last == null) {
-        showToast(context, 'Nothing to repeat yet. Snap this one instead.');
+        showToast(context, l10n.homeNothingToRepeat);
         _openScan();
         return;
       }
@@ -164,15 +215,11 @@ class _MainShellState extends ConsumerState<MainShell>
       unawaited(ref.read(healthSyncProvider).reconcile());
       if (mounted) {
         setState(() => _tab = AppTab.home);
-        showToast(context, 'Logged: ${last.name}.');
+        showToast(context, l10n.homeLoggedMeal(last.name));
       }
     } catch (error) {
       if (mounted) {
-        showToast(
-          context,
-          'That could not be logged. Try again.',
-          tone: ToastTone.error,
-        );
+        showToast(context, l10n.mealLogFailed, tone: ToastTone.error);
       }
     }
   }
@@ -192,7 +239,12 @@ class _MainShellState extends ConsumerState<MainShell>
     // last-opened date the server's weekly report and win-back are timed
     // from, and its removal if notifications were switched off meanwhile.
     final push = ref.read(pushRegistrationProvider)
-      ..voice = ref.read(notificationVoiceProvider).name;
+      ..voice = ref.read(notificationVoiceProvider).name
+      // The server's messages in the app's language, or the phone's.
+      ..language = NotificationLanguage.parse(
+        ref.read(appLanguageProvider).code ??
+            WidgetsBinding.instance.platformDispatcher.locale.languageCode,
+      ).name;
     ref
         .read(reminderServiceProvider)
         .hasPermission()
@@ -285,7 +337,7 @@ class _MainShellState extends ConsumerState<MainShell>
     if (imagePath == null && ref.read(backendProvider) != AppBackend.local) {
       showToast(
         context,
-        'The camera is not ready yet. Try again in a moment.',
+        context.l10n.homeCameraNotReady,
         tone: ToastTone.error,
       );
       return;
@@ -323,10 +375,11 @@ class _MainShellState extends ConsumerState<MainShell>
           // for months.
           onFavourite: () async {
             final messenger = ScaffoldMessenger.of(context);
+            final l10n = context.l10n;
             final meal = await controller.logMeal(favourite: true);
             messenger.showSnackBar(
               appToast(
-                '${meal.name} saved to favourites.',
+                l10n.homeSavedToFavourites(meal.name),
                 tone: ToastTone.success,
               ),
             );
@@ -451,7 +504,8 @@ class _MainShellState extends ConsumerState<MainShell>
 
   Future<void> _restorePurchases(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    messenger.showSnackBar(appToast('Checking for previous purchases…'));
+    final l10n = context.l10n;
+    messenger.showSnackBar(appToast(l10n.homeRestoreChecking));
     final ok = await ref
         .read(subscriptionControllerProvider.notifier)
         .restore();
@@ -461,10 +515,10 @@ class _MainShellState extends ConsumerState<MainShell>
     messenger.showSnackBar(
       appToast(
         premium
-            ? 'Your subscription is active again.'
+            ? l10n.homeRestoreActive
             : ok
-            ? 'No previous purchase found on this account.'
-            : 'We could not reach the store. Try again in a moment.',
+            ? l10n.homeRestoreNone
+            : l10n.homeRestoreUnreachable,
         tone: premium
             ? ToastTone.success
             : ok
@@ -513,7 +567,8 @@ class _MainShellState extends ConsumerState<MainShell>
       case 'health':
         _push(
           Builder(
-            builder: (c) => HealthSyncScreen(onBack: () => Navigator.of(c).pop()),
+            builder: (c) =>
+                HealthSyncScreen(onBack: () => Navigator.of(c).pop()),
           ),
         );
       case 'payment':
@@ -569,6 +624,7 @@ class _MainShellState extends ConsumerState<MainShell>
   /// this previously failed silently.
   Future<void> _deleteAccount(BuildContext sheetContext) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final navigator = Navigator.of(sheetContext);
 
     showDialog<void>(
@@ -599,8 +655,8 @@ class _MainShellState extends ConsumerState<MainShell>
     messenger.showSnackBar(
       appToast(
         error is RepositoryException
-            ? error.message
-            : 'Your account could not be deleted. Please try again.',
+            ? ContentText.of(error.message, l10n.localeName)
+            : l10n.homeDeleteAccountFailed,
         tone: ToastTone.error,
       ),
     );
@@ -627,6 +683,10 @@ class _MainShellState extends ConsumerState<MainShell>
     ) {
       _syncReminders();
     });
+
+    // Today's figures, to the home-screen widget, whenever they change — a
+    // meal logged, edited or removed, or the target recomputed.
+    ref.listen(todayLogProvider, (_, log) => _publishWidget(log));
 
     // Watched, not read: a FutureProvider nobody watches never runs, and the
     // bell badge has to be right without opening the notifications screen

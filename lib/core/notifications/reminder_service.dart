@@ -7,6 +7,8 @@ import 'package:timezone/timezone.dart' as tz;
 import '../theme/app_colors.dart';
 import 'device_time_zone.dart';
 import 'notification_voice.dart';
+import 'notification_language.dart';
+import 'ramadan.dart';
 import 'reminder_horizon.dart';
 import 'reminder_payload.dart';
 import 'reminder_schedule.dart';
@@ -86,7 +88,7 @@ class ReminderService {
     ),
   };
 
-  static NotificationDetails _detailsFor(
+  NotificationDetails _detailsFor(
     String body, {
     NotificationChannel channel = NotificationChannel.meals,
   }) {
@@ -130,42 +132,50 @@ class ReminderService {
     );
   }
 
-  static const List<AndroidNotificationAction> _androidActions = [
+  /// The language the buttons are labelled in — set by [sync]. Android
+  /// reads it per notification; iOS registers its category once per launch,
+  /// so there a change of language reaches the buttons on the next launch.
+  NotificationLanguage _language = NotificationLanguage.en;
+
+  List<AndroidNotificationAction> get _androidActions => [
     AndroidNotificationAction(
       ReminderActions.again,
-      'Same as last time',
+      NotificationText.actionAgain(_language),
       showsUserInterface: true,
       cancelNotification: true,
     ),
     AndroidNotificationAction(
       ReminderActions.snap,
-      'Snap it',
+      NotificationText.actionSnap(_language),
       showsUserInterface: true,
       cancelNotification: true,
     ),
     AndroidNotificationAction(
       ReminderActions.skip,
-      'Not today',
+      NotificationText.actionSkip(_language),
       cancelNotification: true,
     ),
   ];
 
   /// The same buttons for iOS, which registers them once, as a category.
-  static final List<DarwinNotificationCategory> _iosCategories = [
+  List<DarwinNotificationCategory> get _iosCategories => [
     DarwinNotificationCategory(
       ReminderActions.category,
       actions: [
         DarwinNotificationAction.plain(
           ReminderActions.again,
-          'Same as last time',
+          NotificationText.actionAgain(_language),
           options: {DarwinNotificationActionOption.foreground},
         ),
         DarwinNotificationAction.plain(
           ReminderActions.snap,
-          'Snap it',
+          NotificationText.actionSnap(_language),
           options: {DarwinNotificationActionOption.foreground},
         ),
-        DarwinNotificationAction.plain(ReminderActions.skip, 'Not today'),
+        DarwinNotificationAction.plain(
+          ReminderActions.skip,
+          NotificationText.actionSkip(_language),
+        ),
       ],
     ),
   ];
@@ -366,7 +376,10 @@ class ReminderService {
     DateTime? now,
     NotificationVoice voice = NotificationVoice.gentle,
     DateTime? recapAt,
+    RamadanPlace? ramadan,
+    NotificationLanguage language = NotificationLanguage.en,
   }) async {
+    _language = language;
     if (!await _init()) return;
     try {
       await cancelAll();
@@ -381,6 +394,8 @@ class ReminderService {
         now: now ?? DateTime.now(),
         voice: voice,
         recapAt: recapAt,
+        ramadan: ramadan,
+        language: language,
       );
       for (final n in planned) {
         await _plugin.zonedSchedule(

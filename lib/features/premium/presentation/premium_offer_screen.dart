@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../auth/presentation/widgets/auth_widgets.dart';
 import 'widgets/premium_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 /// Premium offer — Figma frame `16_Premium offer` (2002:1713).
 ///
@@ -27,6 +28,7 @@ class PremiumOfferScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = DesignSpread.wanted(context);
+    final l10n = context.l10n;
     final art = <Widget>[
       // Decorative wash behind the header, at 30% opacity in the file.
       const DesignImage(
@@ -43,7 +45,7 @@ class PremiumOfferScreen extends StatelessWidget {
         width: 322,
         height: 42,
         child: Text(
-          'One Time Offer',
+          l10n.premiumOneTimeOffer,
           style: AppTypography.authTitle(),
           textAlign: TextAlign.center,
         ),
@@ -54,7 +56,7 @@ class PremiumOfferScreen extends StatelessWidget {
         width: 322,
         height: 50,
         child: Text(
-          'Unlock smarter nutrition with AI-powered tools.',
+          l10n.premiumOfferBody,
           style: AppTypography.body(),
           textAlign: TextAlign.center,
         ),
@@ -86,7 +88,7 @@ class PremiumOfferScreen extends StatelessWidget {
         top: 597,
         width: 388,
         child: Text(
-          'Everything, without the limits',
+          l10n.premiumOfferHeadline,
           style: AppTypography.authTitle(),
           textAlign: TextAlign.center,
         ),
@@ -96,7 +98,7 @@ class PremiumOfferScreen extends StatelessWidget {
         top: 693,
         width: 388,
         height: 50,
-        child: PrimaryButton(label: 'Go With Premium', onPressed: onUpgrade),
+        child: PrimaryButton(label: l10n.premiumGoWith, onPressed: onUpgrade),
       ),
       Positioned(
         left: 20,
@@ -107,7 +109,7 @@ class PremiumOfferScreen extends StatelessWidget {
           onTap: onSkip,
           behavior: HitTestBehavior.opaque,
           child: Text(
-            'Skip',
+            l10n.skip,
             style: AppTypography.buttonLabel(color: AppColors.textSecondary),
             textAlign: TextAlign.center,
           ),

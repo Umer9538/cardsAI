@@ -47,6 +47,11 @@
     <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
     <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
     <uses-permission android:name="android.permission.health.WRITE_TOTAL_CALORIES_BURNED" />
+    <!-- The one read, behind "Glucose after meals": blood glucose from a CGM
+         or meter app, shown beside each meal and never uploaded. Asked for
+         on its own sheet, only when that switch is turned on. Its own line
+         in Play's Health Apps declaration and the Data safety form. -->
+    <uses-permission android:name="android.permission.health.READ_BLOOD_GLUCOSE" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
@@ -123,6 +128,20 @@
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-3940256099942544~3347511713" />
+        <!-- The home-screen widget (CarbsWidgetProvider): calories left today
+             and a camera button. -->
+        <receiver
+            android:name=".CarbsWidgetProvider"
+            android:exported="false"
+            android:label="Carbs AI">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/carbs_widget_info" />
+        </receiver>
+
         <!-- flutter_local_notifications ships neither receiver in its own
              manifest, so both are declared here. The first delivers a
              scheduled notification; the second re-registers the alarms after a
@@ -153,6 +172,18 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- "Email support" and the store's subscription page (StoreLinks).
+             Android 11+ hides apps that handle an intent unless it is
+             declared here, so without these a mail app can be installed and
+             still not open. -->
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
         </intent>
         <!-- Package visibility for Health Connect. Without these, Android 11+
              hides the Health Connect app from us entirely and

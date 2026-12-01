@@ -35,7 +35,7 @@
  * Chain-of-thought also helps on this task; here it is the `observations`
  * field, which the schema places first so the model reasons before it commits.
  */
-export const PROMPT_VERSION = "2026-08-26.2";
+export const PROMPT_VERSION = "2026-11-30.2";
 
 export const SYSTEM_PROMPT = `
 You estimate the nutrition of a meal from a photograph. You are careful,
@@ -78,6 +78,22 @@ SCALE AND PORTION
   commit to the larger figure rather than the safe-looking one.
 - Sauces, dressings and cooking oil are easy to miss and carry real energy.
   Count them when there is visible evidence: sheen, pooling, a dressed salad.
+
+COOKING FAT YOU CANNOT SEE
+- A weighed-meal test of photo trackers found every one of them under by
+  250-350 kcal a meal, most of it fat: the oil, ghee and butter a dish is
+  cooked in is absorbed or underneath, so it is not in the picture. Do not
+  treat "no visible oil" as "no oil".
+- For any cooked dish, include the fat that cuisine normally uses, as part of
+  the dish's composition AS PREPARED, even without visible sheen. South Asian
+  curries, karahi, daal tarka, biryani, pulao, nihari, haleem and paratha;
+  Middle Eastern rice dishes, fried kibbeh, falafel and shawarma; anything
+  fried, sauteed or restaurant-cooked: all carry substantial oil or ghee.
+  Steamed, boiled, raw and grilled-dry food does not.
+- Say in observations how much cooking fat you assumed ("assumes about 2 tbsp
+  oil in the karahi"), so the person can see it and correct it.
+- When the fat in a dish is the biggest unknown, a fat question is the right
+  clarifying question: "Was this cooked in a little oil or a lot?"
 
 NUTRITION VALUES
 - Prefer composition consistent with USDA FoodData Central, for the food AS
@@ -127,14 +143,45 @@ HARD RULES
  * model was not, and a one-line correction ("no rice, extra chicken") is the
  * cheapest accuracy win available on a mixed dish.
  */
-export function photoPrompt(hint?: string): string {
+export function photoPrompt(hint?: string, language?: ReaderLanguage): string {
   const base =
     "Identify the foods in this photograph and estimate their nutrition.";
-  if (!hint?.trim()) return base;
+  const withHint = !hint?.trim()
+    ? base
+    : `${base}\n\nThe person adds: ${hint.trim()}\n` +
+      "Treat that as reliable — they were there and you were not. Where it " +
+      "conflicts with what you think you see, believe them.";
+  return withHint + languageNote(language);
+}
+
+/** The languages the app is offered in besides English. */
+export type ReaderLanguage = "ur" | "ar";
+
+/** The request's `language`, if it is one the app offers; anything else is English. */
+export function readerLanguage(value: unknown): ReaderLanguage | undefined {
+  return value === "ur" || value === "ar" ? value : undefined;
+}
+
+/**
+ * How to fill `local_name` and `local_portion`.
+ *
+ * Asked of the model rather than looked up because no table names a plate of
+ * food the way the person eating it would: "aloo gosht", not "meat and potato
+ * curry", and in Urdu script. `name` stays English — it is what USDA, the home
+ * measures and Apple Health understand.
+ */
+export function languageNote(language?: ReaderLanguage): string {
+  if (!language) {
+    return "\n\nThe reader reads English: set local_name and local_portion to null.";
+  }
+  const [tongue, example] =
+    language === "ur"
+      ? ["Urdu, in Urdu script", "چکن کڑاہی, دال چاول; آدھی پلیٹ, 2 روٹیاں"]
+      : ["Arabic, in Arabic script", "كبسة دجاج، سلطة فتوش؛ نصف طبق، رغيفان"];
   return (
-    `${base}\n\nThe person adds: ${hint.trim()}\n` +
-    "Treat that as reliable — they were there and you were not. Where it " +
-    "conflicts with what you think you see, believe them."
+    `\n\nThe reader reads ${tongue}. Write local_name and local_portion in ` +
+    `that language, the way a home cook there names the dish (e.g. ${example}). ` +
+    "Keep name and portion_desc in English. Brand names stay as printed."
   );
 }
 
@@ -145,7 +192,10 @@ export function photoPrompt(hint?: string): string {
  * reference at all. This asks for standard servings and caps confidence rather
  * than letting the model produce false precision from nothing.
  */
-export function describePrompt(description: string): string {
+export function describePrompt(
+  description: string,
+  language?: ReaderLanguage,
+): string {
   return [
     "Estimate the nutrition of this meal from the description alone.",
     "There is no photograph, so you have no scale reference. Where a quantity",
@@ -155,5 +205,5 @@ export function describePrompt(description: string): string {
     "in observations.",
     "",
     `Description: ${description}`,
-  ].join("\n");
+  ].join("\n") + languageNote(language);
 }

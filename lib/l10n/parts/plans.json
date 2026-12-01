@@ -1,0 +1,611 @@
+{
+  "dietTitle": {
+    "en": "Diets",
+    "ur": "ڈائٹس",
+    "ar": "الأنظمة الغذائية",
+    "description": "Top bar of the Diets tab"
+  },
+  "dietTabAll": {
+    "en": "All Diets",
+    "ur": "تمام ڈائٹس",
+    "ar": "كل الأنظمة",
+    "description": "Diets tab"
+  },
+  "dietTabMine": {
+    "en": "My Diets",
+    "ur": "میری ڈائٹس",
+    "ar": "أنظمتي",
+    "description": "Diets tab"
+  },
+  "dietHeroTitle": {
+    "en": "Explore Diet Plans",
+    "ur": "ڈائٹ پلان دیکھیں",
+    "ar": "استكشف الخطط الغذائية",
+    "description": "Hero card heading on Diets"
+  },
+  "dietHeroBody": {
+    "en": "Personalized plans to match your goals and lifestyle.",
+    "ur": "آپ کے اہداف اور طرزِ زندگی کے مطابق ذاتی پلان۔",
+    "ar": "خطط مخصّصة تناسب أهدافك وأسلوب حياتك.",
+    "description": "Hero card body on Diets"
+  },
+  "dietEmptyTitle": {
+    "en": "No Diet Plans Yet.",
+    "ur": "ابھی کوئی ڈائٹ پلان نہیں۔",
+    "ar": "لا توجد خطط غذائية بعد.",
+    "description": "My Diets empty state"
+  },
+  "dietEmptyBody": {
+    "en": "Start a personalized diet to make tracking even easier.",
+    "ur": "ٹریکنگ کو اور آسان بنانے کے لیے ایک ذاتی ڈائٹ شروع کریں۔",
+    "ar": "ابدأ نظامًا غذائيًا مخصّصًا لتسهيل المتابعة أكثر.",
+    "description": "My Diets empty state"
+  },
+  "dietBuiltForYou": {
+    "en": "Built for you",
+    "ur": "آپ کے لیے تیار کردہ",
+    "ar": "مصمّمة لك",
+    "description": "Tag and heading on a plan built from the taste quiz"
+  },
+  "dietBuildCardTitle": {
+    "en": "Build a plan around your taste",
+    "ur": "اپنے ذائقے کے مطابق پلان بنائیں",
+    "ar": "اصنع خطة حسب ذوقك",
+    "description": "Row that opens the taste quiz"
+  },
+  "dietBuildCardBody": {
+    "en": "A 50-second quiz — tap what looks good",
+    "ur": "50 سیکنڈ کا کوئز — جو اچھا لگے اس پر ٹیپ کریں",
+    "ar": "اختبار مدته 50 ثانية — اضغط على ما يعجبك",
+    "description": "Row that opens the taste quiz"
+  },
+  "dietMacroCalories": {
+    "en": "Calories",
+    "ur": "کیلوریز",
+    "ar": "السعرات",
+    "description": "Macro tile on plan detail"
+  },
+  "dietMacroProtein": {
+    "en": "Protein",
+    "ur": "پروٹین",
+    "ar": "البروتين",
+    "description": "Macro tile on plan detail"
+  },
+  "dietMacroCarbs": {
+    "en": "Carbs",
+    "ur": "کاربز",
+    "ar": "الكربوهيدرات",
+    "description": "Macro tile on plan detail"
+  },
+  "dietMacroFat": {
+    "en": "Fat",
+    "ur": "چکنائی",
+    "ar": "الدهون",
+    "description": "Macro tile on plan detail"
+  },
+  "dietGoal": {
+    "en": "Goal",
+    "ur": "ہدف",
+    "ar": "الهدف",
+    "description": "Goal card heading on plan detail"
+  },
+  "dietRemoveFromMine": {
+    "en": "Remove from My Diet",
+    "ur": "میری ڈائٹ سے ہٹائیں",
+    "ar": "إزالة من أنظمتي",
+    "description": "Plan detail CTA"
+  },
+  "dietAddToMine": {
+    "en": "Add to My Diet",
+    "ur": "میری ڈائٹ میں شامل کریں",
+    "ar": "أضف إلى أنظمتي",
+    "description": "Plan detail CTA"
+  },
+  "dietHowItWorks": {
+    "en": "How It Works",
+    "ur": "یہ کیسے کام کرتا ہے",
+    "ar": "كيف تعمل",
+    "description": "Plan detail section heading"
+  },
+  "dietEat": {
+    "en": "Eat",
+    "ur": "کھائیں",
+    "ar": "تناول",
+    "description": "Rule row: foods to eat"
+  },
+  "dietKeepLow": {
+    "en": "Keep low",
+    "ur": "کم رکھیں",
+    "ar": "قلّل من",
+    "description": "Rule row: foods to limit"
+  },
+  "dietDayTitle": {
+    "en": "A Day on This Plan",
+    "ur": "اس پلان پر ایک دن",
+    "ar": "يوم على هذه الخطة",
+    "description": "Plan detail section heading"
+  },
+  "dietDayCaption": {
+    "en": "About {calories} as written — scale the portions to your own day.",
+    "ur": "لکھے گئے حساب سے تقریباً {calories} — حصے اپنے دن کے مطابق کم یا زیادہ کریں۔",
+    "ar": "نحو {calories} كما هو مكتوب — عدّل الحصص لتناسب يومك.",
+    "description": "Caption under the example day; calories is a formatted figure like '1,850 kcal'",
+    "placeholders": {
+      "calories": {
+        "type": "String"
+      }
+    }
+  },
+  "dietMealLogged": {
+    "en": "{title} logged.",
+    "ur": "{title} درج ہو گیا۔",
+    "ar": "تم تسجيل {title}.",
+    "description": "Toast after logging a plan's meal",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dietLogFailed": {
+    "en": "That could not be logged. Try again.",
+    "ur": "یہ درج نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
+    "ar": "تعذّر التسجيل. حاول مرة أخرى.",
+    "description": "Toast when logging a plan's meal fails"
+  },
+  "dietAddedToday": {
+    "en": "Added to today",
+    "ur": "آج میں شامل ہو گیا",
+    "ar": "أُضيفت إلى اليوم",
+    "description": "Plan meal button after logging"
+  },
+  "dietLogThisMeal": {
+    "en": "Log this meal",
+    "ur": "یہ کھانا درج کریں",
+    "ar": "سجّل هذه الوجبة",
+    "description": "Plan meal button"
+  },
+  "dietRebuildSemantics": {
+    "en": "Build a different plan from the same answers",
+    "ur": "انہی جوابات سے ایک مختلف پلان بنائیں",
+    "ar": "اصنع خطة مختلفة من الإجابات نفسها",
+    "description": "Spoken label of Something else"
+  },
+  "dietSomethingElse": {
+    "en": "Something else",
+    "ur": "کچھ اور",
+    "ar": "شيء آخر",
+    "description": "Button: another plan from the same answers"
+  },
+  "dietSomethingElseBody": {
+    "en": "Same answers, a different day",
+    "ur": "وہی جوابات، ایک نیا دن",
+    "ar": "الإجابات نفسها، يوم مختلف",
+    "description": "Under Something else"
+  },
+  "dietSlotBreakfast": {
+    "en": "Breakfast",
+    "ur": "ناشتہ",
+    "ar": "الفطور",
+    "description": "Meal slot"
+  },
+  "dietSlotLunch": {
+    "en": "Lunch",
+    "ur": "دوپہر کا کھانا",
+    "ar": "الغداء",
+    "description": "Meal slot"
+  },
+  "dietSlotDinner": {
+    "en": "Dinner",
+    "ur": "رات کا کھانا",
+    "ar": "العشاء",
+    "description": "Meal slot"
+  },
+  "dietSlotSnack": {
+    "en": "Snack",
+    "ur": "ہلکا پھلکا",
+    "ar": "وجبة خفيفة",
+    "description": "Meal slot"
+  },
+  "tasteNext": {
+    "en": "Next",
+    "ur": "اگلا",
+    "ar": "التالي",
+    "description": "Taste quiz CTA"
+  },
+  "tasteBuildMyPlan": {
+    "en": "Build my plan",
+    "ur": "میرا پلان بنائیں",
+    "ar": "اصنع خطتي",
+    "description": "Taste quiz CTA on the last question"
+  },
+  "tasteTitleGridA": {
+    "en": "Tap what looks good",
+    "ur": "جو اچھا لگے اس پر ٹیپ کریں",
+    "ar": "اضغط على ما يعجبك",
+    "description": "Taste quiz title; one line at most"
+  },
+  "tasteTitleGridB": {
+    "en": "And these?",
+    "ur": "اور یہ؟",
+    "ar": "وماذا عن هذه؟",
+    "description": "Taste quiz title"
+  },
+  "tasteTitleSpice": {
+    "en": "Heat, or not?",
+    "ur": "تیز یا ہلکا؟",
+    "ar": "حار أم لا؟",
+    "description": "Taste quiz title"
+  },
+  "tasteTitleStarch": {
+    "en": "Rice, or bread?",
+    "ur": "چاول یا روٹی؟",
+    "ar": "أرز أم خبز؟",
+    "description": "Taste quiz title"
+  },
+  "tasteTitleProtein": {
+    "en": "Meat, or plants?",
+    "ur": "گوشت یا سبزیاں؟",
+    "ar": "لحم أم نباتات؟",
+    "description": "Taste quiz title"
+  },
+  "tasteTitleBreakfast": {
+    "en": "Big breakfast, or light?",
+    "ur": "بھرپور ناشتہ یا ہلکا؟",
+    "ar": "فطور كبير أم خفيف؟",
+    "description": "Taste quiz title"
+  },
+  "tasteTitlePrep": {
+    "en": "Cook it, or build it?",
+    "ur": "پکائیں یا جوڑیں؟",
+    "ar": "تطبخه أم تجمعه؟",
+    "description": "Taste quiz title"
+  },
+  "tasteTitleAvoid": {
+    "en": "Anything to leave out?",
+    "ur": "کچھ نکالنا ہے؟",
+    "ar": "هل تريد استبعاد شيء؟",
+    "description": "Taste quiz title"
+  },
+  "tasteTitleCookTime": {
+    "en": "How much time to cook?",
+    "ur": "پکانے کا کتنا وقت ہے؟",
+    "ar": "كم لديك من وقت للطبخ؟",
+    "description": "Taste quiz title"
+  },
+  "tasteTitleNotes": {
+    "en": "Anything else?",
+    "ur": "کچھ اور؟",
+    "ar": "أي شيء آخر؟",
+    "description": "Taste quiz title"
+  },
+  "tasteTitleBuilding": {
+    "en": "Building your plan",
+    "ur": "آپ کا پلان بن رہا ہے",
+    "ar": "جارٍ إعداد خطتك",
+    "description": "Taste quiz title on the build step"
+  },
+  "tasteSubGridA": {
+    "en": "Tap as many as you like.",
+    "ur": "جتنے چاہیں ٹیپ کریں۔",
+    "ar": "اضغط على ما تشاء.",
+    "description": "Taste quiz subtitle; one line"
+  },
+  "tasteSubGridB": {
+    "en": "A different corner of the map.",
+    "ur": "دنیا کے ایک اور کونے سے۔",
+    "ar": "من زاوية أخرى من العالم.",
+    "description": "Taste quiz subtitle; one line"
+  },
+  "tasteSubPair": {
+    "en": "Tap the one you'd rather eat.",
+    "ur": "جو کھانا پسند کریں اس پر ٹیپ کریں۔",
+    "ar": "اضغط على ما تفضّل أكله.",
+    "description": "Taste quiz subtitle; one line"
+  },
+  "tasteSubAvoid": {
+    "en": "The plan will never include these.",
+    "ur": "پلان میں یہ کبھی شامل نہیں ہوں گے۔",
+    "ar": "لن تتضمن الخطة هذه أبدًا.",
+    "description": "Taste quiz subtitle; one line"
+  },
+  "tasteSubCookTime": {
+    "en": "On a normal weekday.",
+    "ur": "عام کام کے دن۔",
+    "ar": "في يوم عمل عادي.",
+    "description": "Taste quiz subtitle; one line"
+  },
+  "tasteSubNotes": {
+    "en": "Optional. What the pictures miss.",
+    "ur": "اختیاری۔ جو تصویروں میں نہ آیا ہو۔",
+    "ar": "اختياري. ما لم تُظهره الصور.",
+    "description": "Taste quiz subtitle; one line"
+  },
+  "tasteSubBuilding": {
+    "en": "From your taste, to your targets.",
+    "ur": "آپ کے ذائقے سے، آپ کے اہداف تک۔",
+    "ar": "من ذوقك إلى أهدافك.",
+    "description": "Taste quiz subtitle; one line"
+  },
+  "tasteOr": {
+    "en": "or",
+    "ur": "یا",
+    "ar": "أو",
+    "description": "Badge between the two dishes of a pair; very small circle"
+  },
+  "tasteNothing": {
+    "en": "Nothing",
+    "ur": "کچھ نہیں",
+    "ar": "لا شيء",
+    "description": "Avoidance chip, and the build line when nothing is avoided"
+  },
+  "tasteNotesHint": {
+    "en": "e.g. no mushrooms · love Thai · big dinners",
+    "ur": "مثلاً مشروم نہیں · تھائی پسند ہے · بڑا رات کا کھانا",
+    "ar": "مثلًا: بلا فطر · أحب التايلاندي · عشاء كبير",
+    "description": "Hint in the optional notes box"
+  },
+  "tasteNotesDisclaimer": {
+    "en": "Written for your targets. It is a suggestion, not medical advice.",
+    "ur": "آپ کے اہداف کے لیے لکھا گیا۔ یہ ایک تجویز ہے، طبی مشورہ نہیں۔",
+    "ar": "مكتوبة لأهدافك. إنها اقتراح وليست نصيحة طبية.",
+    "description": "Under the notes box"
+  },
+  "tasteStageTaste": {
+    "en": "Reading your taste",
+    "ur": "آپ کا ذائقہ سمجھ رہے ہیں",
+    "ar": "نقرأ ذوقك",
+    "description": "Build step line"
+  },
+  "tasteOpenToAnything": {
+    "en": "Open to anything",
+    "ur": "سب کچھ چلے گا",
+    "ar": "منفتح على أي شيء",
+    "description": "Build step value when no cuisine was picked"
+  },
+  "tasteStageLeavingOut": {
+    "en": "Leaving out",
+    "ur": "نکال رہے ہیں",
+    "ar": "نستبعد",
+    "description": "Build step line"
+  },
+  "tasteStageTime": {
+    "en": "Fitting your time",
+    "ur": "آپ کے وقت کے مطابق",
+    "ar": "نلائم وقتك",
+    "description": "Build step line"
+  },
+  "tasteNoLimit": {
+    "en": "No limit",
+    "ur": "کوئی حد نہیں",
+    "ar": "بلا حد",
+    "description": "Build step value when no cook time was picked"
+  },
+  "tasteStageAddingUp": {
+    "en": "Adding up to",
+    "ur": "کل ملا کر",
+    "ar": "المجموع",
+    "description": "Build step line before the calorie target"
+  },
+  "tasteStageFor": {
+    "en": "For {purpose}",
+    "ur": "{purpose} کے لیے",
+    "ar": "الهدف: {purpose}",
+    "description": "Build step line: the plan's purpose, e.g. 'For weight loss'",
+    "placeholders": {
+      "purpose": {
+        "type": "String"
+      }
+    }
+  },
+  "tasteWaiting": {
+    "en": "Writing your day — usually 15 to 20 seconds.",
+    "ur": "آپ کا دن لکھا جا رہا ہے — عموماً 15 سے 20 سیکنڈ۔",
+    "ar": "نكتب يومك — عادةً من 15 إلى 20 ثانية.",
+    "description": "Caption while the model writes"
+  },
+  "tasteWaitingLong": {
+    "en": "Taking longer than usual. Still working.",
+    "ur": "معمول سے زیادہ وقت لگ رہا ہے۔ کام جاری ہے۔",
+    "ar": "يستغرق وقتًا أطول من المعتاد. ما زلنا نعمل.",
+    "description": "Caption after 30 s"
+  },
+  "tasteBuildFailed": {
+    "en": "The plan could not be built. Try again in a moment.",
+    "ur": "پلان نہیں بن سکا۔ تھوڑی دیر میں دوبارہ کوشش کریں۔",
+    "ar": "تعذّر إعداد الخطة. حاول مرة أخرى بعد قليل.",
+    "description": "Error card"
+  },
+  "tasteSaveFailed": {
+    "en": "The plan was built but could not be saved. Try again.",
+    "ur": "پلان بن گیا لیکن محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
+    "ar": "أُعدّت الخطة لكن تعذّر حفظها. حاول مرة أخرى.",
+    "description": "Error card"
+  },
+  "tasteEitherWay": {
+    "en": "Either way",
+    "ur": "کوئی بھی",
+    "ar": "لا يهم",
+    "description": "Neither button on a this-or-that pair"
+  },
+  "tasteSkipBreakfast": {
+    "en": "I skip breakfast",
+    "ur": "میں ناشتہ نہیں کرتا",
+    "ar": "لا أتناول الفطور",
+    "description": "Neither button on the breakfast pair"
+  },
+  "tasteAvoidBeef": {
+    "en": "Beef",
+    "ur": "گائے کا گوشت",
+    "ar": "لحم البقر",
+    "description": "Avoidance chip"
+  },
+  "tasteAvoidPork": {
+    "en": "Pork",
+    "ur": "سور کا گوشت",
+    "ar": "لحم الخنزير",
+    "description": "Avoidance chip"
+  },
+  "tasteAvoidDairy": {
+    "en": "Dairy",
+    "ur": "دودھ سے بنی اشیاء",
+    "ar": "الألبان",
+    "description": "Avoidance chip"
+  },
+  "tasteAvoidGluten": {
+    "en": "Gluten",
+    "ur": "گلوٹن",
+    "ar": "الغلوتين",
+    "description": "Avoidance chip"
+  },
+  "tasteAvoidNuts": {
+    "en": "Nuts",
+    "ur": "میوے",
+    "ar": "المكسرات",
+    "description": "Avoidance chip"
+  },
+  "tasteAvoidEggs": {
+    "en": "Eggs",
+    "ur": "انڈے",
+    "ar": "البيض",
+    "description": "Avoidance chip"
+  },
+  "tasteAvoidSeafood": {
+    "en": "Seafood",
+    "ur": "سمندری غذا",
+    "ar": "المأكولات البحرية",
+    "description": "Avoidance chip"
+  },
+  "tasteCookUnder15": {
+    "en": "Under 15 min",
+    "ur": "15 منٹ سے کم",
+    "ar": "أقل من 15 دقيقة",
+    "description": "Cook time option"
+  },
+  "tasteCookUnder15Detail": {
+    "en": "Quick things, mostly assembled",
+    "ur": "جلدی بننے والی چیزیں، زیادہ تر جوڑ کر",
+    "ar": "أطباق سريعة، معظمها تجميع",
+    "description": "Cook time option detail"
+  },
+  "tasteCookUpTo30": {
+    "en": "15–30 min",
+    "ur": "15–30 منٹ",
+    "ar": "15–30 دقيقة",
+    "description": "Cook time option"
+  },
+  "tasteCookUpTo30Detail": {
+    "en": "A proper cook, but not a project",
+    "ur": "باقاعدہ پکانا، مگر کوئی بڑا کام نہیں",
+    "ar": "طبخ حقيقي، لكن ليس مشروعًا",
+    "description": "Cook time option detail"
+  },
+  "tasteCookLikes": {
+    "en": "I like cooking",
+    "ur": "مجھے پکانا پسند ہے",
+    "ar": "أحب الطبخ",
+    "description": "Cook time option"
+  },
+  "tasteCookLikesDetail": {
+    "en": "Time is not the constraint",
+    "ur": "وقت کوئی مسئلہ نہیں",
+    "ar": "الوقت ليس عائقًا",
+    "description": "Cook time option detail"
+  },
+  "tasteCookEatingOut": {
+    "en": "Mostly eating out",
+    "ur": "زیادہ تر باہر کھاتا ہوں",
+    "ar": "آكل خارج المنزل غالبًا",
+    "description": "Cook time option"
+  },
+  "tasteCookEatingOutDetail": {
+    "en": "Point me at good choices",
+    "ur": "اچھے انتخاب بتائیں",
+    "ar": "أرشدني إلى خيارات جيدة",
+    "description": "Cook time option detail"
+  },
+  "tasteCuisineSouthAsian": {
+    "en": "South Asian",
+    "ur": "جنوبی ایشیائی",
+    "ar": "جنوب آسيوي",
+    "description": "Cuisine"
+  },
+  "tasteCuisineMediterranean": {
+    "en": "Mediterranean",
+    "ur": "بحیرہ روم",
+    "ar": "متوسطي",
+    "description": "Cuisine"
+  },
+  "tasteCuisineEastAsian": {
+    "en": "East Asian",
+    "ur": "مشرقی ایشیائی",
+    "ar": "شرق آسيوي",
+    "description": "Cuisine"
+  },
+  "tasteCuisineWestern": {
+    "en": "Western",
+    "ur": "مغربی",
+    "ar": "غربي",
+    "description": "Cuisine"
+  },
+  "tasteCuisineLatin": {
+    "en": "Mexican & Latin",
+    "ur": "میکسیکن اور لاطینی",
+    "ar": "مكسيكي ولاتيني",
+    "description": "Cuisine"
+  },
+  "tasteCuisineMiddleEastern": {
+    "en": "Middle Eastern",
+    "ur": "مشرقِ وسطیٰ",
+    "ar": "شرق أوسطي",
+    "description": "Cuisine"
+  },
+  "tastePurposeMuscle": {
+    "en": "Building muscle",
+    "ur": "پٹھے بنانا",
+    "ar": "بناء العضلات",
+    "description": "Plan purpose"
+  },
+  "tastePurposeLoss": {
+    "en": "Weight loss",
+    "ur": "وزن کم کرنا",
+    "ar": "إنقاص الوزن",
+    "description": "Plan purpose"
+  },
+  "tastePurposeGain": {
+    "en": "Weight gain",
+    "ur": "وزن بڑھانا",
+    "ar": "زيادة الوزن",
+    "description": "Plan purpose"
+  },
+  "tastePurposeEatBetter": {
+    "en": "Eating better",
+    "ur": "بہتر کھانا",
+    "ar": "أكل أفضل",
+    "description": "Plan purpose"
+  },
+  "tastePurposeMaintenance": {
+    "en": "Maintenance",
+    "ur": "وزن برقرار رکھنا",
+    "ar": "الحفاظ على الوزن",
+    "description": "Plan purpose"
+  },
+  "favoritesTitle": {
+    "en": "Favorite",
+    "ur": "پسندیدہ",
+    "ar": "المفضلة",
+    "description": "Favourites screen title"
+  },
+  "favoritesEmptyTitle": {
+    "en": "No Favorites Yet.",
+    "ur": "ابھی کوئی پسندیدہ نہیں۔",
+    "ar": "لا توجد مفضلات بعد.",
+    "description": "Favourites empty state heading"
+  },
+  "favoritesEmptyBody": {
+    "en": "Quick access to your most-loved items makes logging even faster.",
+    "ur": "اپنی پسندیدہ چیزوں تک فوری رسائی سے درج کرنا اور بھی تیز ہو جاتا ہے۔",
+    "ar": "الوصول السريع إلى أحبّ عناصرك يجعل التسجيل أسرع.",
+    "description": "Favourites empty state body"
+  }
+}

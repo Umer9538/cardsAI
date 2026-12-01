@@ -10,6 +10,7 @@ import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/hero_card.dart';
 import 'widgets/premium_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 /// Plan chooser — Figma frame `17_Premium` (2002:1695).
 class PremiumPlansScreen extends ConsumerWidget {
@@ -21,6 +22,7 @@ class PremiumPlansScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final plans = ref.watch(subscriptionRepositoryProvider).plans;
+    final l10n = context.l10n;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
@@ -32,12 +34,11 @@ class PremiumPlansScreen extends ConsumerWidget {
         body: DesignCanvas(
           width: DesignSpread.pageWidth(context),
           background: AppColors.background,
-          height: DesignSpread.wanted(context) ? 660 : DesignCanvas.designHeight,
-          children: DesignSpread.page(
-            context,
-            splitAt: 295,
-            [
-            PremiumTopBar(title: 'Premium', onBack: onBack),
+          height: DesignSpread.wanted(context)
+              ? 660
+              : DesignCanvas.designHeight,
+          children: DesignSpread.page(context, splitAt: 295, [
+            PremiumTopBar(title: l10n.premiumTitle, onBack: onBack),
 
             // Lilac header card.
             Positioned(
@@ -45,11 +46,11 @@ class PremiumPlansScreen extends ConsumerWidget {
               top: 147,
               width: 388,
               height: 128,
-              child: const HeroCard(
+              child: HeroCard(
                 colour: AppColors.lilac,
                 ink: AppColors.ink,
-                title: 'Take Nutrition to the Next Level',
-                body: 'Smarter tracking. Deeper insights. Real results.',
+                title: l10n.premiumHeroTitle,
+                body: l10n.premiumHeroBody,
               ),
             ),
 
@@ -81,9 +82,9 @@ class PremiumPlansScreen extends ConsumerWidget {
                         const SizedBox(height: 16),
                       ],
                       PlanRow(
-                        title: plan.name,
+                        title: planNameOf(plan, l10n),
                         amount: plan.priceLabel,
-                        period: plan.periodLabel,
+                        period: planPeriodOf(plan, l10n),
                         onTap: onSelect == null ? null : () => onSelect!(plan),
                       ),
                     ],
@@ -91,8 +92,7 @@ class PremiumPlansScreen extends ConsumerWidget {
                 ),
               ),
             ),
-          ],
-          ),
+          ]),
         ),
       ),
     );

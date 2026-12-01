@@ -98,3 +98,23 @@ test("the voice chosen in the app is the voice of the push", () => {
     assert.doesNotMatch(weeklyMessage(7, v)!.body, /\d/, `${v}: a full week needs no number`);
   }
 });
+
+test("pushes speak the app's language", async () => {
+  const { parseLang } = await import("../src/pushPlan.ts");
+  assert.equal(parseLang("ur"), "ur");
+  assert.equal(parseLang("fr"), "en");
+  assert.equal(parseLang(undefined), "en");
+  assert.equal(weeklyMessage(5, "gentle", "ur")?.title, "آپ کا ہفتہ");
+  assert.match(weeklyMessage(5, "gentle", "ar")!.body, /5 من 7/);
+  assert.equal(winbackMessage(3, "minimal", "ar").title, "يومياتك");
+  // English unchanged.
+  assert.equal(weeklyMessage(7, "minimal")?.body, "A full week.");
+  for (const lang of ["ur", "ar"] as const) {
+    for (const voice of ["gentle", "deadpan", "minimal"] as const) {
+      for (const body of [weeklyMessage(7, voice, lang)!.body, winbackMessage(10, voice, lang).body]) {
+        assert.ok(!body.includes("!"), body);
+        assert.ok(/[؀-ۿ]/.test(body), body);
+      }
+    }
+  }
+});

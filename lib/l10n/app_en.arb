@@ -1,0 +1,2416 @@
+{
+  "@@locale": "en",
+  "activityDelete": "Delete",
+  "@activityDelete": {
+    "description": "Deletes a logged activity"
+  },
+  "activityEdit": "Edit activity",
+  "@activityEdit": {
+    "description": "Sheet title when editing an activity"
+  },
+  "activityEmpty": "Nothing logged today.",
+  "@activityEmpty": {
+    "description": "Activity card with no entries"
+  },
+  "activityEstimateNote": "An estimate from your weight and how long you went for. It is not added to your calorie budget.",
+  "@activityEstimateNote": {
+    "description": "Caption under the estimated energy field"
+  },
+  "activityEstimatedEnergy": "Estimated energy",
+  "@activityEstimatedEnergy": {
+    "description": "Label of the kcal field in the activity sheet"
+  },
+  "activityLoadFailed": "Today's activity could not be loaded.",
+  "@activityLoadFailed": {
+    "description": "Activity card when the read failed"
+  },
+  "activityLog": "Log activity",
+  "@activityLog": {
+    "description": "Button and sheet title for logging exercise"
+  },
+  "activityMinutes": "{minutes} min",
+  "@activityMinutes": {
+    "description": "Duration of one logged activity",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "activityMinutesLabel": "Minutes",
+  "@activityMinutesLabel": {
+    "description": "Label above the minute choices"
+  },
+  "activityRowSpoken": "{name}, {minutes} minutes, {kcal} kilocalories",
+  "@activityRowSpoken": {
+    "description": "Screen-reader label of one logged activity",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      },
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "activityTitle": "Activity",
+  "@activityTitle": {
+    "description": "Heading of the activity card on Home"
+  },
+  "activityTotal": "{minutes} min · {kcal} kcal",
+  "@activityTotal": {
+    "description": "Day's total exercise on the activity card",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "analysisCalorieTrends": "Calorie Trends",
+  "@analysisCalorieTrends": {
+    "description": "Chart card heading"
+  },
+  "analysisCarbs": "Carbs",
+  "@analysisCarbs": {
+    "description": "Macro tile"
+  },
+  "analysisConsistencyHalf": "A good half of the window is covered.",
+  "@analysisConsistencyHalf": {
+    "description": "Consistency insight"
+  },
+  "analysisConsistencyLow": "Most days are missing meals, so the averages above run low.",
+  "@analysisConsistencyLow": {
+    "description": "Consistency insight"
+  },
+  "analysisConsistencyMost": "Most days have a full picture. That is what makes the numbers worth reading.",
+  "@analysisConsistencyMost": {
+    "description": "Consistency insight"
+  },
+  "analysisConsistencyNone": "No days with a full picture yet.",
+  "@analysisConsistencyNone": {
+    "description": "Consistency insight"
+  },
+  "analysisDaysOverBudget": "{count, plural, =1{1 day over by more than {kcal} kcal} other{{count} days over by more than {kcal} kcal}}",
+  "@analysisDaysOverBudget": {
+    "description": "Chart legend, daily view",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "analysisDaysUnderGoal": "{count, plural, =1{1 day under goal} other{{count} days under goal}}",
+  "@analysisDaysUnderGoal": {
+    "description": "Chart legend, daily view",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analysisFats": "Fats",
+  "@analysisFats": {
+    "description": "Macro tile"
+  },
+  "analysisFullPicture": "Days With a Full Picture",
+  "@analysisFullPicture": {
+    "description": "Card heading: days with two or more meals logged"
+  },
+  "analysisHeroBody": "{days, plural, =1{{calories} kcal a day across 1 logged day.} other{{calories} kcal a day across {days} logged days.}}",
+  "@analysisHeroBody": {
+    "description": "Hero card body: average calories over logged days",
+    "placeholders": {
+      "calories": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "analysisHeroEmpty": "Track trends. Spot patterns. Crush your goals.",
+  "@analysisHeroEmpty": {
+    "description": "Hero card body before anything is logged"
+  },
+  "analysisHeroTitle": "Your Nutrition Analysis",
+  "@analysisHeroTitle": {
+    "description": "Hero card heading on Analysis"
+  },
+  "analysisHowLogged": "How you logged it",
+  "@analysisHowLogged": {
+    "description": "Label above the logging-method split"
+  },
+  "analysisMacroClose": "Your split is close to your plan.",
+  "@analysisMacroClose": {
+    "description": "Macro insight on target"
+  },
+  "analysisMacroDistribution": "Macro Distribution",
+  "@analysisMacroDistribution": {
+    "description": "Card heading"
+  },
+  "analysisMacroEmpty": "Log a few meals to see your split.",
+  "@analysisMacroEmpty": {
+    "description": "Macro insight with nothing logged"
+  },
+  "analysisMacroOver": "Running {points} points over your plan on {macro}.",
+  "@analysisMacroOver": {
+    "description": "Macro insight; macro is a lower-case macro name",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "macro": {
+        "type": "String"
+      }
+    }
+  },
+  "analysisMacroSplit": "Your macro split across this period.",
+  "@analysisMacroSplit": {
+    "description": "Macro insight with no target"
+  },
+  "analysisMacroUnder": "Running {points} points under your plan on {macro}.",
+  "@analysisMacroUnder": {
+    "description": "Macro insight; macro is a lower-case macro name",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "macro": {
+        "type": "String"
+      }
+    }
+  },
+  "analysisNoDataPeriod": "Nothing logged in this period yet.",
+  "@analysisNoDataPeriod": {
+    "description": "Empty chart"
+  },
+  "analysisNoDataWindow": "Nothing logged in this window yet.",
+  "@analysisNoDataWindow": {
+    "description": "Empty habits card"
+  },
+  "analysisNounCarbs": "carbs",
+  "@analysisNounCarbs": {
+    "description": "Macro name mid-sentence"
+  },
+  "analysisNounFat": "fat",
+  "@analysisNounFat": {
+    "description": "Macro name mid-sentence"
+  },
+  "analysisNounProtein": "protein",
+  "@analysisNounProtein": {
+    "description": "Macro name mid-sentence"
+  },
+  "analysisOfWindow": "of {window}",
+  "@analysisOfWindow": {
+    "description": "Beside the big count: '3 of 7'",
+    "placeholders": {
+      "window": {
+        "type": "int"
+      }
+    }
+  },
+  "analysisPeriodDaily": "Daily",
+  "@analysisPeriodDaily": {
+    "description": "Analysis period tab"
+  },
+  "analysisPeriodMonthly": "Monthly",
+  "@analysisPeriodMonthly": {
+    "description": "Analysis period tab"
+  },
+  "analysisPeriodWeekly": "Weekly",
+  "@analysisPeriodWeekly": {
+    "description": "Analysis period tab"
+  },
+  "analysisPeriodsOverBudget": "{count, plural, =1{1 period over by more than {kcal} kcal} other{{count} periods over by more than {kcal} kcal}}",
+  "@analysisPeriodsOverBudget": {
+    "description": "Chart legend, weekly/monthly view",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "analysisPeriodsUnderGoal": "{count, plural, =1{1 period under goal} other{{count} periods under goal}}",
+  "@analysisPeriodsUnderGoal": {
+    "description": "Chart legend, weekly/monthly view",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analysisProtein": "Protein",
+  "@analysisProtein": {
+    "description": "Macro tile"
+  },
+  "analysisSlotBreakfast": "Breakfast",
+  "@analysisSlotBreakfast": {
+    "description": "Meal slot"
+  },
+  "analysisSlotDinner": "Dinner",
+  "@analysisSlotDinner": {
+    "description": "Meal slot"
+  },
+  "analysisSlotLunch": "Lunch",
+  "@analysisSlotLunch": {
+    "description": "Meal slot"
+  },
+  "analysisSlotSnack": "Snack",
+  "@analysisSlotSnack": {
+    "description": "Meal slot"
+  },
+  "analysisSourceBarcode": "Barcode",
+  "@analysisSourceBarcode": {
+    "description": "Logging method"
+  },
+  "analysisSourceDescribed": "Described",
+  "@analysisSourceDescribed": {
+    "description": "Logging method"
+  },
+  "analysisSourcePhoto": "Photo",
+  "@analysisSourcePhoto": {
+    "description": "Logging method"
+  },
+  "analysisSourceSearch": "Search",
+  "@analysisSourceSearch": {
+    "description": "Logging method"
+  },
+  "analysisTitle": "Analysis",
+  "@analysisTitle": {
+    "description": "Top bar of the Analysis tab"
+  },
+  "analysisWhereFrom": "Where It Comes From",
+  "@analysisWhereFrom": {
+    "description": "Card heading: energy by meal and logging method"
+  },
+  "authBackToLogin": "Back to Login",
+  "authButtonWorking": "{label}, working",
+  "@authButtonWorking": {
+    "description": "Spoken label of a primary button while busy",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "authCodeSent": "Code sent to {email}.",
+  "@authCodeSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authConfirmPassword": "Confirm Password",
+  "authConfirmPasswordHint": "Enter Confirm Password",
+  "authConfirmPasswordPrompt": "Please confirm your password",
+  "authContinueApple": "Continue with Apple",
+  "authContinueGoogle": "Continue with Google",
+  "authCreateAccount": "Create Your Account",
+  "authEmail": "Email",
+  "authEmailHint": "Enter Email",
+  "authEnterAPassword": "Please enter a password",
+  "authEnterEmail": "Please enter your email",
+  "authEnterFullName": "Please enter your full name",
+  "authEnterNewPassword": "Please enter a new password",
+  "authEnterPassword": "Please enter your password",
+  "authForgotPasswordLink": "Forgot Password?",
+  "authForgotSubtitle": "No worries! Enter your email, and we’ll \nsend you a reset link.",
+  "authForgotTitle": "Forgot Your Password?",
+  "authFullName": "Full Name",
+  "authFullNameHint": "Enter Full Name",
+  "authGenericError": "Something went wrong. Please try again.",
+  "authHaveAccount": "Already have an account? ",
+  "@authHaveAccount": {
+    "description": "Footer sentence; the tappable 'Log In' follows. Keep the trailing space"
+  },
+  "authHidePassword": "Hide password",
+  "@authHidePassword": {
+    "description": "Spoken label of the eye button"
+  },
+  "authLogIn": "Log In",
+  "authNewPassword": "New Password",
+  "authNewPasswordHint": "Enter New Password",
+  "authNoAccount": "Don’t have an account? ",
+  "@authNoAccount": {
+    "description": "Footer sentence; the tappable 'Sign Up' follows. Keep the trailing space"
+  },
+  "authNoCode": "Didn’t receive code?",
+  "authOr": "Or",
+  "@authOr": {
+    "description": "Divider between the form and the social sign-in buttons"
+  },
+  "authPassword": "Password",
+  "authPasswordChanged": "Password changed",
+  "authPasswordChangedBody": "Your password has been updated! You can now log in with your new credentials.",
+  "authPasswordHint": "Enter Password",
+  "authPasswordsDontMatch": "Passwords do not match",
+  "authResendCode": "Resend code",
+  "authResetPassword": "Reset Password",
+  "authResetSubtitle": "Enter a new password to regain access\nto your account.",
+  "authResetTitle": "Reset Your Password",
+  "authRuleCommon": "Not a commonly used password",
+  "@authRuleCommon": {
+    "description": "Password checklist"
+  },
+  "authRuleCommonError": "That password is too common — pick something less guessable",
+  "authRuleLength": "At least {count} characters",
+  "@authRuleLength": {
+    "description": "Password checklist",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authRuleLengthError": "Use at least {count} characters",
+  "@authRuleLengthError": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authRulePersonal": "Does not contain your name or email",
+  "@authRulePersonal": {
+    "description": "Password checklist"
+  },
+  "authRulePersonalError": "Do not use your name or email in your password",
+  "authSendResetLink": "Send Reset Link",
+  "authShowPassword": "Show password",
+  "@authShowPassword": {
+    "description": "Spoken label of the eye button"
+  },
+  "authSignUp": "Sign Up",
+  "authStrengthFair": "Fair",
+  "@authStrengthFair": {
+    "description": "Password strength meter"
+  },
+  "authStrengthGood": "Good",
+  "@authStrengthGood": {
+    "description": "Password strength meter"
+  },
+  "authStrengthStrong": "Strong",
+  "@authStrengthStrong": {
+    "description": "Password strength meter"
+  },
+  "authStrengthTooWeak": "Too weak",
+  "@authStrengthTooWeak": {
+    "description": "Password strength meter"
+  },
+  "authStrengthWeak": "Weak",
+  "@authStrengthWeak": {
+    "description": "Password strength meter"
+  },
+  "authTagline": "Eat better. Get back on track.",
+  "authVerify": "Verify",
+  "authVerifySubtitle": "Enter the code we’ve sent to\n{email}",
+  "@authVerifySubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authVerifyTitle": "Verify Your Email Address",
+  "authWelcomeBack": "Welcome Back to Carbs AI",
+  "@authWelcomeBack": {
+    "description": "Carbs AI is the brand; do not translate"
+  },
+  "back": "Back",
+  "@back": {
+    "description": "Spoken label of the back button"
+  },
+  "barcodeCameraDenied": "Carbs AI needs camera access to read a barcode. You can turn it on in Settings.",
+  "@barcodeCameraDenied": {
+    "description": "Barcode reader: camera permission refused"
+  },
+  "barcodeDigitsOnly": "Digits only.",
+  "@barcodeDigitsOnly": {
+    "description": "Typed barcode validation"
+  },
+  "barcodeEntryHint": "The digits printed under the bars.",
+  "@barcodeEntryHint": {
+    "description": "Typed barcode sheet subtitle"
+  },
+  "barcodeEntryTitle": "Enter the barcode",
+  "@barcodeEntryTitle": {
+    "description": "Typed barcode sheet title"
+  },
+  "barcodeInvalid": "That is not a valid barcode — check the digits.",
+  "@barcodeInvalid": {
+    "description": "Typed barcode validation: bad check digit"
+  },
+  "barcodeLengths": "A barcode is 8, 12, 13 or 14 digits.",
+  "@barcodeLengths": {
+    "description": "Typed barcode validation: wrong length"
+  },
+  "barcodeLookUp": "Look it up",
+  "@barcodeLookUp": {
+    "description": "Typed barcode sheet submit button"
+  },
+  "barcodePointCamera": "Point the camera at a product barcode.",
+  "@barcodePointCamera": {
+    "description": "Barcode mode instruction (one line)"
+  },
+  "barcodeScannerFailed": "The scanner could not start. Try a photo instead.",
+  "@barcodeScannerFailed": {
+    "description": "Barcode reader: failed to start"
+  },
+  "barcodeStarting": "Starting the reader…",
+  "@barcodeStarting": {
+    "description": "Barcode mode while the reader starts"
+  },
+  "barcodeTypeNumber": "Type the number",
+  "@barcodeTypeNumber": {
+    "description": "Barcode mode button opening the typed-barcode sheet"
+  },
+  "barcodeUnsupported": "This device cannot scan barcodes.",
+  "@barcodeUnsupported": {
+    "description": "Barcode reader: device unsupported"
+  },
+  "cancel": "Cancel",
+  "continueLabel": "Continue",
+  "describeAnalyse": "Analyse",
+  "@describeAnalyse": {
+    "description": "Describe screen submit button"
+  },
+  "describeEmpty": "Describe what you ate.",
+  "@describeEmpty": {
+    "description": "Describe screen error when the field is empty"
+  },
+  "describeExample1": "Two slices of pepperoni pizza and a side salad with ranch",
+  "@describeExample1": {
+    "description": "Tappable example meal description; fills the field"
+  },
+  "describeExample2": "Large flat white and a blueberry muffin",
+  "@describeExample2": {
+    "description": "Tappable example meal description; fills the field"
+  },
+  "describeExample3": "Chicken burrito, no rice, extra guacamole",
+  "@describeExample3": {
+    "description": "Tappable example meal description; fills the field"
+  },
+  "describeExamplesHeading": "Try something like",
+  "@describeExamplesHeading": {
+    "description": "Heading above example meal descriptions"
+  },
+  "describeHint": "e.g. two eggs on toast with butter",
+  "@describeHint": {
+    "description": "Describe screen text field hint"
+  },
+  "describeIntro": "Say what you ate, in your own words. The more detail — how much, how it was cooked, what was on it — the closer the estimate.",
+  "@describeIntro": {
+    "description": "Describe screen intro"
+  },
+  "describeTitle": "Describe",
+  "@describeTitle": {
+    "description": "Top bar of the describe-a-meal screen"
+  },
+  "dietAddToMine": "Add to My Diet",
+  "@dietAddToMine": {
+    "description": "Plan detail CTA"
+  },
+  "dietAddedToday": "Added to today",
+  "@dietAddedToday": {
+    "description": "Plan meal button after logging"
+  },
+  "dietBuildCardBody": "A 50-second quiz — tap what looks good",
+  "@dietBuildCardBody": {
+    "description": "Row that opens the taste quiz"
+  },
+  "dietBuildCardTitle": "Build a plan around your taste",
+  "@dietBuildCardTitle": {
+    "description": "Row that opens the taste quiz"
+  },
+  "dietBuiltForYou": "Built for you",
+  "@dietBuiltForYou": {
+    "description": "Tag and heading on a plan built from the taste quiz"
+  },
+  "dietDayCaption": "About {calories} as written — scale the portions to your own day.",
+  "@dietDayCaption": {
+    "description": "Caption under the example day; calories is a formatted figure like '1,850 kcal'",
+    "placeholders": {
+      "calories": {
+        "type": "String"
+      }
+    }
+  },
+  "dietDayTitle": "A Day on This Plan",
+  "@dietDayTitle": {
+    "description": "Plan detail section heading"
+  },
+  "dietEat": "Eat",
+  "@dietEat": {
+    "description": "Rule row: foods to eat"
+  },
+  "dietEmptyBody": "Start a personalized diet to make tracking even easier.",
+  "@dietEmptyBody": {
+    "description": "My Diets empty state"
+  },
+  "dietEmptyTitle": "No Diet Plans Yet.",
+  "@dietEmptyTitle": {
+    "description": "My Diets empty state"
+  },
+  "dietGoal": "Goal",
+  "@dietGoal": {
+    "description": "Goal card heading on plan detail"
+  },
+  "dietHeroBody": "Personalized plans to match your goals and lifestyle.",
+  "@dietHeroBody": {
+    "description": "Hero card body on Diets"
+  },
+  "dietHeroTitle": "Explore Diet Plans",
+  "@dietHeroTitle": {
+    "description": "Hero card heading on Diets"
+  },
+  "dietHowItWorks": "How It Works",
+  "@dietHowItWorks": {
+    "description": "Plan detail section heading"
+  },
+  "dietKeepLow": "Keep low",
+  "@dietKeepLow": {
+    "description": "Rule row: foods to limit"
+  },
+  "dietLogFailed": "That could not be logged. Try again.",
+  "@dietLogFailed": {
+    "description": "Toast when logging a plan's meal fails"
+  },
+  "dietLogThisMeal": "Log this meal",
+  "@dietLogThisMeal": {
+    "description": "Plan meal button"
+  },
+  "dietMacroCalories": "Calories",
+  "@dietMacroCalories": {
+    "description": "Macro tile on plan detail"
+  },
+  "dietMacroCarbs": "Carbs",
+  "@dietMacroCarbs": {
+    "description": "Macro tile on plan detail"
+  },
+  "dietMacroFat": "Fat",
+  "@dietMacroFat": {
+    "description": "Macro tile on plan detail"
+  },
+  "dietMacroProtein": "Protein",
+  "@dietMacroProtein": {
+    "description": "Macro tile on plan detail"
+  },
+  "dietMealLogged": "{title} logged.",
+  "@dietMealLogged": {
+    "description": "Toast after logging a plan's meal",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dietRebuildSemantics": "Build a different plan from the same answers",
+  "@dietRebuildSemantics": {
+    "description": "Spoken label of Something else"
+  },
+  "dietRemoveFromMine": "Remove from My Diet",
+  "@dietRemoveFromMine": {
+    "description": "Plan detail CTA"
+  },
+  "dietSlotBreakfast": "Breakfast",
+  "@dietSlotBreakfast": {
+    "description": "Meal slot"
+  },
+  "dietSlotDinner": "Dinner",
+  "@dietSlotDinner": {
+    "description": "Meal slot"
+  },
+  "dietSlotLunch": "Lunch",
+  "@dietSlotLunch": {
+    "description": "Meal slot"
+  },
+  "dietSlotSnack": "Snack",
+  "@dietSlotSnack": {
+    "description": "Meal slot"
+  },
+  "dietSomethingElse": "Something else",
+  "@dietSomethingElse": {
+    "description": "Button: another plan from the same answers"
+  },
+  "dietSomethingElseBody": "Same answers, a different day",
+  "@dietSomethingElseBody": {
+    "description": "Under Something else"
+  },
+  "dietTabAll": "All Diets",
+  "@dietTabAll": {
+    "description": "Diets tab"
+  },
+  "dietTabMine": "My Diets",
+  "@dietTabMine": {
+    "description": "Diets tab"
+  },
+  "dietTitle": "Diets",
+  "@dietTitle": {
+    "description": "Top bar of the Diets tab"
+  },
+  "done": "Done",
+  "editCalories": "Calories",
+  "@editCalories": {
+    "description": "Correction sheet: calories field label"
+  },
+  "editCarbs": "Carbs (g)",
+  "@editCarbs": {
+    "description": "Correction sheet: carbs field label"
+  },
+  "editFat": "Fat (g)",
+  "@editFat": {
+    "description": "Correction sheet: fat field label"
+  },
+  "editFood": "Food",
+  "@editFood": {
+    "description": "Correction sheet: food name field label"
+  },
+  "editMeasureSemantics": "{measure}, {grams} grams",
+  "@editMeasureSemantics": {
+    "description": "Screen-reader label of a household-measure chip",
+    "placeholders": {
+      "measure": {
+        "type": "String"
+      },
+      "grams": {
+        "type": "int"
+      }
+    }
+  },
+  "editOptional": "Optional",
+  "@editOptional": {
+    "description": "Correction sheet: hint in an empty weight field"
+  },
+  "editProtein": "Protein (g)",
+  "@editProtein": {
+    "description": "Correction sheet: protein field label"
+  },
+  "editRescaleNote": "Changing the weight rescales the numbers below.",
+  "@editRescaleNote": {
+    "description": "Correction sheet note under the weight field"
+  },
+  "editSubtitle": "Change anything the scan got wrong. Nothing here is guesswork once you have edited it.",
+  "@editSubtitle": {
+    "description": "Correction sheet subtitle"
+  },
+  "editTitle": "Fix this item",
+  "@editTitle": {
+    "description": "Correction sheet title"
+  },
+  "editWeight": "Weight (g)",
+  "@editWeight": {
+    "description": "Correction sheet: weight field label"
+  },
+  "favoritesEmptyBody": "Quick access to your most-loved items makes logging even faster.",
+  "@favoritesEmptyBody": {
+    "description": "Favourites empty state body"
+  },
+  "favoritesEmptyTitle": "No Favorites Yet.",
+  "@favoritesEmptyTitle": {
+    "description": "Favourites empty state heading"
+  },
+  "favoritesTitle": "Favorite",
+  "@favoritesTitle": {
+    "description": "Favourites screen title"
+  },
+  "healthChecking": "Checking…",
+  "healthCorrections": "Corrections follow. Fix a portion here and the figure in {store} is replaced, not added to. Remove a meal here and it comes out of {store} too.",
+  "@healthCorrections": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "healthGetConnect": "Get Health Connect",
+  "healthGlucoseBody": "If a CGM or meter app writes to {store}, each meal shows your glucose just before it and at its highest in the three hours after. Read on your phone, never uploaded. Not medical advice.",
+  "@healthGlucoseBody": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "healthGlucoseDenied": "Carbsai was not allowed to read glucose. You can change that in the {store} app.",
+  "@healthGlucoseDenied": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "healthGlucoseToggle": "Glucose after meals",
+  "healthNeedsUpdate": "Health Connect is out of date on this phone.",
+  "healthNotInstalled": "Health Connect is not on this phone yet. It is a free Google app, and it is where Android keeps health data.",
+  "healthOffBody": "Nothing new is written. What is already in {store} stays there — it is your data, in your health app, and this app does not get to delete it. Remove it in {store} itself, where you can see exactly what is going.",
+  "@healthOffBody": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "healthOffHeading": "Turning it off",
+  "healthPermissionDenied": "Carbsai was not given permission to write to {store}. You can change that in the {store} app.",
+  "@healthPermissionDenied": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "healthReadsNothing": "Carbsai reads nothing from your health data unless you turn on Glucose after meals, and then only blood glucose. Nothing written or read here leaves your phone.",
+  "healthStatusOff": "Off. Your diary stays in Carbsai.",
+  "healthStatusOn": "Your diary is being copied into {store}.",
+  "@healthStatusOn": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "healthUnsupported": "This device has no health store to write to.",
+  "healthUpdateConnect": "Update Health Connect",
+  "healthWatchAppsAndroid": "Samsung Health, Fitbit, Zepp and the other Wear OS trackers",
+  "healthWatchAppsIos": "Apple Watch apps and complications that read Health",
+  "healthWatchBody": "Watches read {store} rather than Carbsai, so whatever you wear picks the data up from there: {apps}. Carbsai has no watch app of its own yet.",
+  "@healthWatchBody": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "apps": {
+        "type": "String"
+      }
+    }
+  },
+  "healthWatchHeading": "Seeing it on a watch",
+  "healthWhatBody": "Every meal you log, with its calories, carbohydrates, protein, fat, fibre and sugar. Water, your weight, and any exercise you log by hand. Nothing else — not your photos, not your plans, not what you typed into the quiz.",
+  "healthWhatHeading": "What gets written",
+  "healthWriteTo": "Write to {store}",
+  "@healthWriteTo": {
+    "description": "Health sync switch",
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCalories": "Calories",
+  "@homeCalories": {
+    "description": "Heading of the calorie ring card"
+  },
+  "homeCaloriesLeft": "Left",
+  "@homeCaloriesLeft": {
+    "description": "Under the number in the calorie ring; short"
+  },
+  "homeCaloriesOver": "Over",
+  "@homeCaloriesOver": {
+    "description": "Under the number in the calorie ring when over target; short"
+  },
+  "homeCameraNotReady": "The camera is not ready yet. Try again in a moment.",
+  "@homeCameraNotReady": {
+    "description": "Toast when the shutter is pressed with no camera"
+  },
+  "homeCarbs": "Carbs",
+  "@homeCarbs": {
+    "description": "Macro card label on Home"
+  },
+  "homeCountCalories": "Count Your Daily Calories",
+  "@homeCountCalories": {
+    "description": "Section heading on Home"
+  },
+  "homeDayFri": "Fri",
+  "@homeDayFri": {
+    "description": "Short weekday in the week strip"
+  },
+  "homeDayMon": "Mon",
+  "@homeDayMon": {
+    "description": "Short weekday in the week strip; cell is 44pt wide"
+  },
+  "homeDaySat": "Sat",
+  "@homeDaySat": {
+    "description": "Short weekday in the week strip"
+  },
+  "homeDaySun": "Sun",
+  "@homeDaySun": {
+    "description": "Short weekday in the week strip"
+  },
+  "homeDayThu": "Thu",
+  "@homeDayThu": {
+    "description": "Short weekday in the week strip"
+  },
+  "homeDayTue": "Tue",
+  "@homeDayTue": {
+    "description": "Short weekday in the week strip"
+  },
+  "homeDayWed": "Wed",
+  "@homeDayWed": {
+    "description": "Short weekday in the week strip"
+  },
+  "homeDeleteAccountFailed": "Your account could not be deleted. Please try again.",
+  "@homeDeleteAccountFailed": {
+    "description": "Toast when account deletion fails"
+  },
+  "homeDietPlan": "Diet Plan",
+  "@homeDietPlan": {
+    "description": "Section heading above the featured plan on Home"
+  },
+  "homeFat": "Fat",
+  "@homeFat": {
+    "description": "Label before grams on Home's fat/fibre line"
+  },
+  "homeFibre": "Fibre",
+  "@homeFibre": {
+    "description": "Label before grams on Home's fat/fibre line"
+  },
+  "homeGoPremium": "Go Premium",
+  "@homeGoPremium": {
+    "description": "Spoken label of the crown button on Home"
+  },
+  "homeGoodAfternoon": "Good Afternoon",
+  "@homeGoodAfternoon": {
+    "description": "Greeting between noon and 17:00"
+  },
+  "homeGoodEvening": "Good Evening",
+  "@homeGoodEvening": {
+    "description": "Greeting after 17:00"
+  },
+  "homeGoodMorning": "Good Morning",
+  "@homeGoodMorning": {
+    "description": "Greeting before noon"
+  },
+  "homeLoggedMeal": "Logged: {name}.",
+  "@homeLoggedMeal": {
+    "description": "Toast after 'Same as last time' logged a meal",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMealsEmpty": "Nothing logged yet. Tap the scan button to add a meal.",
+  "@homeMealsEmpty": {
+    "description": "Empty diary on Home"
+  },
+  "homeNothingToRepeat": "Nothing to repeat yet. Snap this one instead.",
+  "@homeNothingToRepeat": {
+    "description": "Toast after 'Same as last time' from a reminder finds no previous meal"
+  },
+  "homeNotificationUnread": "Unread. {text}",
+  "@homeNotificationUnread": {
+    "description": "Screen-reader label of an unread notification",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNotifications": "Notifications",
+  "@homeNotifications": {
+    "description": "Title of the notifications screen and spoken label of the bell on Home"
+  },
+  "homeNotificationsEmpty": "No notifications yet.",
+  "@homeNotificationsEmpty": {
+    "description": "Empty notifications title"
+  },
+  "homeNotificationsEmptyBody": "Your healthy habits are on track—keep it up!",
+  "@homeNotificationsEmptyBody": {
+    "description": "Empty notifications subtitle; sits in a narrow two-line box"
+  },
+  "homeProtein": "Protein",
+  "@homeProtein": {
+    "description": "Macro card label on Home"
+  },
+  "homeRemoveMealBodyThatDay": "{name} will be taken off that day's total.",
+  "@homeRemoveMealBodyThatDay": {
+    "description": "Dialog body for a past day; name is the meal's name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRemoveMealBodyToday": "{name} will be taken off today's total.",
+  "@homeRemoveMealBodyToday": {
+    "description": "Dialog body; name is the meal's name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRemoveMealKeep": "Keep",
+  "@homeRemoveMealKeep": {
+    "description": "Dialog button that keeps the meal"
+  },
+  "homeRemoveMealRemove": "Remove",
+  "@homeRemoveMealRemove": {
+    "description": "Dialog button that removes the meal"
+  },
+  "homeRemoveMealTitle": "Remove this meal?",
+  "@homeRemoveMealTitle": {
+    "description": "Dialog title when long-pressing a meal"
+  },
+  "homeRestoreActive": "Your subscription is active again.",
+  "@homeRestoreActive": {
+    "description": "Restore purchases succeeded"
+  },
+  "homeRestoreChecking": "Checking for previous purchases…",
+  "@homeRestoreChecking": {
+    "description": "Toast while restoring purchases"
+  },
+  "homeRestoreNone": "No previous purchase found on this account.",
+  "@homeRestoreNone": {
+    "description": "Restore purchases found nothing"
+  },
+  "homeRestoreUnreachable": "We could not reach the store. Try again in a moment.",
+  "@homeRestoreUnreachable": {
+    "description": "Restore purchases could not reach the store"
+  },
+  "homeSavedToFavourites": "{name} saved to favourites.",
+  "@homeSavedToFavourites": {
+    "description": "Toast after logging a scan as a favourite",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeStreak": "{count} day streak",
+  "@homeStreak": {
+    "description": "Logging streak beside the greeting; only shown from 2 days",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeToday": "Today",
+  "@homeToday": {
+    "description": "Heading of the day's meals"
+  },
+  "homeUnreadSpoken": "{label}, {count} unread",
+  "@homeUnreadSpoken": {
+    "description": "Screen-reader label of the bell with unread count",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeYesterday": "Yesterday",
+  "@homeYesterday": {
+    "description": "Heading of the day's meals"
+  },
+  "languageArabic": "العربية",
+  "@languageArabic": {
+    "description": "Always written in Arabic, so an Arabic reader can find it"
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Always written in English, so an English reader can find it"
+  },
+  "languageNote": "Food names from the database and the AI stay in English.",
+  "@languageNote": {
+    "description": "Caption under the language picker"
+  },
+  "languageSetting": "Language",
+  "@languageSetting": {
+    "description": "Settings row that opens the language picker"
+  },
+  "languageSystem": "Phone's language",
+  "@languageSystem": {
+    "description": "Language option: follow the device"
+  },
+  "languageUrdu": "اردو",
+  "@languageUrdu": {
+    "description": "Always written in Urdu, so an Urdu reader can find it"
+  },
+  "mealLogAgain": "Log again",
+  "@mealLogAgain": {
+    "description": "Meal sheet button that logs the same meal now"
+  },
+  "mealLogFailed": "That could not be logged. Try again.",
+  "@mealLogFailed": {
+    "description": "Toast when logging a meal fails"
+  },
+  "mealSaveFailed": "That could not be saved. Try again.",
+  "@mealSaveFailed": {
+    "description": "Toast when saving a meal edit fails"
+  },
+  "mealSlotBreakfast": "Breakfast",
+  "@mealSlotBreakfast": {
+    "description": "Meal slot"
+  },
+  "mealSlotDinner": "Dinner",
+  "@mealSlotDinner": {
+    "description": "Meal slot"
+  },
+  "mealSlotLunch": "Lunch",
+  "@mealSlotLunch": {
+    "description": "Meal slot"
+  },
+  "mealSlotSnack": "Snack",
+  "@mealSlotSnack": {
+    "description": "Meal slot"
+  },
+  "moreDelete": "Delete",
+  "moreDeleteAccount": "Delete Account",
+  "moreDeleteBody": "Permanently remove your data and close your Carbs AI account.",
+  "moreDeleteTitle": "Are you sure you want \nto delete account?",
+  "moreEmailSupport": "Email Support",
+  "moreHelp": "Help",
+  "morePrivacy": "Privacy Policy",
+  "moreTerms": "Terms and Conditions",
+  "moreWriteTo": "Write to {email}",
+  "@moreWriteTo": {
+    "description": "Shown when no mail app could be opened",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "navAnalysis": "Analysis",
+  "@navAnalysis": {
+    "description": "Spoken label of the Analysis tab"
+  },
+  "navDiets": "Diet plans",
+  "@navDiets": {
+    "description": "Spoken label of the Diets tab"
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Spoken label of the Home tab"
+  },
+  "navScan": "Scan a meal",
+  "@navScan": {
+    "description": "Spoken label of the Scan button in the tab bar"
+  },
+  "navSettings": "Settings",
+  "@navSettings": {
+    "description": "Spoken label of the Settings tab"
+  },
+  "notifBreakfast": "Breakfast",
+  "notifDinner": "Dinner",
+  "notifFriday": "Friday",
+  "notifGoalMilestones": "Goal Milestone Notifications",
+  "notifLunch": "Lunch",
+  "notifMealReminders": "Meal Reminders",
+  "notifMonday": "Monday",
+  "notifOff": "Off",
+  "@notifOff": {
+    "description": "Caption under a meal reminder that is switched off"
+  },
+  "notifPickHelp": "Remind me about {meal}",
+  "@notifPickHelp": {
+    "description": "Time picker heading; meal is lowercase in English",
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "notifPlanSuggestions": "New Plan Recommendations",
+  "notifProgressSummary": "Progress Summary",
+  "notifRamadan": "Ramadan",
+  "notifRamadanOff": "Swap meal reminders for suhoor and iftar, timed to the sun in {city}.",
+  "@notifRamadanOff": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "notifRamadanOn": "Suhoor an hour before dawn and iftar after sunset, for {city}. No water reminders while fasting. Turn it off at Eid.",
+  "@notifRamadanOn": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "notifRamadanUnavailable": "Not available in this time zone yet.",
+  "notifSaturday": "Saturday",
+  "notifSendTest": "Send a test reminder",
+  "notifSlotReminder": "{meal} reminder",
+  "@notifSlotReminder": {
+    "description": "Spoken label of a meal reminder's switch",
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSnack": "Snack",
+  "notifSourceChosen": "You set this",
+  "notifSourceObserved": "From when you usually eat",
+  "notifSourceSuggested": "Suggested for {region}",
+  "@notifSourceSuggested": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSunday": "Sunday",
+  "notifTestNoPermission": "Android is blocking notifications for Carbs AI. Turn them on in system settings, then try again.",
+  "notifTestSent": "Sent — check your notifications.",
+  "notifTestUnavailable": "Reminders could not start on this device.",
+  "notifThursday": "Thursday",
+  "notifTimesIntro": "Reminders land a little after you usually eat. Tap a time to change it — otherwise your diary sets it.",
+  "notifTuesday": "Tuesday",
+  "notifUseDiaryTimes": "Use my diary’s times",
+  "notifVoiceDeadpan": "Deadpan",
+  "notifVoiceDeadpanBody": "Dry humour from the avocado.",
+  "notifVoiceGentle": "Gentle",
+  "notifVoiceGentleBody": "Friendly and to the point.",
+  "notifVoiceMinimal": "Minimal",
+  "notifVoiceMinimalBody": "Just the essentials.",
+  "notifVoiceTitle": "Notification voice",
+  "notifWater": "Water reminders",
+  "notifWaterBody": "Spread through the hours you usually eat, never closer together than an hour.",
+  "notifWaterChip": "{count} water reminders a day",
+  "@notifWaterChip": {
+    "description": "Spoken label of a count chip",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifWaterPerDay": "A day",
+  "notifWednesday": "Wednesday",
+  "notifWeighIn": "Weekly weigh-in",
+  "notifWeighInBody": "One reading a week is what the trend on Home is built from — daily weight swings too much to mean anything.",
+  "onboardingDemoEstimatedTotal": "Estimated total",
+  "onboardingDemoExampleMeal": "Example meal",
+  "onboardingDemoStep1Body": "Or describe it in words. Both work.",
+  "onboardingDemoStep1Title": "Snap your plate",
+  "onboardingDemoStep2Body": "It finds each food and estimates the portion.",
+  "onboardingDemoStep2Title": "CarbsAI reads it",
+  "@onboardingDemoStep2Title": {
+    "description": "CarbsAI is the brand; do not translate"
+  },
+  "onboardingDemoStep3Body": "Calories and macros, food by food.",
+  "onboardingDemoStep3Title": "Every item, with its numbers",
+  "onboardingDemoStep4Body": "Correcting an estimate is always free.",
+  "onboardingDemoStep4Title": "Wrong? Fix it in one tap",
+  "onboardingGetStarted": "Get Started",
+  "onboardingGetStartedTwoLine": "Get\nStarted",
+  "@onboardingGetStartedTwoLine": {
+    "description": "Round 100pt button on the last onboarding page; two short lines"
+  },
+  "onboardingNext": "Next",
+  "@onboardingNext": {
+    "description": "Round button on the onboarding pages"
+  },
+  "onboardingPage1Body": "Track your meals, monitor nutrients, and reach your health goals with AI-powered support.",
+  "onboardingPage1Title": "Your Smart Nutrition Companion",
+  "onboardingPage2Body": "Log calories, macros, water and activity — \nall in one place.",
+  "onboardingPage2Title": "Track Everything That Matters",
+  "onboardingPage3Body": "We help you choose healthier foods and enjoy tasty, nutritious meals for your well-being.",
+  "onboardingPage3Title": "Your Health Journey \nStarts Here",
+  "onboardingSplashEating": "Eating",
+  "@onboardingSplashEating": {
+    "description": "Splash headline, line 1, the word left of the pill (left edge). RTL readers read the pill first, then this word"
+  },
+  "onboardingSplashHealthy": "healthy",
+  "@onboardingSplashHealthy": {
+    "description": "Splash headline, the word inside the orange pill (right of line 1, read first in RTL)"
+  },
+  "onboardingSplashMadeEasy": "made easy!",
+  "@onboardingSplashMadeEasy": {
+    "description": "Splash headline, line 2"
+  },
+  "premiumAnnual": "Annual",
+  "@premiumAnnual": {
+    "description": "Plan name without 'Plan', inside the congratulation sentence"
+  },
+  "premiumAnnualPlan": "Annual Plan",
+  "premiumCongrats": "Congratulation!",
+  "premiumCongratsBody": "Congrats on upgrading to the {plan} Premium plan! Enjoy your new features.",
+  "@premiumCongratsBody": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumExplore": "Exploring Premium Plan",
+  "premiumFeatureLogging": "Photo, barcode and text logging",
+  "premiumFeatureMacros": "Full macro and fibre breakdown",
+  "premiumFeatureScans": "300 AI meal scans a month",
+  "premiumFeatureTaste": "Meal plans built around your taste",
+  "premiumFeatureTwoMonths": "Two months free vs monthly",
+  "premiumGoWith": "Go With Premium",
+  "premiumHeroBody": "Smarter tracking. Deeper insights. Real results.",
+  "premiumHeroTitle": "Take Nutrition to the Next Level",
+  "premiumMonthly": "Monthly",
+  "@premiumMonthly": {
+    "description": "Plan name without 'Plan', inside the congratulation sentence"
+  },
+  "premiumMonthlyPlan": "Monthly Plan",
+  "premiumOfferBody": "Unlock smarter nutrition with AI-powered tools.",
+  "premiumOfferHeadline": "Everything, without the limits",
+  "premiumOneTimeOffer": "One Time Offer",
+  "premiumPerMonth": "/Month",
+  "@premiumPerMonth": {
+    "description": "Price suffix"
+  },
+  "premiumPerYear": "/Year",
+  "@premiumPerYear": {
+    "description": "Price suffix"
+  },
+  "premiumPrivacy": "Privacy",
+  "premiumRenewal": "{price} {period}, renewing automatically until you cancel. Cancel any time in your store account.",
+  "@premiumRenewal": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumRestore": "Restore Purchases",
+  "premiumSubscribe": "Subscribe · {price} {period}",
+  "@premiumSubscribe": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumTerms": "Terms",
+  "premiumTitle": "Premium",
+  "@premiumTitle": {
+    "description": "Top bar of the plan chooser"
+  },
+  "premiumUpgrade": "Upgrade to Premium",
+  "profileDob": "DOB",
+  "@profileDob": {
+    "description": "Short label: date of birth"
+  },
+  "profileDobHelp": "Date of birth",
+  "profileEmail": "Email",
+  "profileErrAge": "You must be at least 13 to use Carbs AI.",
+  "profileErrDob": "Check the date of birth.",
+  "profileErrHeightCm": "Height must be between 80 and 250 cm.",
+  "profileErrHeightIn": "Height must be between 32 and 98 in.",
+  "profileErrHeightNumber": "Height must be a number.",
+  "profileErrName": "Enter your name.",
+  "profileErrWeightKg": "Weight must be between 25 and 350 kg.",
+  "profileErrWeightLb": "Weight must be between 55 and 770 lb.",
+  "profileErrWeightNumber": "Weight must be a number.",
+  "profileFemale": "Female",
+  "profileGender": "Gender",
+  "profileGoalNotSet": "Not set yet — answer a few questions",
+  "profileGoalSemantics": "Goal and targets, {detail}",
+  "@profileGoalSemantics": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "profileGoalTargets": "Goal & targets",
+  "profileHeight": "Height ({unit})",
+  "@profileHeight": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "profileMale": "Male",
+  "profileName": "Name",
+  "profileNameHint": "Full name",
+  "profileOther": "Other",
+  "profilePreferNotToSay": "Prefer not to say",
+  "profileSaveFailed": "That could not be saved. Try again.",
+  "profileTapToChoose": "Tap to choose",
+  "profileTitle": "My Profile",
+  "profileWeight": "Weight ({unit})",
+  "@profileWeight": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "quizActivityAthlete": "Extremely active",
+  "quizActivityAthleteDetail": "Hard daily exercise, or a physical job",
+  "quizActivityLight": "Lightly active",
+  "quizActivityLightDetail": "Exercise 1-3 days a week",
+  "quizActivityModerate": "Moderately active",
+  "quizActivityModerateDetail": "Exercise 3-5 days a week",
+  "quizActivitySedentary": "Not very active",
+  "quizActivitySedentaryDetail": "Desk job, little or no exercise",
+  "quizActivityVery": "Very active",
+  "quizActivityVeryDetail": "Exercise 6-7 days a week",
+  "quizCaloriesADay": "calories a day",
+  "quizDietAnything": "No restrictions",
+  "quizDietKeto": "Keto",
+  "quizDietLowCarb": "Low carb",
+  "quizDietMediterranean": "Mediterranean",
+  "quizDietVegan": "Vegan",
+  "quizDietVegetarian": "Vegetarian",
+  "quizDisclaimer": "An estimate, not medical advice.",
+  "quizGenderAverage": "We use an average",
+  "quizGenderFemale": "Female",
+  "quizGenderMale": "Male",
+  "quizGenderUnspecified": "Prefer not to say",
+  "quizGoalFloor": "We won't set a goal below {floor} kg — that's the bottom of the healthy range for your height.",
+  "@quizGoalFloor": {
+    "placeholders": {
+      "floor": {
+        "type": "String"
+      }
+    }
+  },
+  "quizGoalGain": "Gain weight",
+  "quizGoalLose": "Lose weight",
+  "quizGoalMaintain": "Maintain weight",
+  "quizLetsGo": "Let's go",
+  "@quizLetsGo": {
+    "description": "Final button of the goal quiz"
+  },
+  "quizMacroCarbs": "Carbs",
+  "quizMacroFat": "Fat",
+  "quizMacroProtein": "Protein",
+  "quizMotivationHealthier": "Eat healthier",
+  "quizMotivationHealthierDetail": "Better food, not less of it",
+  "quizMotivationLose": "Lose weight",
+  "quizMotivationLoseDetail": "Take it off and keep it off",
+  "quizMotivationMuscle": "Build muscle",
+  "quizMotivationMuscleDetail": "Eat enough to train hard",
+  "quizMotivationUnderstand": "Understand my food",
+  "quizMotivationUnderstandDetail": "See what is actually on the plate",
+  "quizObstacleConsistency": "Staying consistent",
+  "quizObstacleEatingOut": "Eating out and takeaways",
+  "quizObstaclePortions": "Judging portion sizes",
+  "quizObstacleSnacking": "Snacking between meals",
+  "quizOnTrack": "On track for {weight} kg by {date}.",
+  "@quizOnTrack": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "quizPerWeek": "per week",
+  "quizRecommended": "Recommended",
+  "quizRemindNo": "No thanks",
+  "quizRemindNoDetail": "You can turn this on later",
+  "quizRemindYes": "Yes, remind me",
+  "quizRemindYesDetail": "Around your mealtimes",
+  "quizSoFar": "so far ",
+  "@quizSoFar": {
+    "description": "Running estimate pill, followed by a kcal figure; keep the trailing space"
+  },
+  "quizStageAtRest": "Burn at rest",
+  "quizStageBurn": "Working out your burn",
+  "quizStageDailyTarget": "Your daily target",
+  "quizStageMacroSplit": "Protein · carbs · fat",
+  "quizStageMacros": "Splitting the macros",
+  "quizStageReading": "Reading your answers",
+  "quizStageTarget": "Setting your target",
+  "quizStageWithMovement": "With how you move",
+  "quizSubtitleActivity": "Be honest rather than optimistic — this sets your whole target.",
+  "quizSubtitleAge": "Energy needs fall gradually with age.",
+  "quizSubtitleBuilding": "Working out what you burn, and what to eat.",
+  "quizSubtitleDiet": "We will lead with a plan that suits how you eat.",
+  "quizSubtitleGender": "Your body uses energy differently, so this changes the number.",
+  "quizSubtitleGoal": "This decides whether your target sits above or below what you burn.",
+  "quizSubtitleGoalMinor": "Under 18, your target is what your body needs to grow. We help you see what you eat, not cut it.",
+  "quizSubtitleGoalWeight": "A steady pace is easier to keep than a fast one.",
+  "quizSubtitleHeight": "Used only to work out your daily energy.",
+  "quizSubtitleMeals": "Used to space out reminders, not to police anything.",
+  "quizSubtitleMotivation": "So the plan we build answers the thing you actually came for.",
+  "quizSubtitleObstacle": "Everyone has one. Yours decides the tip we leave you with.",
+  "quizSubtitlePlan": "From your height, weight, age and how much you move.",
+  "quizSubtitleReminders": "A quiet reminder around mealtimes. Off is fine.",
+  "quizSubtitleWeight": "You can change this any time in your profile.",
+  "quizTipConsistency": "Two meals logged keeps your streak. Missing one does not end it.",
+  "quizTipDefault": "Scan a meal to get started.",
+  "quizTipEatingOut": "No photo? Describe the meal instead — same result, no camera.",
+  "quizTipPortions": "Use the portion buttons on a scan. An estimate you correct beats one you accept.",
+  "quizTipSnacking": "Log the snack before you eat it — that is the one that gets forgotten.",
+  "quizTitleActivity": "How active are you?",
+  "quizTitleAge": "How old are you?",
+  "quizTitleBuilding": "Building your plan",
+  "quizTitleDiet": "How do you eat?",
+  "quizTitleGender": "Tell us about you",
+  "quizTitleGoal": "What is your goal?",
+  "quizTitleGoalWeight": "Where are you heading?",
+  "quizTitleHeight": "How tall are you?",
+  "quizTitleMeals": "How many meals a day?",
+  "quizTitleMotivation": "What brings you here?",
+  "quizTitleObstacle": "What trips you up?",
+  "quizTitlePlan": "Your daily plan",
+  "quizTitleReminders": "Want a nudge?",
+  "quizTitleWeight": "What do you weigh?",
+  "quizUnitGoalKg": "kg goal",
+  "@quizUnitGoalKg": {
+    "description": "Caption under the goal-weight number; kg stays as the unit"
+  },
+  "quizUnitPerDay": "a day",
+  "@quizUnitPerDay": {
+    "description": "Caption under the meals-a-day slider's number"
+  },
+  "quizUnitYears": "years",
+  "@quizUnitYears": {
+    "description": "Caption under the age slider's number"
+  },
+  "quizUnitsToImperial": "Use feet & pounds",
+  "quizUnitsToMetric": "Use cm & kg",
+  "recapBody": "Just your photos — no numbers about what you ate. Share it, or keep it for yourself.",
+  "@recapBody": {
+    "description": "Body under the recap headline on a wide window"
+  },
+  "recapCardCounts": "{days, plural, =1{{plates} plates across 1 day} other{{plates} plates across {days} days}}",
+  "@recapCardCounts": {
+    "description": "Counts on the recap card: plates and days",
+    "placeholders": {
+      "plates": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "recapCardTitle": "{month}, on a plate",
+  "@recapCardTitle": {
+    "description": "Title on the shareable recap card",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapEmptyBody": "Snap at least {minimum} meals in {month} and your recap appears here.",
+  "@recapEmptyBody": {
+    "description": "Empty state body",
+    "placeholders": {
+      "minimum": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapEmptyTitle": "Not enough plates yet",
+  "@recapEmptyTitle": {
+    "description": "Empty state title"
+  },
+  "recapEntryBody": "Your {month}, on a plate — one card to share.",
+  "@recapEntryBody": {
+    "description": "Caption of the Plate Recap card on Analysis",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapEntrySemantics": "Plate Recap. Your {month}, on a plate.",
+  "@recapEntrySemantics": {
+    "description": "Spoken label of the Plate Recap card on Analysis",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapHeadline": "Your {month}, on a plate",
+  "@recapHeadline": {
+    "description": "Headline beside the card on a wide window",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapShare": "Share",
+  "@recapShare": {
+    "description": "Button that shares the recap card"
+  },
+  "recapShareFailed": "That could not be shared. Try again.",
+  "@recapShareFailed": {
+    "description": "Toast when sharing the recap fails"
+  },
+  "recapShareText": "My {month}, on a plate. Logged with Carbs AI.",
+  "@recapShareText": {
+    "description": "Text shared alongside the recap image",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapTagline": "Snap. Log. Done.",
+  "@recapTagline": {
+    "description": "Tagline at the foot of the recap card"
+  },
+  "recapTitle": "Plate Recap",
+  "@recapTitle": {
+    "description": "Name of the monthly photo recap feature"
+  },
+  "save": "Save",
+  "scanAddPhoto": "Add a photo",
+  "@scanAddPhoto": {
+    "description": "Photo source chooser title"
+  },
+  "scanCameraStarting": "The camera is still starting…",
+  "@scanCameraStarting": {
+    "description": "Toast when the shutter is tapped before the camera is ready"
+  },
+  "scanCaptureFailed": "That photo could not be taken. Try again.",
+  "@scanCaptureFailed": {
+    "description": "Toast when a capture fails"
+  },
+  "scanDescribeIt": "Describe it",
+  "@scanDescribeIt": {
+    "description": "Scanning screen text link to describe a meal"
+  },
+  "scanDisclosureAgree": "Got it",
+  "@scanDisclosureAgree": {
+    "description": "AI disclosure sheet: agree button"
+  },
+  "scanDisclosureBody": "To work out what is on your plate, the photo you take — or the description you type — is sent to our AI provider, OpenRouter, which routes it to OpenAI. The same happens with your targets and your answers when you build a meal plan.",
+  "@scanDisclosureBody": {
+    "description": "AI disclosure sheet, first paragraph"
+  },
+  "scanDisclosureNotNow": "Not now",
+  "@scanDisclosureNotNow": {
+    "description": "AI disclosure sheet: decline link"
+  },
+  "scanDisclosurePrivacy": "Your name, your email and your account are never sent with it. Nothing is used to train AI models. Barcode, search and typing a food in by hand never leave anything with the AI provider.",
+  "@scanDisclosurePrivacy": {
+    "description": "AI disclosure sheet, second paragraph"
+  },
+  "scanDisclosureTitle": "Before your first scan",
+  "@scanDisclosureTitle": {
+    "description": "Title of the one-time AI data disclosure sheet"
+  },
+  "scanModeBarcode": "AI Barcode",
+  "@scanModeBarcode": {
+    "description": "Scan mode tile and title: read a barcode"
+  },
+  "scanModeCamera": "AI Camera",
+  "@scanModeCamera": {
+    "description": "Scan mode tile and title: photograph a meal"
+  },
+  "scanModeGallery": "AI Gallery",
+  "@scanModeGallery": {
+    "description": "Scan mode tile and title: pick a photo"
+  },
+  "scanNoteExampleFried": "Fried in 2 tbsp oil",
+  "@scanNoteExampleFried": {
+    "description": "Note sheet example chip; appended to the note sent to the AI"
+  },
+  "scanNoteExampleGhee": "Cooked in ghee",
+  "@scanNoteExampleGhee": {
+    "description": "Note sheet example chip"
+  },
+  "scanNoteExampleHalf": "Half of what you see",
+  "@scanNoteExampleHalf": {
+    "description": "Note sheet example chip"
+  },
+  "scanNoteExampleNoSugar": "No sugar",
+  "@scanNoteExampleNoSugar": {
+    "description": "Note sheet example chip"
+  },
+  "scanNoteHint": "Grilled, no oil…",
+  "@scanNoteHint": {
+    "description": "Note sheet field hint"
+  },
+  "scanNotePrompt": "Add a note — oil, sauce, how it was cooked",
+  "@scanNotePrompt": {
+    "description": "Scanning screen note pill when empty (one line)"
+  },
+  "scanNoteSubtitle": "Oil, butter and sauce are invisible in a photo, and they are where the estimate usually goes wrong.",
+  "@scanNoteSubtitle": {
+    "description": "Note sheet subtitle"
+  },
+  "scanNoteTitle": "What can’t the camera see?",
+  "@scanNoteTitle": {
+    "description": "Note sheet title"
+  },
+  "scanPickFailed": "That photo could not be opened.",
+  "@scanPickFailed": {
+    "description": "Toast when a picked photo fails"
+  },
+  "scanReadFailed": "We could not read that one. Try again, or describe your meal.",
+  "@scanReadFailed": {
+    "description": "Scan failure with no specific reason"
+  },
+  "scanResultAddOil": "+ Oil or ghee",
+  "@scanResultAddOil": {
+    "description": "Button adding a tablespoon of cooking fat"
+  },
+  "scanResultAddOilSemantics": "Add a tablespoon of oil or ghee",
+  "@scanResultAddOilSemantics": {
+    "description": "Screen-reader label of the oil button"
+  },
+  "scanResultAddToDiet": "Add to My Diet",
+  "@scanResultAddToDiet": {
+    "description": "Scan result main button"
+  },
+  "scanResultCalories": "Calories",
+  "@scanResultCalories": {
+    "description": "Scan result macro card label"
+  },
+  "scanResultCarbs": "Carbs",
+  "@scanResultCarbs": {
+    "description": "Scan result macro card label"
+  },
+  "scanResultCheckThis": "Check this",
+  "@scanResultCheckThis": {
+    "description": "Chip on a low-confidence food"
+  },
+  "scanResultEmptyBarcode": "Nothing found for that barcode",
+  "@scanResultEmptyBarcode": {
+    "description": "Result screen: barcode not found"
+  },
+  "scanResultEmptyDescription": "No food found in that description",
+  "@scanResultEmptyDescription": {
+    "description": "Result screen: nothing recognised in a typed description"
+  },
+  "scanResultEmptyHintBarcode": "That product is not in the database yet. Try describing it in words, or search for it by name.",
+  "@scanResultEmptyHintBarcode": {
+    "description": "Result screen hint after an unknown barcode"
+  },
+  "scanResultEmptyHintDescription": "Try naming each food and roughly how much, for example \"two eggs and a slice of toast\".",
+  "@scanResultEmptyHintDescription": {
+    "description": "Result screen hint after an empty description"
+  },
+  "scanResultEmptyHintPhoto": "Try again with the plate filling more of the frame, or describe the meal in words.",
+  "@scanResultEmptyHintPhoto": {
+    "description": "Result screen hint after an empty photo scan"
+  },
+  "scanResultEmptyHintSearch": "Try a simpler name, like \"chicken breast\".",
+  "@scanResultEmptyHintSearch": {
+    "description": "Result screen hint after an empty search; the example stays English because the database is English"
+  },
+  "scanResultEmptyPhoto": "No food found in that photo",
+  "@scanResultEmptyPhoto": {
+    "description": "Result screen: nothing recognised in a photo"
+  },
+  "scanResultEmptySearch": "No food found",
+  "@scanResultEmptySearch": {
+    "description": "Result screen: search returned nothing"
+  },
+  "scanResultFat": "Fat",
+  "@scanResultFat": {
+    "description": "Scan result macro card label"
+  },
+  "scanResultFootnoteBarcode": "From the product label — adjust the portion if you ate less.",
+  "@scanResultFootnoteBarcode": {
+    "description": "Line under a barcode result's food list"
+  },
+  "scanResultFootnoteEstimate": "AI estimate — adjust portions when you know better.",
+  "@scanResultFootnoteEstimate": {
+    "description": "Line under an AI estimate's food list"
+  },
+  "scanResultFootnoteSearch": "From the USDA database — adjust the portion to what you ate.",
+  "@scanResultFootnoteSearch": {
+    "description": "Line under a search result's food list"
+  },
+  "scanResultGoPremium": "Go Premium",
+  "@scanResultGoPremium": {
+    "description": "Out-of-scans overlay primary button"
+  },
+  "scanResultOilAdded": "Added {spoons} tbsp. Tap again for more.",
+  "@scanResultOilAdded": {
+    "description": "Caption beside the oil button after adding",
+    "placeholders": {
+      "spoons": {
+        "type": "int"
+      }
+    }
+  },
+  "scanResultOilPrompt": "Cooked in more than the photo shows? 1 tbsp ≈ 120 kcal",
+  "@scanResultOilPrompt": {
+    "description": "Caption beside the oil button before any is added"
+  },
+  "scanResultProtein": "Protein",
+  "@scanResultProtein": {
+    "description": "Scan result macro card label"
+  },
+  "scanResultScansAdded": "{count, plural, =1{1 scan added.} other{{count} scans added.}}",
+  "@scanResultScansAdded": {
+    "description": "Toast after a rewarded ad",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanResultTitleBarcode": "Barcode",
+  "@scanResultTitleBarcode": {
+    "description": "Result screen title after a barcode lookup"
+  },
+  "scanResultTitleDescribed": "Described",
+  "@scanResultTitleDescribed": {
+    "description": "Result screen title after describing a meal in words"
+  },
+  "scanResultTitleFood": "Food",
+  "@scanResultTitleFood": {
+    "description": "Result screen title after a food search"
+  },
+  "scanResultTitleScan": "Scan",
+  "@scanResultTitleScan": {
+    "description": "Result screen title after a photo scan"
+  },
+  "scanResultWatchAd": "{count, plural, =1{Or watch an ad for 1 scan} other{Or watch an ad for {count} scans}}",
+  "@scanResultWatchAd": {
+    "description": "Out-of-scans overlay: rewarded ad button",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanSearchFoods": "Search foods",
+  "@scanSearchFoods": {
+    "description": "Scanning screen text link to food search"
+  },
+  "scanSourceFiles": "Files",
+  "@scanSourceFiles": {
+    "description": "Photo source: file picker"
+  },
+  "scanSourceFilesDetail": "Downloads, folders, SD card",
+  "@scanSourceFilesDetail": {
+    "description": "Photo source: file picker detail"
+  },
+  "scanSourcePhotos": "Photos",
+  "@scanSourcePhotos": {
+    "description": "Photo source: camera roll"
+  },
+  "scanSourcePhotosDetail": "Your camera roll",
+  "@scanSourcePhotosDetail": {
+    "description": "Photo source: camera roll detail"
+  },
+  "scanStageFinding": "Finding the foods",
+  "@scanStageFinding": {
+    "description": "Analysing overlay, stage 2"
+  },
+  "scanStageNutrition": "Working out the nutrition",
+  "@scanStageNutrition": {
+    "description": "Analysing overlay, stage 4"
+  },
+  "scanStagePortions": "Estimating portions",
+  "@scanStagePortions": {
+    "description": "Analysing overlay, stage 3"
+  },
+  "scanStagePreparing": "Preparing your photo",
+  "@scanStagePreparing": {
+    "description": "Analysing overlay, stage 1"
+  },
+  "scanTorchOff": "Turn the flashlight off",
+  "@scanTorchOff": {
+    "description": "Screen-reader label of the torch button when on"
+  },
+  "scanTorchOn": "Turn the flashlight on",
+  "@scanTorchOn": {
+    "description": "Screen-reader label of the torch button when off"
+  },
+  "searchAddToDiet": "Add {count} to My Diet",
+  "@searchAddToDiet": {
+    "description": "Food search pinned button",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchAddedSummary": "{count} added · {calories}",
+  "@searchAddedSummary": {
+    "description": "Food search: how many picked and their total energy, e.g. '2 added · 320 kcal'",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "calories": {
+        "type": "String"
+      }
+    }
+  },
+  "searchDescribeInstead": "Describe it instead",
+  "@searchDescribeInstead": {
+    "description": "Button after a failed search"
+  },
+  "searchDescribeInsteadSemantics": "Describe this meal instead",
+  "@searchDescribeInsteadSemantics": {
+    "description": "Screen-reader label of the describe-instead button"
+  },
+  "searchDescribeNote": "These databases are strongest on packaged and Western foods. For a home-cooked dish, describe it instead — that goes to the AI, which knows it.",
+  "@searchDescribeNote": {
+    "description": "Food search: note under a failed search"
+  },
+  "searchHint": "Search a food or brand",
+  "@searchHint": {
+    "description": "Food search field hint"
+  },
+  "searchNothingFound": "Nothing found for “{query}”.",
+  "@searchNothingFound": {
+    "description": "Food search: no results",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchRecentCaption": "Foods you log often. Tap to add one again, or search for something else.",
+  "@searchRecentCaption": {
+    "description": "Food search caption above the recent foods list"
+  },
+  "searchSourceCaption": "Results come from USDA FoodData Central, the lab-analysed reference database. Packaged products are easier to find by barcode.",
+  "@searchSourceCaption": {
+    "description": "Food search caption naming the database"
+  },
+  "searchSuggestionsHeading": "Try one of these",
+  "@searchSuggestionsHeading": {
+    "description": "Heading over starter search terms"
+  },
+  "searchTermSemantics": "Search {term}",
+  "@searchTermSemantics": {
+    "description": "Screen-reader label of a starter search chip; the term stays English",
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "searchTitle": "Search Foods",
+  "@searchTitle": {
+    "description": "Top bar of the food search screen"
+  },
+  "settingsAccessUntil": "Access until",
+  "settingsBillingActive": "{store} handles billing. Cancel or change your plan there at any time — you keep premium until the end of the period you paid for.",
+  "@settingsBillingActive": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBillingFree": "Upgrade to unlock more scans, full nutrient analysis and premium diet plans.",
+  "settingsBillingQuestion": "A billing question? ",
+  "@settingsBillingQuestion": {
+    "description": "Followed by the 'Email us' link; keep the trailing space"
+  },
+  "settingsChangePassword": "Change Password",
+  "@settingsChangePassword": {
+    "description": "Settings row and the title of its screen"
+  },
+  "settingsConfirmPassword": "Confirm Password",
+  "settingsConfirmPasswordHint": "Confirm New Password",
+  "settingsCurrentPassword": "Current Password",
+  "settingsCurrentPasswordHint": "Enter Current Password",
+  "settingsEmailUs": "Email us",
+  "settingsErrConfirmPassword": "Confirm your new password",
+  "settingsErrCurrentPassword": "Enter your current password",
+  "settingsErrNewPassword": "Enter a new password",
+  "settingsErrPasswordMismatch": "Passwords do not match",
+  "settingsFavorite": "Favorite",
+  "@settingsFavorite": {
+    "description": "Settings row that opens favourite plans"
+  },
+  "settingsFree": "Free",
+  "@settingsFree": {
+    "description": "Plan value when there is no subscription"
+  },
+  "settingsGoBack": "Go Back",
+  "settingsLogOut": "Log Out",
+  "@settingsLogOut": {
+    "description": "Settings row and the confirming button of the log-out dialog"
+  },
+  "settingsLogOutBody": "Log out will remove your access to personalized tracking and saved data until you log back in.",
+  "@settingsLogOutBody": {
+    "description": "Log-out confirmation body"
+  },
+  "settingsLogOutTitle": "Are you sure you want \nto log out?",
+  "@settingsLogOutTitle": {
+    "description": "Log-out confirmation title"
+  },
+  "settingsManageIn": "Manage in {store}",
+  "@settingsManageIn": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsManageOrCancel": "Manage or Cancel",
+  "settingsManageToast": "Open {store}, then your account, then Subscriptions.",
+  "@settingsManageToast": {
+    "description": "Shown when the store's subscription page cannot be opened",
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMore": "More",
+  "@settingsMore": {
+    "description": "Settings row and the title of the More screen"
+  },
+  "settingsNewPassword": "New Password",
+  "settingsNewPasswordHint": "Enter Password",
+  "settingsNotification": "Notification",
+  "@settingsNotification": {
+    "description": "Settings row and the title of the notification settings screen"
+  },
+  "settingsPasswordChanged": "Password changed",
+  "settingsPasswordChangedBody": "Congratulation! Your password \nhas been updated!",
+  "settingsPlan": "Plan",
+  "@settingsPlan": {
+    "description": "Subscription screen row label"
+  },
+  "settingsPrice": "Price",
+  "settingsProfile": "Profile",
+  "@settingsProfile": {
+    "description": "Settings row"
+  },
+  "settingsRenews": "Renews",
+  "settingsStatus": "Status",
+  "settingsStatusActive": "Active",
+  "settingsStatusCancelled": "Cancelled",
+  "settingsStatusEndsSoon": "Ends soon",
+  "settingsStatusExpired": "Expired",
+  "settingsStatusNone": "No subscription",
+  "settingsStoreApple": "The App Store",
+  "@settingsStoreApple": {
+    "description": "Store name, at the start of a sentence and after 'in'"
+  },
+  "settingsStoreGoogle": "Google Play",
+  "@settingsStoreGoogle": {
+    "description": "Store name; a brand, left in English"
+  },
+  "settingsSubscription": "Subscription",
+  "@settingsSubscription": {
+    "description": "Settings row and the title of the subscription screen"
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Top bar of the Settings tab"
+  },
+  "skip": "Skip",
+  "tasteAvoidBeef": "Beef",
+  "@tasteAvoidBeef": {
+    "description": "Avoidance chip"
+  },
+  "tasteAvoidDairy": "Dairy",
+  "@tasteAvoidDairy": {
+    "description": "Avoidance chip"
+  },
+  "tasteAvoidEggs": "Eggs",
+  "@tasteAvoidEggs": {
+    "description": "Avoidance chip"
+  },
+  "tasteAvoidGluten": "Gluten",
+  "@tasteAvoidGluten": {
+    "description": "Avoidance chip"
+  },
+  "tasteAvoidNuts": "Nuts",
+  "@tasteAvoidNuts": {
+    "description": "Avoidance chip"
+  },
+  "tasteAvoidPork": "Pork",
+  "@tasteAvoidPork": {
+    "description": "Avoidance chip"
+  },
+  "tasteAvoidSeafood": "Seafood",
+  "@tasteAvoidSeafood": {
+    "description": "Avoidance chip"
+  },
+  "tasteBuildFailed": "The plan could not be built. Try again in a moment.",
+  "@tasteBuildFailed": {
+    "description": "Error card"
+  },
+  "tasteBuildMyPlan": "Build my plan",
+  "@tasteBuildMyPlan": {
+    "description": "Taste quiz CTA on the last question"
+  },
+  "tasteCookEatingOut": "Mostly eating out",
+  "@tasteCookEatingOut": {
+    "description": "Cook time option"
+  },
+  "tasteCookEatingOutDetail": "Point me at good choices",
+  "@tasteCookEatingOutDetail": {
+    "description": "Cook time option detail"
+  },
+  "tasteCookLikes": "I like cooking",
+  "@tasteCookLikes": {
+    "description": "Cook time option"
+  },
+  "tasteCookLikesDetail": "Time is not the constraint",
+  "@tasteCookLikesDetail": {
+    "description": "Cook time option detail"
+  },
+  "tasteCookUnder15": "Under 15 min",
+  "@tasteCookUnder15": {
+    "description": "Cook time option"
+  },
+  "tasteCookUnder15Detail": "Quick things, mostly assembled",
+  "@tasteCookUnder15Detail": {
+    "description": "Cook time option detail"
+  },
+  "tasteCookUpTo30": "15–30 min",
+  "@tasteCookUpTo30": {
+    "description": "Cook time option"
+  },
+  "tasteCookUpTo30Detail": "A proper cook, but not a project",
+  "@tasteCookUpTo30Detail": {
+    "description": "Cook time option detail"
+  },
+  "tasteCuisineEastAsian": "East Asian",
+  "@tasteCuisineEastAsian": {
+    "description": "Cuisine"
+  },
+  "tasteCuisineLatin": "Mexican & Latin",
+  "@tasteCuisineLatin": {
+    "description": "Cuisine"
+  },
+  "tasteCuisineMediterranean": "Mediterranean",
+  "@tasteCuisineMediterranean": {
+    "description": "Cuisine"
+  },
+  "tasteCuisineMiddleEastern": "Middle Eastern",
+  "@tasteCuisineMiddleEastern": {
+    "description": "Cuisine"
+  },
+  "tasteCuisineSouthAsian": "South Asian",
+  "@tasteCuisineSouthAsian": {
+    "description": "Cuisine"
+  },
+  "tasteCuisineWestern": "Western",
+  "@tasteCuisineWestern": {
+    "description": "Cuisine"
+  },
+  "tasteEitherWay": "Either way",
+  "@tasteEitherWay": {
+    "description": "Neither button on a this-or-that pair"
+  },
+  "tasteNext": "Next",
+  "@tasteNext": {
+    "description": "Taste quiz CTA"
+  },
+  "tasteNoLimit": "No limit",
+  "@tasteNoLimit": {
+    "description": "Build step value when no cook time was picked"
+  },
+  "tasteNotesDisclaimer": "Written for your targets. It is a suggestion, not medical advice.",
+  "@tasteNotesDisclaimer": {
+    "description": "Under the notes box"
+  },
+  "tasteNotesHint": "e.g. no mushrooms · love Thai · big dinners",
+  "@tasteNotesHint": {
+    "description": "Hint in the optional notes box"
+  },
+  "tasteNothing": "Nothing",
+  "@tasteNothing": {
+    "description": "Avoidance chip, and the build line when nothing is avoided"
+  },
+  "tasteOpenToAnything": "Open to anything",
+  "@tasteOpenToAnything": {
+    "description": "Build step value when no cuisine was picked"
+  },
+  "tasteOr": "or",
+  "@tasteOr": {
+    "description": "Badge between the two dishes of a pair; very small circle"
+  },
+  "tastePurposeEatBetter": "Eating better",
+  "@tastePurposeEatBetter": {
+    "description": "Plan purpose"
+  },
+  "tastePurposeGain": "Weight gain",
+  "@tastePurposeGain": {
+    "description": "Plan purpose"
+  },
+  "tastePurposeLoss": "Weight loss",
+  "@tastePurposeLoss": {
+    "description": "Plan purpose"
+  },
+  "tastePurposeMaintenance": "Maintenance",
+  "@tastePurposeMaintenance": {
+    "description": "Plan purpose"
+  },
+  "tastePurposeMuscle": "Building muscle",
+  "@tastePurposeMuscle": {
+    "description": "Plan purpose"
+  },
+  "tasteSaveFailed": "The plan was built but could not be saved. Try again.",
+  "@tasteSaveFailed": {
+    "description": "Error card"
+  },
+  "tasteSkipBreakfast": "I skip breakfast",
+  "@tasteSkipBreakfast": {
+    "description": "Neither button on the breakfast pair"
+  },
+  "tasteStageAddingUp": "Adding up to",
+  "@tasteStageAddingUp": {
+    "description": "Build step line before the calorie target"
+  },
+  "tasteStageFor": "For {purpose}",
+  "@tasteStageFor": {
+    "description": "Build step line: the plan's purpose, e.g. 'For weight loss'",
+    "placeholders": {
+      "purpose": {
+        "type": "String"
+      }
+    }
+  },
+  "tasteStageLeavingOut": "Leaving out",
+  "@tasteStageLeavingOut": {
+    "description": "Build step line"
+  },
+  "tasteStageTaste": "Reading your taste",
+  "@tasteStageTaste": {
+    "description": "Build step line"
+  },
+  "tasteStageTime": "Fitting your time",
+  "@tasteStageTime": {
+    "description": "Build step line"
+  },
+  "tasteSubAvoid": "The plan will never include these.",
+  "@tasteSubAvoid": {
+    "description": "Taste quiz subtitle; one line"
+  },
+  "tasteSubBuilding": "From your taste, to your targets.",
+  "@tasteSubBuilding": {
+    "description": "Taste quiz subtitle; one line"
+  },
+  "tasteSubCookTime": "On a normal weekday.",
+  "@tasteSubCookTime": {
+    "description": "Taste quiz subtitle; one line"
+  },
+  "tasteSubGridA": "Tap as many as you like.",
+  "@tasteSubGridA": {
+    "description": "Taste quiz subtitle; one line"
+  },
+  "tasteSubGridB": "A different corner of the map.",
+  "@tasteSubGridB": {
+    "description": "Taste quiz subtitle; one line"
+  },
+  "tasteSubNotes": "Optional. What the pictures miss.",
+  "@tasteSubNotes": {
+    "description": "Taste quiz subtitle; one line"
+  },
+  "tasteSubPair": "Tap the one you'd rather eat.",
+  "@tasteSubPair": {
+    "description": "Taste quiz subtitle; one line"
+  },
+  "tasteTitleAvoid": "Anything to leave out?",
+  "@tasteTitleAvoid": {
+    "description": "Taste quiz title"
+  },
+  "tasteTitleBreakfast": "Big breakfast, or light?",
+  "@tasteTitleBreakfast": {
+    "description": "Taste quiz title"
+  },
+  "tasteTitleBuilding": "Building your plan",
+  "@tasteTitleBuilding": {
+    "description": "Taste quiz title on the build step"
+  },
+  "tasteTitleCookTime": "How much time to cook?",
+  "@tasteTitleCookTime": {
+    "description": "Taste quiz title"
+  },
+  "tasteTitleGridA": "Tap what looks good",
+  "@tasteTitleGridA": {
+    "description": "Taste quiz title; one line at most"
+  },
+  "tasteTitleGridB": "And these?",
+  "@tasteTitleGridB": {
+    "description": "Taste quiz title"
+  },
+  "tasteTitleNotes": "Anything else?",
+  "@tasteTitleNotes": {
+    "description": "Taste quiz title"
+  },
+  "tasteTitlePrep": "Cook it, or build it?",
+  "@tasteTitlePrep": {
+    "description": "Taste quiz title"
+  },
+  "tasteTitleProtein": "Meat, or plants?",
+  "@tasteTitleProtein": {
+    "description": "Taste quiz title"
+  },
+  "tasteTitleSpice": "Heat, or not?",
+  "@tasteTitleSpice": {
+    "description": "Taste quiz title"
+  },
+  "tasteTitleStarch": "Rice, or bread?",
+  "@tasteTitleStarch": {
+    "description": "Taste quiz title"
+  },
+  "tasteWaiting": "Writing your day — usually 15 to 20 seconds.",
+  "@tasteWaiting": {
+    "description": "Caption while the model writes"
+  },
+  "tasteWaitingLong": "Taking longer than usual. Still working.",
+  "@tasteWaitingLong": {
+    "description": "Caption after 30 s"
+  },
+  "tryAgain": "Try again",
+  "waterAddSpoken": "Add {amount} of water",
+  "@waterAddSpoken": {
+    "description": "Screen-reader label of a quick-add water button; amount is like +250",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "waterLoadFailed": "Could not load",
+  "@waterLoadFailed": {
+    "description": "Water card when the read failed"
+  },
+  "waterTitle": "Water",
+  "@waterTitle": {
+    "description": "Heading of the water card on Home"
+  },
+  "waterUndo": "Undo last drink",
+  "@waterUndo": {
+    "description": "Screen-reader label of the undo button on the water card"
+  },
+  "weightAdd": "Add",
+  "@weightAdd": {
+    "description": "Weight card action with no readings yet"
+  },
+  "weightAtGoal": "7-day average · at your goal",
+  "@weightAtGoal": {
+    "description": "Caption when the trend is at the goal weight"
+  },
+  "weightAverage": "7-day average",
+  "@weightAverage": {
+    "description": "Caption under the trend weight"
+  },
+  "weightChange": "{change} {unit} in 2 weeks",
+  "@weightChange": {
+    "description": "Signed weight change over two weeks, e.g. +1.2 kg",
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "weightEmpty": "No readings yet. One a week is enough to see a direction.",
+  "@weightEmpty": {
+    "description": "Weight card with no readings"
+  },
+  "weightFromGoal": "7-day average · {amount} {unit} from your goal",
+  "@weightFromGoal": {
+    "description": "Caption with distance from the goal weight",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "weightNotANumber": "Enter your weight as a number.",
+  "@weightNotANumber": {
+    "description": "Error when the typed weight is not a number"
+  },
+  "weightRangeKg": "Weight must be between 25 and 350 kg.",
+  "@weightRangeKg": {
+    "description": "Error for an out-of-range weight, metric"
+  },
+  "weightRangeLb": "Weight must be between 55 and 770 lb.",
+  "@weightRangeLb": {
+    "description": "Error for an out-of-range weight, imperial"
+  },
+  "weightSheetHint": "First thing in the morning is the most comparable, but any time beats skipping it.",
+  "@weightSheetHint": {
+    "description": "Caption in the weight sheet"
+  },
+  "weightSteady": "steady over 2 weeks",
+  "@weightSteady": {
+    "description": "Weight change over two weeks is near zero"
+  },
+  "weightTitle": "Weight",
+  "@weightTitle": {
+    "description": "Heading of the weight card on Home"
+  },
+  "weightToday": "Today's weight",
+  "@weightToday": {
+    "description": "Title of the weight sheet"
+  },
+  "weightUpdate": "Update",
+  "@weightUpdate": {
+    "description": "Weight card action once there are readings"
+  },
+  "weightUseKilograms": "Use kilograms",
+  "@weightUseKilograms": {
+    "description": "Switches weight units to kilograms"
+  },
+  "weightUsePounds": "Use pounds",
+  "@weightUsePounds": {
+    "description": "Switches weight units to pounds"
+  },
+  "widgetCaption": "kcal left of {target}",
+  "@widgetCaption": {
+    "description": "Home-screen widget, under the big number of calories left",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetMeals": "{count, plural, =1{1 meal today} other{{count} meals today}}",
+  "@widgetMeals": {
+    "description": "Home-screen widget: meals logged today",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetNothingYet": "Nothing logged yet",
+  "@widgetNothingYet": {
+    "description": "Home-screen widget on a day with no meals"
+  },
+  "widgetOpenToStart": "Open the app to start",
+  "@widgetOpenToStart": {
+    "description": "Home-screen widget before the app has run"
+  },
+  "widgetSnap": "Snap a meal",
+  "@widgetSnap": {
+    "description": "Spoken label of the widget's camera button"
+  }
+}

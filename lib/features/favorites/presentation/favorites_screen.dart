@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../../l10n/l10n.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,7 +46,7 @@ class FavoritesScreen extends ConsumerWidget {
         plans ?? ref.watch(favoriteDietsProvider).value ?? const <DietPlan>[];
 
     final wide = DesignSpread.wanted(context);
-    final empty = _emptyFavourites();
+    final empty = _emptyFavourites(context.l10n);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: DesignCanvas(
@@ -53,7 +54,7 @@ class FavoritesScreen extends ConsumerWidget {
         width: DesignSpread.pageWidth(context),
         height: wide ? _wideHeight(saved) : _contentHeight(saved),
         children: [
-          PremiumTopBar(title: 'Favorite', onBack: onBack),
+          PremiumTopBar(title: context.l10n.favoritesTitle, onBack: onBack),
           // On a wide window the empty state is centred across both columns
           // and the saved plans are a two-column grid; see DesignSpread.
           if (saved.isEmpty && wide)
@@ -98,7 +99,7 @@ class FavoritesScreen extends ConsumerWidget {
   }
 }
 
-List<Widget> _emptyFavourites() => [
+List<Widget> _emptyFavourites(AppLocalizations l10n) => [
   const DesignImage(
     asset: 'assets/images/app/illus_no_notifications.png',
     left: 87,
@@ -112,7 +113,7 @@ List<Widget> _emptyFavourites() => [
     width: 254,
     height: 36,
     child: Text(
-      'No Favorites Yet.',
+      l10n.favoritesEmptyTitle,
       style: AppTypography.cardTitle(),
       textAlign: TextAlign.center,
     ),
@@ -123,8 +124,7 @@ List<Widget> _emptyFavourites() => [
     width: 254,
     height: 44,
     child: Text(
-      'Quick access to your most-loved items makes logging even '
-      'faster.',
+      l10n.favoritesEmptyBody,
       style: AppTypography.socialLabel(),
       textAlign: TextAlign.center,
     ),

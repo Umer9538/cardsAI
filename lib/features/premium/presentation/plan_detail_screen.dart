@@ -13,6 +13,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../auth/presentation/widgets/auth_widgets.dart';
 import 'subscription_controller.dart';
 import 'widgets/premium_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 /// Plan details — Figma frames `18_Monthly Plan` (2002:1600) and
 /// `19_Annual Plan` (2002:1505).
@@ -79,13 +80,20 @@ class _PlanDetailScreenState extends ConsumerState<PlanDetailScreen> {
         failure is RepositoryException && failure.code == 'purchase-cancelled';
     setState(() {
       _showSuccess = ok;
-      _error = ok || cancelled ? null : controller.errorMessage;
+      _error = ok || cancelled
+          ? null
+          : switch (controller.errorMessage) {
+              final m? => context.content(m),
+              null => null,
+            };
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final busy = ref.watch(subscriptionControllerProvider).isLoading;
+    final l10n = context.l10n;
+    final period = planPeriodOf(plan, l10n);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
@@ -101,7 +109,7 @@ class _PlanDetailScreenState extends ConsumerState<PlanDetailScreen> {
               ? 700
               : DesignCanvas.designHeight,
           children: DesignSpread.page(context, splitAt: 382, [
-            PremiumTopBar(title: plan.name, onBack: widget.onBack),
+            PremiumTopBar(title: planNameOf(plan, l10n), onBack: widget.onBack),
             const DesignImage(
               asset: 'assets/images/premium/illus_upgrade.png',
               left: 67,
@@ -115,7 +123,7 @@ class _PlanDetailScreenState extends ConsumerState<PlanDetailScreen> {
               width: 388,
               height: 42,
               child: Text(
-                'Upgrade to Premium',
+                l10n.premiumUpgrade,
                 style: AppTypography.authTitle(),
                 textAlign: TextAlign.center,
               ),
@@ -128,7 +136,10 @@ class _PlanDetailScreenState extends ConsumerState<PlanDetailScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final (i, feature) in plan.features.indexed) ...[
+                  for (final (i, feature) in planFeaturesOf(
+                    plan,
+                    l10n,
+                  ).indexed) ...[
                     if (i > 0) const SizedBox(height: 16),
                     FeatureRow(text: feature),
                   ],
@@ -144,8 +155,7 @@ class _PlanDetailScreenState extends ConsumerState<PlanDetailScreen> {
               width: 388,
               height: 40,
               child: Text(
-                '${plan.priceLabel} ${plan.periodLabel}, renewing automatically '
-                'until you cancel. Cancel any time in your store account.',
+                l10n.premiumRenewal(plan.priceLabel, period),
                 style: AppTypography.meta(color: AppColors.textSecondary),
                 textAlign: TextAlign.center,
                 maxLines: 2,
@@ -157,7 +167,7 @@ class _PlanDetailScreenState extends ConsumerState<PlanDetailScreen> {
               width: 388,
               height: 50,
               child: PrimaryButton(
-                label: 'Subscribe · ${plan.priceLabel} ${plan.periodLabel}',
+                label: l10n.premiumSubscribe(plan.priceLabel, period),
                 onPressed: _subscribe,
                 busy: busy,
               ),
@@ -177,13 +187,19 @@ class _PlanDetailScreenState extends ConsumerState<PlanDetailScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _FooterLink(
-                      label: 'Restore Purchases',
+                      label: l10n.premiumRestore,
                       onTap: widget.onRestore,
                     ),
                     const _FooterDot(),
-                    _FooterLink(label: 'Terms', onTap: widget.onTerms),
+                    _FooterLink(
+                      label: l10n.premiumTerms,
+                      onTap: widget.onTerms,
+                    ),
                     const _FooterDot(),
-                    _FooterLink(label: 'Privacy', onTap: widget.onPrivacy),
+                    _FooterLink(
+                      label: l10n.premiumPrivacy,
+                      onTap: widget.onPrivacy,
+                    ),
                   ],
                 ),
               ),
@@ -204,7 +220,7 @@ class _PlanDetailScreenState extends ConsumerState<PlanDetailScreen> {
               ),
             if (_showSuccess)
               _CongratulationDialog(
-                planName: plan.name,
+                planName: planShortNameOf(plan, l10n),
                 onExplore: widget.onExplore,
               ),
           ]),
@@ -316,14 +332,13 @@ class _CongratulationDialog extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                'Congratulation!',
+                                context.l10n.premiumCongrats,
                                 style: AppTypography.cardTitle(),
                                 textAlign: TextAlign.center,
                               ),
                               const SizedBox(height: 20),
                               Text(
-                                'Congrats on upgrading to the ${planName.replaceAll(' Plan', '')} '
-                                'Premium plan! Enjoy your new features.',
+                                context.l10n.premiumCongratsBody(planName),
                                 style: AppTypography.socialLabel(),
                                 textAlign: TextAlign.center,
                               ),
@@ -331,7 +346,7 @@ class _CongratulationDialog extends StatelessWidget {
                               SizedBox(
                                 width: 226,
                                 child: PrimaryButton(
-                                  label: 'Exploring Premium Plan',
+                                  label: context.l10n.premiumExplore,
                                   onPressed: onExplore,
                                 ),
                               ),

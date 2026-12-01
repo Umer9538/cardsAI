@@ -10,6 +10,7 @@ import '../../../core/models/models.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
 import '../../premium/presentation/widgets/premium_widgets.dart';
 
 /// Notifications — Figma frames `24_Notification-Empty` (2002:1327) and
@@ -117,7 +118,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     .toDouble()
               : NotificationsScreen._contentHeight(messages),
           children: [
-            PremiumTopBar(title: 'Notifications', onBack: widget.onBack),
+            PremiumTopBar(
+              title: context.l10n.homeNotifications,
+              onBack: widget.onBack,
+            ),
             // On a wide window — the open iPhone Duo — the empty state is
             // centred across both columns, and the list runs down two
             // columns: the newer half on the left, the older on the right.
@@ -197,7 +201,7 @@ class _EmptyTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-    'No notifications yet.',
+    context.l10n.homeNotificationsEmpty,
     style: AppTypography.cardTitle(),
     textAlign: TextAlign.center,
   );
@@ -208,7 +212,7 @@ class _EmptySubtitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-    'Your healthy habits are on track—keep it up!',
+    context.l10n.homeNotificationsEmptyBody,
     style: AppTypography.socialLabel(),
     textAlign: TextAlign.center,
   );
@@ -233,7 +237,7 @@ class _NotificationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: unread ? 'Unread. $text' : text,
+      label: unread ? context.l10n.homeNotificationUnread(text) : text,
       excludeSemantics: true,
       child: Container(
         // The artboard fixes this at 92, which fits two lines of the design's

@@ -10,6 +10,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import 'settings_widgets.dart';
 import '../../../../core/design/app_toast.dart';
+import '../../../../l10n/l10n.dart';
 
 /// The three meal reminders, with their times and where each time came from.
 ///
@@ -35,8 +36,9 @@ class ReminderTimesCard extends ConsumerWidget {
     final times =
         preview ?? ref.watch(reminderPreviewProvider).value ?? const {};
 
-    final anyChosen =
-        ReminderSchedule.slots.any((s) => preferences.chosenFor(s) != null);
+    final anyChosen = ReminderSchedule.slots.any(
+      (s) => preferences.chosenFor(s) != null,
+    );
 
     return SettingsCard(
       gap: 18,
@@ -44,8 +46,7 @@ class ReminderTimesCard extends ConsumerWidget {
         SizedBox(
           width: double.infinity,
           child: Text(
-            'Reminders land a little after you usually eat. Tap a time to '
-            'change it — otherwise your diary sets it.',
+            context.l10n.notifTimesIntro,
             style: AppTypography.meta(color: AppColors.placeholder),
           ),
         ),
@@ -58,7 +59,7 @@ class ReminderTimesCard extends ConsumerWidget {
           ),
         if (anyChosen)
           SettingsRow(
-            label: 'Use my diary’s times',
+            label: context.l10n.notifUseDiaryTimes,
             onTap: () {
               final controller = ref.read(reminderPreferencesProvider.notifier);
               for (final slot in ReminderSchedule.slots) {
@@ -70,7 +71,7 @@ class ReminderTimesCard extends ConsumerWidget {
         // way to tell a working setup from a silently refused permission —
         // and no way to support anyone who says it is not working.
         SettingsRow(
-          label: 'Send a test reminder',
+          label: context.l10n.notifSendTest,
           onTap: () => _test(context, ref),
         ),
       ],
@@ -79,19 +80,17 @@ class ReminderTimesCard extends ConsumerWidget {
 
   Future<void> _test(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final result = await ref.read(reminderServiceProvider).sendTest();
     messenger.showSnackBar(
       appToast(
         switch (result) {
-          ReminderTestResult.sent => 'Sent — check your notifications.',
+          ReminderTestResult.sent => l10n.notifTestSent,
           // Naming the cause, because "it did not work" is what someone
           // uninstalls over. This is the common one: permission was never
           // granted, or was taken away in system settings afterwards.
-          ReminderTestResult.noPermission =>
-            'Android is blocking notifications for Carbs AI. Turn them on in '
-                'system settings, then try again.',
-          ReminderTestResult.unavailable =>
-            'Reminders could not start on this device.',
+          ReminderTestResult.noPermission => l10n.notifTestNoPermission,
+          ReminderTestResult.unavailable => l10n.notifTestUnavailable,
         },
         tone: result == ReminderTestResult.sent
             ? ToastTone.success
@@ -131,7 +130,8 @@ class _ReminderRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final label = ReminderSchedule.title(slot);
+    final l10n = context.l10n;
+    final label = _title(slot, l10n);
     final time = TimeOfDay(hour: reminder.hour, minute: reminder.minute);
     final shown = MaterialLocalizations.of(context).formatTimeOfDay(
       time,
@@ -159,7 +159,9 @@ class _ReminderRow extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  enabled ? _caption(reminder.source, region) : 'Off',
+                  enabled
+                      ? _caption(reminder.source, region, l10n)
+                      : l10n.notifOff,
                   style: AppTypography.meta(color: AppColors.placeholder),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -176,7 +178,9 @@ class _ReminderRow extends ConsumerWidget {
                 shown,
                 maxLines: 1,
                 style: AppTypography.body(
-                  color: enabled ? AppColors.accentGreen : AppColors.textSecondary,
+                  color: enabled
+                      ? AppColors.accentGreen
+                      : AppColors.textSecondary,
                 ),
               ),
             ),
@@ -184,7 +188,7 @@ class _ReminderRow extends ConsumerWidget {
           Semantics(
             button: true,
             toggled: enabled,
-            label: '$label reminder',
+            label: l10n.notifSlotReminder(label),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => ref
@@ -217,18 +221,38 @@ class _ReminderRow extends ConsumerWidget {
     );
   }
 
-  static String _caption(ReminderSource source, String region) =>
-      switch (source) {
-        ReminderSource.chosen => 'You set this',
-        ReminderSource.observed => 'From when you usually eat',
-        ReminderSource.suggested => 'Suggested for $region',
-      };
+  static String _caption(
+    ReminderSource source,
+    String region,
+    AppLocalizations l10n,
+  ) => switch (source) {
+    ReminderSource.chosen => l10n.notifSourceChosen,
+    ReminderSource.observed => l10n.notifSourceObserved,
+    ReminderSource.suggested => l10n.notifSourceSuggested(
+      ContentText.of(region, l10n.localeName),
+    ),
+  };
 
-  Future<void> _pick(BuildContext context, WidgetRef ref, TimeOfDay from) async {
+  /// The slot's name in the reader's language — [ReminderSchedule.title] is
+  /// the English the notification itself uses.
+  static String _title(MealSlot slot, AppLocalizations l10n) => switch (slot) {
+    MealSlot.breakfast => l10n.notifBreakfast,
+    MealSlot.lunch => l10n.notifLunch,
+    MealSlot.dinner => l10n.notifDinner,
+    MealSlot.snack => l10n.notifSnack,
+  };
+
+  Future<void> _pick(
+    BuildContext context,
+    WidgetRef ref,
+    TimeOfDay from,
+  ) async {
     final picked = await showTimePicker(
       context: context,
       initialTime: from,
-      helpText: 'Remind me about ${ReminderSchedule.title(slot).toLowerCase()}',
+      helpText: context.l10n.notifPickHelp(
+        _title(slot, context.l10n).toLowerCase(),
+      ),
       // The picker is a Material dialog and this app is dark everywhere else;
       // the default light sheet over a #121212 screen reads as another app.
       builder: (context, child) => Theme(

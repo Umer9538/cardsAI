@@ -10,7 +10,8 @@
     "secret": "NODE_OPTIONS=--no-network-family-autoselection wrangler secret put",
     "dev": "NODE_OPTIONS=--no-network-family-autoselection wrangler dev",
     "deploy": "NODE_OPTIONS=--no-network-family-autoselection wrangler deploy",
-    "tail": "NODE_OPTIONS=--no-network-family-autoselection wrangler tail"
+    "tail": "NODE_OPTIONS=--no-network-family-autoselection wrangler tail",
+    "eval": "node --experimental-strip-types --no-warnings eval/run.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260828.1",

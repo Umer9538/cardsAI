@@ -16,8 +16,10 @@ import '../../../core/providers/providers.dart';
 import '../../../core/recap/plate_recap.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
 import '../../onboarding/presentation/widgets/quiz_controls.dart';
 import '../../premium/presentation/widgets/premium_widgets.dart';
+import 'plate_recap_entry.dart';
 
 /// Plate Recap — a month of the person's own meal photos, as one card they
 /// can share. Not in the Figma file; drawn in the onboarding illustrations'
@@ -68,6 +70,10 @@ class _PlateRecapScreenState extends ConsumerState<PlateRecapScreen> {
   Future<void> _share(PlateRecap recap) async {
     if (_sharing) return;
     setState(() => _sharing = true);
+    // Read before the awaits below: the context is not used across them.
+    final shareText = context.l10n.recapShareText(
+      recapMonthName(context, recap.month),
+    );
     try {
       final boundary =
           _card.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -81,7 +87,7 @@ class _PlateRecapScreenState extends ConsumerState<PlateRecapScreen> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path, mimeType: 'image/png')],
-          text: 'My $month, on a plate. Logged with Carbs AI.',
+          text: shareText,
           sharePositionOrigin: box == null
               ? null
               : box.localToGlobal(Offset.zero) & box.size,
@@ -91,7 +97,7 @@ class _PlateRecapScreenState extends ConsumerState<PlateRecapScreen> {
       if (mounted) {
         showToast(
           context,
-          'That could not be shared. Try again.',
+          context.l10n.recapShareFailed,
           tone: ToastTone.error,
         );
       }
@@ -124,7 +130,10 @@ class _PlateRecapScreenState extends ConsumerState<PlateRecapScreen> {
               width: DesignSpread.pageWidth(context),
               height: wide ? 700 : DesignCanvas.designHeight,
               children: [
-                PremiumTopBar(title: 'Plate Recap', onBack: widget.onBack),
+                PremiumTopBar(
+                  title: context.l10n.recapTitle,
+                  onBack: widget.onBack,
+                ),
                 if (loading)
                   const Positioned(
                     left: 0,
@@ -164,14 +173,14 @@ class _PlateRecapScreenState extends ConsumerState<PlateRecapScreen> {
                       children: [
                         if (wide) ...[
                           Text(
-                            'Your ${PlateRecap.monthName(recap.month)}, '
-                            'on a plate',
+                            context.l10n.recapHeadline(
+                              recapMonthName(context, recap.month),
+                            ),
                             style: AppTypography.authTitle(),
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            'Just your photos — no numbers about what you ate. '
-                            'Share it, or keep it for yourself.',
+                            context.l10n.recapBody,
                             style: AppTypography.body(
                               color: AppColors.placeholder,
                             ),
@@ -182,7 +191,7 @@ class _PlateRecapScreenState extends ConsumerState<PlateRecapScreen> {
                           key: _shareButton,
                           height: 58,
                           child: StickerButton(
-                            label: 'Share',
+                            label: context.l10n.recapShare,
                             accent: AppColors.primary,
                             busy: _sharing,
                             onPressed: () => _share(recap),
@@ -213,7 +222,8 @@ class _RecapCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final month = PlateRecap.monthName(recap.month);
+    final l10n = context.l10n;
+    final month = recapMonthName(context, recap.month);
     return Container(
       decoration: BoxDecoration(
         color: QuizPalette.ground,
@@ -229,7 +239,7 @@ class _RecapCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            '$month, on a plate',
+            l10n.recapCardTitle(month),
             style: compact
                 ? AppTypography.cardTitle(color: QuizPalette.ink)
                 : AppTypography.authTitle(color: QuizPalette.ink),
@@ -238,8 +248,7 @@ class _RecapCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${recap.plates} plates across ${recap.days} '
-            '${recap.days == 1 ? 'day' : 'days'}',
+            l10n.recapCardCounts(recap.plates, recap.days),
             style: AppTypography.body(color: AppColors.inkMuted),
           ),
           const SizedBox(height: 16),
@@ -277,7 +286,7 @@ class _RecapCard extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                'Snap. Log. Done.',
+                l10n.recapTagline,
                 style: AppTypography.meta(color: AppColors.inkMuted),
               ),
             ],
@@ -344,14 +353,13 @@ class _Empty extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text(
-        'Not enough plates yet',
-        style: AppTypography.cardTitle(),
-      ),
+      Text(context.l10n.recapEmptyTitle, style: AppTypography.cardTitle()),
       const SizedBox(height: 10),
       Text(
-        'Snap at least ${PlateRecap.minimumPhotos} meals in '
-        '${PlateRecap.monthName(month)} and your recap appears here.',
+        context.l10n.recapEmptyBody(
+          PlateRecap.minimumPhotos,
+          recapMonthName(context, month),
+        ),
         style: AppTypography.body(color: AppColors.placeholder),
       ),
     ],

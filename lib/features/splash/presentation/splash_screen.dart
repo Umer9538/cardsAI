@@ -5,6 +5,7 @@ import '../../../core/design/design_canvas.dart';
 import '../../../core/design/design_spread.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
 
 /// Splash screen — a 1:1 build of Figma frame `01_Splash Screen` (id 2002:2323).
 ///
@@ -337,6 +338,7 @@ class _Headline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = AppTypography.headline();
+    final l10n = context.l10n;
 
     return Stack(
       clipBehavior: Clip.none,
@@ -348,7 +350,11 @@ class _Headline extends StatelessWidget {
           height: _lineHeight,
           child: Opacity(
             opacity: reveal,
-            child: Text('Eating', style: style, textAlign: TextAlign.left),
+            child: Text(
+              l10n.onboardingSplashEating,
+              style: style,
+              textAlign: TextAlign.left,
+            ),
           ),
         ),
         Positioned(
@@ -365,10 +371,15 @@ class _Headline extends StatelessWidget {
                 borderRadius: BorderRadius.all(Radius.circular(18)),
               ),
               child: Center(
-                child: Text(
-                  'healthy',
-                  style: style,
-                  textAlign: TextAlign.center,
+                // Scales down only when a translation is wider than the
+                // 114pt pill; "healthy" fits, so English draws unchanged.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    l10n.onboardingSplashHealthy,
+                    style: style,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
             ),
@@ -382,7 +393,7 @@ class _Headline extends StatelessWidget {
           child: Opacity(
             opacity: reveal,
             child: Text(
-              'made easy!',
+              l10n.onboardingSplashMadeEasy,
               style: style,
               textAlign: TextAlign.center,
             ),

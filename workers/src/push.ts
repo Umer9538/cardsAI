@@ -13,6 +13,8 @@ import {
   WINBACK_HOUR,
   type PushMessage,
   type Voice,
+  parseLang,
+  type Lang,
 } from "./pushPlan.js";
 
 /**
@@ -87,6 +89,7 @@ interface Device {
   offset: number;
   lastSeenDay: string;
   voice: Voice;
+  lang: Lang;
 }
 
 /** The devices in [offsets], grouped by their owner's uid. */
@@ -117,6 +120,7 @@ function group(
       offset: typeof data.offsetMinutes === "number" ? data.offsetMinutes : 0,
       lastSeenDay: typeof data.lastSeenDay === "string" ? data.lastSeenDay : "",
       voice: parseVoice(data.voice),
+      lang: parseLang(data.language),
     };
     const list = byUser.get(parts[1]) ?? [];
     list.push(device);
@@ -161,6 +165,7 @@ async function weekly(
   const message = weeklyMessage(
     fullPictureDays(times, offset, today),
     devices[0].voice,
+    devices[0].lang,
   );
   if (!message) return { sent: 0, removed: 0 };
   return sendAll(fs, env, devices, message, "passive");
@@ -195,7 +200,7 @@ async function winback(
   if (!(await preference(fs, uid, "mealReminders"))) return { sent: 0, removed: 0 };
 
   await fs.set(`users/${uid}/private/push`, { winbackFor: key });
-  return sendAll(fs, env, all, winbackMessage(stage, due[0].voice), "active");
+  return sendAll(fs, env, all, winbackMessage(stage, due[0].voice, due[0].lang), "active");
 }
 
 async function sendAll(

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
 import 'auth_controller.dart';
 import 'widgets/auth_scaffold.dart';
 import 'widgets/auth_widgets.dart';
@@ -39,13 +40,13 @@ class VerificationScreen extends ConsumerStatefulWidget {
   final String? initialCode;
 
   @override
-  ConsumerState<VerificationScreen> createState() =>
-      _VerificationScreenState();
+  ConsumerState<VerificationScreen> createState() => _VerificationScreenState();
 }
 
 class _VerificationScreenState extends ConsumerState<VerificationScreen> {
-  late final TextEditingController _code =
-      TextEditingController(text: widget.initialCode ?? '');
+  late final TextEditingController _code = TextEditingController(
+    text: widget.initialCode ?? '',
+  );
   final FocusNode _focus = FocusNode();
 
   /// The artboard has no error state for a bad code, so messages go under the
@@ -70,8 +71,8 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
     final ok = await controller.sendEmailOtp();
     if (!mounted) return;
     setState(() {
-      _error = ok ? null : controller.errorMessage;
-      _notice = ok ? 'Code sent to ${widget.email}.' : null;
+      _error = ok ? null : controller.errorMessageIn(context.l10n);
+      _notice = ok ? context.l10n.authCodeSent(widget.email) : null;
     });
   }
 
@@ -90,7 +91,7 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
       widget.onVerified?.call();
     } else {
       setState(() {
-        _error = controller.errorMessage;
+        _error = controller.errorMessageIn(context.l10n);
         _notice = null;
       });
     }
@@ -102,8 +103,8 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
 
     return AuthScaffold(
       onBack: widget.onBack,
-      title: 'Verify Your Email Address',
-      subtitle: 'Enter the code we’ve sent to\n${widget.email}',
+      title: context.l10n.authVerifyTitle,
+      subtitle: context.l10n.authVerifySubtitle(widget.email),
       subtitleHeight: 50,
       children: [
         Positioned(
@@ -119,7 +120,7 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
           width: 169,
           height: 25,
           child: Text(
-            'Didn’t receive code?',
+            context.l10n.authNoCode,
             style: AppTypography.body(),
             textAlign: TextAlign.center,
           ),
@@ -133,10 +134,11 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
             onTap: busy ? null : () => _send(),
             behavior: HitTestBehavior.opaque,
             child: Text(
-              'Resend code',
-              style: AppTypography.body(color: AppColors.primary)
-                  .copyWith(decoration: TextDecoration.underline,
-                      decorationColor: AppColors.primary),
+              context.l10n.authResendCode,
+              style: AppTypography.body(color: AppColors.primary).copyWith(
+                decoration: TextDecoration.underline,
+                decorationColor: AppColors.primary,
+              ),
               textAlign: TextAlign.center,
             ),
           ),
@@ -147,7 +149,7 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
           width: 388,
           height: 50,
           child: PrimaryButton(
-            label: 'Verify',
+            label: context.l10n.authVerify,
             onPressed: _verify,
             busy: busy,
           ),

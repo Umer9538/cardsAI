@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/design/app_toast.dart';
 import '../../../core/design/design_canvas.dart';
 import '../../../core/design/design_spread.dart';
+import '../../../core/links/store_links.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
@@ -11,7 +14,9 @@ import '../../../core/theme/app_typography.dart';
 import '../../auth/presentation/widgets/auth_widgets.dart';
 import '../../premium/presentation/subscription_controller.dart';
 import '../../premium/presentation/widgets/premium_widgets.dart';
+import 'legal_content.dart';
 import 'widgets/settings_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 /// Subscription — Figma frame `38_Payment Method` (2002:924).
 ///
@@ -30,6 +35,33 @@ class PaymentMethodScreen extends ConsumerWidget {
 
   static final DateFormat _date = DateFormat('d MMMM yyyy');
 
+  static String _store(AppLocalizations l10n) =>
+      defaultTargetPlatform == TargetPlatform.iOS
+      ? l10n.settingsStoreApple
+      : l10n.settingsStoreGoogle;
+
+  static Future<void> _manage(BuildContext context) async {
+    final opened = await StoreLinks.open(
+      StoreLinks.manageSubscriptions(defaultTargetPlatform),
+    );
+    if (!opened && context.mounted) {
+      showToast(
+        context,
+        context.l10n.settingsManageToast(_store(context.l10n)),
+        tone: ToastTone.error,
+      );
+    }
+  }
+
+  static Future<void> _emailSupport(BuildContext context) async {
+    final opened = await StoreLinks.open(
+      StoreLinks.supportEmail(subject: 'Carbs AI billing'),
+    );
+    if (!opened && context.mounted) {
+      showToast(context, context.l10n.moreWriteTo(LegalOperator.email));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final subscription =
@@ -38,9 +70,14 @@ class PaymentMethodScreen extends ConsumerWidget {
     final plan = subscription.plan;
     // Cancelling is not something an app is allowed to do — the store owns it.
     // The repository says so by failing, and that message is the instruction.
-    final notice = ref
+    final notice = switch (ref
         .read(subscriptionControllerProvider.notifier)
-        .errorMessage;
+        .errorMessage) {
+      final m? => context.content(m),
+      null => null,
+    };
+    final l10n = context.l10n;
+    final store = _store(l10n);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -49,7 +86,7 @@ class PaymentMethodScreen extends ConsumerWidget {
         background: AppColors.background,
         height: DesignSpread.pageHeight(context),
         children: DesignSpread.page(context, splitAt: 760, [
-          PremiumTopBar(title: 'Subscription', onBack: onBack),
+          PremiumTopBar(title: l10n.settingsSubscription, onBack: onBack),
 
           Positioned(
             left: 20,
@@ -57,29 +94,36 @@ class PaymentMethodScreen extends ConsumerWidget {
             width: 388,
             child: SettingsCard(
               children: [
-                _Row(label: 'Plan', value: plan?.name ?? 'Free'),
                 _Row(
-                  label: 'Status',
+                  label: l10n.settingsPlan,
+                  value: plan == null
+                      ? l10n.settingsFree
+                      : planNameOf(plan, l10n),
+                ),
+                _Row(
+                  label: l10n.settingsStatus,
                   value: switch (subscription.status) {
-                    SubscriptionStatus.active => 'Active',
+                    SubscriptionStatus.active => l10n.settingsStatusActive,
                     SubscriptionStatus.cancelled =>
-                      subscription.isActive ? 'Ends soon' : 'Cancelled',
-                    SubscriptionStatus.expired => 'Expired',
-                    SubscriptionStatus.none => 'No subscription',
+                      subscription.isActive
+                          ? l10n.settingsStatusEndsSoon
+                          : l10n.settingsStatusCancelled,
+                    SubscriptionStatus.expired => l10n.settingsStatusExpired,
+                    SubscriptionStatus.none => l10n.settingsStatusNone,
                   },
                 ),
                 if (subscription.renewsAt != null)
                   _Row(
                     // A cancelled plan is not renewing; it is running out.
                     label: subscription.status == SubscriptionStatus.cancelled
-                        ? 'Access until'
-                        : 'Renews',
+                        ? l10n.settingsAccessUntil
+                        : l10n.settingsRenews,
                     value: _date.format(subscription.renewsAt!),
                   ),
                 if (plan != null)
                   _Row(
-                    label: 'Price',
-                    value: '${plan.priceLabel}${plan.periodLabel}',
+                    label: l10n.settingsPrice,
+                    value: '${plan.priceLabel}${planPeriodOf(plan, l10n)}',
                   ),
               ],
             ),
@@ -89,14 +133,43 @@ class PaymentMethodScreen extends ConsumerWidget {
             left: 20,
             top: subscription.renewsAt == null ? 300 : 360,
             width: 388,
-            child: Text(
-              subscription.isActive
-                  ? 'Billing is handled by the App Store or Google Play. To '
-                        'change your payment method, open your store account '
-                        'settings.'
-                  : 'Upgrade to unlock more scans, full nutrient analysis and '
-                        'premium diet plans.',
-              style: AppTypography.socialLabel(color: AppColors.placeholder),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  subscription.isActive
+                      ? l10n.settingsBillingActive(store)
+                      : l10n.settingsBillingFree,
+                  style: AppTypography.socialLabel(
+                    color: AppColors.placeholder,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // A person, not a bot. Billing is where this category's
+                // one-star reviews cluster, and "support never replied" is
+                // half of them.
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _emailSupport(context),
+                  child: Text.rich(
+                    TextSpan(
+                      text: l10n.settingsBillingQuestion,
+                      style: AppTypography.socialLabel(
+                        color: AppColors.placeholder,
+                      ),
+                      children: [
+                        TextSpan(
+                          text: l10n.settingsEmailUs,
+                          style: AppTypography.socialLabel(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
 
@@ -118,17 +191,19 @@ class PaymentMethodScreen extends ConsumerWidget {
             top: 832,
             width: 388,
             height: 50,
+            // The store's own page, because only the store can cancel. This
+            // used to be a Cancel button that confirmed, called the
+            // repository, and then said the store owns cancelling — a dead
+            // end at exactly the moment someone wants out.
             child: subscription.isActive
-                ? _CancelButton(
-                    busy: busy,
-                    cancelled:
-                        subscription.status == SubscriptionStatus.cancelled,
-                    onCancel: () => ref
-                        .read(subscriptionControllerProvider.notifier)
-                        .cancel(),
+                ? PrimaryButton(
+                    label: subscription.status == SubscriptionStatus.cancelled
+                        ? l10n.settingsManageIn(store)
+                        : l10n.settingsManageOrCancel,
+                    onPressed: () => _manage(context),
                   )
                 : PrimaryButton(
-                    label: 'Upgrade to Premium',
+                    label: l10n.premiumUpgrade,
                     onPressed: onUpgrade,
                     busy: busy,
                   ),
@@ -156,64 +231,6 @@ class _Row extends StatelessWidget {
           Text(value, style: AppTypography.body(color: AppColors.placeholder)),
         ],
       ),
-    );
-  }
-}
-
-/// Confirms before cancelling, because the tap is destructive and undoing it
-/// means going through the store.
-class _CancelButton extends StatefulWidget {
-  const _CancelButton({
-    required this.busy,
-    required this.cancelled,
-    required this.onCancel,
-  });
-
-  final bool busy;
-  final bool cancelled;
-  final VoidCallback onCancel;
-
-  @override
-  State<_CancelButton> createState() => _CancelButtonState();
-}
-
-class _CancelButtonState extends State<_CancelButton> {
-  bool _confirming = false;
-
-  @override
-  Widget build(BuildContext context) {
-    if (widget.cancelled) {
-      return Center(
-        child: Text(
-          'Your subscription will not renew.',
-          style: AppTypography.socialLabel(color: AppColors.placeholder),
-        ),
-      );
-    }
-
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        PrimaryButton(
-          label: 'Cancel Subscription',
-          busy: widget.busy,
-          onPressed: () => setState(() => _confirming = true),
-        ),
-        if (_confirming)
-          ConfirmDialog(
-            title: 'Cancel your \nsubscription?',
-            body:
-                'You will keep premium access until the end of the period '
-                'you have already paid for.',
-            secondaryLabel: 'Keep It',
-            primaryLabel: 'Cancel It',
-            onSecondary: () => setState(() => _confirming = false),
-            onPrimary: () {
-              setState(() => _confirming = false);
-              widget.onCancel();
-            },
-          ),
-      ],
     );
   }
 }

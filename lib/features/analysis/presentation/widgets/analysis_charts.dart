@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/models/nutrition_format.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../l10n/l10n.dart';
 import '../analysis_controller.dart';
 
 /// Calorie Trends — replaces `assets/images/app/chart_calorie_trends.png`.
@@ -37,8 +37,10 @@ class CalorieTrendsCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Calorie Trends',
+            context.l10n.analysisCalorieTrends,
             style: AppTypography.sectionTitle(color: AppColors.ink),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 12),
           Expanded(
@@ -62,11 +64,11 @@ class _NoData extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Text(
-          'Nothing logged in this period yet.',
-          style: AppTypography.socialLabel(color: AppColors.inkMuted),
-        ),
-      );
+    child: Text(
+      context.l10n.analysisNoDataPeriod,
+      style: AppTypography.socialLabel(color: AppColors.inkMuted),
+    ),
+  );
 }
 
 class _Legend extends StatelessWidget {
@@ -76,22 +78,27 @@ class _Legend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final noun = summary.period == AnalysisPeriod.daily ? 'day' : 'period';
+    final l10n = context.l10n;
+    final daily = summary.period == AnalysisPeriod.daily;
+    final over = AnalysisSummary.overBudgetThreshold.round();
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: _LegendItem(
             colour: AppColors.accentOrange,
-            text: '${Plural.of(summary.daysUnderGoal, noun)} under goal',
+            text: daily
+                ? l10n.analysisDaysUnderGoal(summary.daysUnderGoal)
+                : l10n.analysisPeriodsUnderGoal(summary.daysUnderGoal),
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: _LegendItem(
             colour: AppColors.ink,
-            text: '${Plural.of(summary.daysOverBudget, noun)} over by more '
-                'than ${AnalysisSummary.overBudgetThreshold.round()} kcal',
+            text: daily
+                ? l10n.analysisDaysOverBudget(summary.daysOverBudget, over)
+                : l10n.analysisPeriodsOverBudget(summary.daysOverBudget, over),
           ),
         ),
       ],
@@ -120,10 +127,7 @@ class _LegendItem extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
-            text,
-            style: AppTypography.meta(color: AppColors.ink),
-          ),
+          child: Text(text, style: AppTypography.meta(color: AppColors.ink)),
         ),
       ],
     );
@@ -283,11 +287,7 @@ class _TrendPainter extends CustomPainter {
     // day reads as absent rather than as a zero-calorie day.
     for (final (i, point) in points.indexed) {
       if (point.days == 0) continue;
-      canvas.drawCircle(
-        positions[i],
-        4,
-        Paint()..color = AppColors.ink,
-      );
+      canvas.drawCircle(positions[i], 4, Paint()..color = AppColors.ink);
     }
   }
 
@@ -333,18 +333,18 @@ class _TrendPainter extends CustomPainter {
     TextAlign align,
   ) {
     TextPainter(
-      text: TextSpan(
-        text: text,
-        style: AppTypography.meta(color: AppColors.ink),
-      ),
-      textAlign: align,
-      textDirection: TextDirection.ltr,
-      // One line, always. A caption that does not fit should be clipped, where
-      // it is obvious, rather than wrapped into the row below it, where it
-      // looks like a second caption.
-      maxLines: 1,
-      ellipsis: '…',
-    )
+        text: TextSpan(
+          text: text,
+          style: AppTypography.meta(color: AppColors.ink),
+        ),
+        textAlign: align,
+        textDirection: TextDirection.ltr,
+        // One line, always. A caption that does not fit should be clipped, where
+        // it is obvious, rather than wrapped into the row below it, where it
+        // looks like a second caption.
+        maxLines: 1,
+        ellipsis: '…',
+      )
       ..layout(minWidth: width, maxWidth: width)
       ..paint(canvas, at);
   }
@@ -353,15 +353,17 @@ class _TrendPainter extends CustomPainter {
   /// captions read 200 / 400 rather than 187 / 374.
   static double _niceStep(double raw) {
     if (raw <= 0) return 100;
-    final magnitude = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
+    final magnitude = math
+        .pow(10, (math.log(raw) / math.ln10).floor())
+        .toDouble();
     final normalised = raw / magnitude;
     final factor = normalised <= 1
         ? 1.0
         : normalised <= 2
-            ? 2.0
-            : normalised <= 5
-                ? 5.0
-                : 10.0;
+        ? 2.0
+        : normalised <= 5
+        ? 5.0
+        : 10.0;
     return factor * magnitude;
   }
 
@@ -415,11 +417,11 @@ class MacroDistributionCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Macro Distribution',
+                  context.l10n.analysisMacroDistribution,
                   style: AppTypography.sectionTitle(color: AppColors.ink),
                 ),
                 Text(
-                  summary.macroInsight,
+                  summary.macroInsightIn(context.l10n),
                   style: AppTypography.body(color: AppColors.ink),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -427,10 +429,10 @@ class MacroDistributionCard extends StatelessWidget {
               ],
             ),
           ),
-          for (final (i, tile) in const [
-            ('Fats', AppColors.lilac),
-            ('Carbs', AppColors.accentGreen),
-            ('Protein', AppColors.accentOrange),
+          for (final (i, tile) in [
+            (context.l10n.analysisFats, AppColors.lilac),
+            (context.l10n.analysisCarbs, AppColors.accentGreen),
+            (context.l10n.analysisProtein, AppColors.accentOrange),
           ].indexed)
             Positioned(
               left: _inset + i * (tileWidth + _tileGap),

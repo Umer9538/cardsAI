@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/models/nutrition_format.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../l10n/l10n.dart';
 
 /// The quiz's controls, in a sticker-book idiom.
 ///
@@ -665,7 +667,7 @@ class QuizLiveTarget extends StatelessWidget {
             const Text('⚡', style: TextStyle(fontSize: 14)),
             const SizedBox(width: 6),
             Text(
-              'so far ',
+              context.l10n.quizSoFar,
               style: AppTypography.socialLabel(color: AppColors.inkMuted),
             ),
             TweenAnimationBuilder<double>(
@@ -673,7 +675,7 @@ class QuizLiveTarget extends StatelessWidget {
               duration: const Duration(milliseconds: 450),
               curve: Curves.easeOut,
               builder: (context, value, _) => Text(
-                '${value.round()} kcal',
+                '${value.round()} ${NutritionFormat.kcalUnit}',
                 style: AppTypography.socialLabel(
                   color: QuizPalette.ink,
                 ).copyWith(fontWeight: FontWeight.w700),

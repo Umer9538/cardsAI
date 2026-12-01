@@ -1,0 +1,7 @@
+{
+  "widgetCaption": {"en": "kcal left of {target}", "ur": "{target} میں سے کیلوریز باقی", "ar": "سعرة متبقية من {target}", "description": "Home-screen widget, under the big number of calories left", "placeholders": {"target": {"type": "String"}}},
+  "widgetMeals": {"en": "{count, plural, =1{1 meal today} other{{count} meals today}}", "ur": "{count, plural, =1{آج 1 کھانا} other{آج {count} کھانے}}", "ar": "{count, plural, =1{وجبة واحدة اليوم} other{{count} وجبات اليوم}}", "description": "Home-screen widget: meals logged today", "placeholders": {"count": {"type": "int"}}},
+  "widgetNothingYet": {"en": "Nothing logged yet", "ur": "ابھی کچھ درج نہیں", "ar": "لم يُسجَّل شيء بعد", "description": "Home-screen widget on a day with no meals"},
+  "widgetOpenToStart": {"en": "Open the app to start", "ur": "شروع کرنے کے لیے ایپ کھولیں", "ar": "افتح التطبيق للبدء", "description": "Home-screen widget before the app has run"},
+  "widgetSnap": {"en": "Snap a meal", "ur": "کھانے کی تصویر لیں", "ar": "صوّر وجبة", "description": "Spoken label of the widget's camera button"}
+}

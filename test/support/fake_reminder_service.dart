@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:carbsai/core/notifications/notification_language.dart';
 import 'package:carbsai/core/notifications/notification_voice.dart';
+import 'package:carbsai/core/notifications/ramadan.dart';
 import 'package:carbsai/core/notifications/reminder_schedule.dart';
 import 'package:carbsai/core/notifications/reminder_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -12,7 +14,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 /// noisy here — and it also means a test could never see what was scheduled.
 class FakeReminderService implements ReminderService {
   FakeReminderService({this.granted = true, bool? permitted})
-      : permitted = permitted ?? granted;
+    : permitted = permitted ?? granted;
 
   /// What the permission prompt answers.
   bool granted;
@@ -75,7 +77,11 @@ class FakeReminderService implements ReminderService {
     DateTime? now,
     NotificationVoice voice = NotificationVoice.gentle,
     DateTime? recapAt,
+    RamadanPlace? ramadan,
+    NotificationLanguage language = NotificationLanguage.en,
   }) async {
+    this.language = language;
+    this.ramadan = ramadan;
     this.recapAt = recapAt;
     syncs++;
     this.voice = voice;
@@ -85,6 +91,12 @@ class FakeReminderService implements ReminderService {
     this.water = water;
     this.daySummary = daySummary;
   }
+
+  /// The language the last [sync] wrote notifications in.
+  NotificationLanguage language = NotificationLanguage.en;
+
+  /// Where the last [sync] timed Ramadan mode for, when it was on.
+  RamadanPlace? ramadan;
 
   /// When the last [sync] planned the monthly recap, if it did.
   DateTime? recapAt;

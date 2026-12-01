@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/providers.dart';
 import '../../../core/repositories/repositories.dart';
 import '../../../core/photos/meal_photos.dart';
+import '../../../l10n/l10n.dart';
 
 /// Drives the auth screens' submit buttons.
 ///
@@ -20,12 +22,17 @@ class AuthController extends AsyncNotifier<void> {
   ///
   /// Anything that is not a [RepositoryException] is a bug, so it gets a
   /// generic message rather than leaking an internal error to the user.
-  String? get errorMessage {
+  String? get errorMessage =>
+      errorMessageIn(lookupAppLocalizations(const Locale('en')));
+
+  /// [errorMessage] with the generic fallback in the reader's language. The
+  /// repository's own sentences stay as they are.
+  String? errorMessageIn(AppLocalizations l10n) {
     final error = state.error;
     if (error == null) return null;
     return error is RepositoryException
-        ? error.message
-        : 'Something went wrong. Please try again.';
+        ? ContentText.of(error.message, l10n.localeName)
+        : l10n.authGenericError;
   }
 
   /// The repository's code for the current failure, so a screen can put the
@@ -41,18 +48,21 @@ class AuthController extends AsyncNotifier<void> {
   }
 
   Future<bool> signIn({required String email, required String password}) =>
-      _run(() => ref
-          .read(authRepositoryProvider)
-          .signIn(email: email, password: password));
+      _run(
+        () => ref
+            .read(authRepositoryProvider)
+            .signIn(email: email, password: password),
+      );
 
   Future<bool> signUp({
     required String name,
     required String email,
     required String password,
-  }) =>
-      _run(() => ref
-          .read(authRepositoryProvider)
-          .signUp(name: name, email: email, password: password));
+  }) => _run(
+    () => ref
+        .read(authRepositoryProvider)
+        .signUp(name: name, email: email, password: password),
+  );
 
   Future<bool> signInWithGoogle() =>
       _run(() => ref.read(authRepositoryProvider).signInWithGoogle());
@@ -72,11 +82,14 @@ class AuthController extends AsyncNotifier<void> {
   Future<bool> changePassword({
     required String currentPassword,
     required String newPassword,
-  }) =>
-      _run(() => ref.read(authRepositoryProvider).changePassword(
-            currentPassword: currentPassword,
-            newPassword: newPassword,
-          ));
+  }) => _run(
+    () => ref
+        .read(authRepositoryProvider)
+        .changePassword(
+          currentPassword: currentPassword,
+          newPassword: newPassword,
+        ),
+  );
 
   Future<void> signOut() async {
     await ref.read(authRepositoryProvider).signOut();
@@ -108,5 +121,6 @@ class AuthController extends AsyncNotifier<void> {
   }
 }
 
-final authControllerProvider =
-    AsyncNotifierProvider<AuthController, void>(AuthController.new);
+final authControllerProvider = AsyncNotifierProvider<AuthController, void>(
+  AuthController.new,
+);

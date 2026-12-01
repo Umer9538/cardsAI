@@ -8,6 +8,7 @@ import '../../auth/presentation/widgets/auth_widgets.dart';
 import '../../premium/presentation/widgets/premium_widgets.dart';
 import '../../auth/presentation/auth_controller.dart';
 import 'widgets/settings_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 /// Change password — Figma frames `35_Change Password` (2002:959) and
 /// `36_Password Changed` (2002:950). Frame 36 is this screen with the
@@ -44,14 +45,17 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   /// bouncing someone back to the login screen. The artboard has only two
   /// fields; this adds the one it is missing rather than failing at the server.
   Future<void> _save() async {
+    final l10n = context.l10n;
     setState(() {
       _currentError = _current.text.isEmpty
-          ? 'Enter your current password'
+          ? l10n.settingsErrCurrentPassword
           : null;
-      _passwordError = _password.text.isEmpty ? 'Enter a new password' : null;
+      _passwordError = _password.text.isEmpty
+          ? l10n.settingsErrNewPassword
+          : null;
       _confirmError = _confirm.text != _password.text
-          ? 'Passwords do not match'
-          : (_confirm.text.isEmpty ? 'Confirm your new password' : null);
+          ? l10n.settingsErrPasswordMismatch
+          : (_confirm.text.isEmpty ? l10n.settingsErrConfirmPassword : null);
     });
     if (_currentError != null ||
         _passwordError != null ||
@@ -71,7 +75,10 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     } else {
       setState(() {
         final code = controller.errorCode;
-        final message = controller.errorMessage;
+        final message = switch (controller.errorMessage) {
+          final m? => context.content(m),
+          null => null,
+        };
         // A rejected re-authentication belongs under the current-password
         // field; anything else is about the new one.
         final aboutCurrent =
@@ -95,6 +102,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final busy = ref.watch(authControllerProvider).isLoading;
+    final l10n = context.l10n;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -112,7 +120,10 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
         background: AppColors.background,
         height: DesignSpread.pageHeight(context),
         children: DesignSpread.page(context, splitAt: 254, [
-          PremiumTopBar(title: 'Change Password', onBack: widget.onBack),
+          PremiumTopBar(
+            title: l10n.settingsChangePassword,
+            onBack: widget.onBack,
+          ),
           // The artboard puts New Password at 155 and Confirm at 254. Current
           // Password takes the first slot and the other two shift down by the
           // same 99pt step the design already uses between fields.
@@ -121,8 +132,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             top: 155,
             width: 388,
             child: AuthTextField(
-              label: 'Current Password',
-              hint: 'Enter Current Password',
+              label: l10n.settingsCurrentPassword,
+              hint: l10n.settingsCurrentPasswordHint,
               controller: _current,
               errorText: _currentError,
               obscure: true,
@@ -134,8 +145,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             top: 254,
             width: 388,
             child: AuthTextField(
-              label: 'New Password',
-              hint: 'Enter Password',
+              label: l10n.settingsNewPassword,
+              hint: l10n.settingsNewPasswordHint,
               controller: _password,
               errorText: _passwordError,
               obscure: true,
@@ -147,8 +158,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             top: 353,
             width: 388,
             child: AuthTextField(
-              label: 'Confirm Password',
-              hint: 'Confirm New Password',
+              label: l10n.settingsConfirmPassword,
+              hint: l10n.settingsConfirmPasswordHint,
               controller: _confirm,
               errorText: _confirmError,
               obscure: true,
@@ -161,13 +172,17 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             top: 810,
             width: 388,
             height: 50,
-            child: PrimaryButton(label: 'Save', onPressed: _save, busy: busy),
+            child: PrimaryButton(
+              label: l10n.save,
+              onPressed: _save,
+              busy: busy,
+            ),
           ),
           if (_success)
             ConfirmDialog(
-              title: 'Password changed',
-              body: 'Congratulation! Your password \nhas been updated!',
-              primaryLabel: 'Go Back',
+              title: l10n.settingsPasswordChanged,
+              body: l10n.settingsPasswordChangedBody,
+              primaryLabel: l10n.settingsGoBack,
               onPrimary: widget.onDone,
             ),
         ]),

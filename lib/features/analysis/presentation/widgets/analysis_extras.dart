@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/models/models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../l10n/l10n.dart';
 import '../analysis_controller.dart';
 
 /// How often the diary actually holds a full day.
@@ -46,7 +47,10 @@ class ConsistencyCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Days With a Full Picture', style: AppTypography.cardHeading()),
+          Text(
+            context.l10n.analysisFullPicture,
+            style: AppTypography.cardHeading(),
+          ),
           const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -58,7 +62,7 @@ class ConsistencyCard extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                'of $window',
+                context.l10n.analysisOfWindow(window),
                 style: AppTypography.body(color: AppColors.placeholder),
               ),
             ],
@@ -103,7 +107,7 @@ class ConsistencyCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            summary.consistencyInsight,
+            summary.consistencyInsightIn(context.l10n),
             style: AppTypography.meta(color: AppColors.placeholder),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -132,24 +136,34 @@ class HabitsCard extends StatelessWidget {
   /// See [ConsistencyCard.reserve].
   static const double reserve = 300;
 
-  static String _sourceLabel(FoodSource source) => switch (source) {
-        FoodSource.ai => 'Photo',
-        FoodSource.barcode => 'Barcode',
-        FoodSource.database => 'Search',
-        FoodSource.manual => 'Described',
+  static String _sourceLabel(AppLocalizations l10n, FoodSource source) =>
+      switch (source) {
+        FoodSource.ai => l10n.analysisSourcePhoto,
+        FoodSource.barcode => l10n.analysisSourceBarcode,
+        FoodSource.database => l10n.analysisSourceSearch,
+        FoodSource.manual => l10n.analysisSourceDescribed,
+      };
+
+  static String _slotLabel(AppLocalizations l10n, MealSlot slot) =>
+      switch (slot) {
+        MealSlot.breakfast => l10n.analysisSlotBreakfast,
+        MealSlot.lunch => l10n.analysisSlotLunch,
+        MealSlot.dinner => l10n.analysisSlotDinner,
+        MealSlot.snack => l10n.analysisSlotSnack,
       };
 
   static Color _slotColour(MealSlot slot) => switch (slot) {
-        MealSlot.breakfast => AppColors.planYellow,
-        MealSlot.lunch => AppColors.accentGreen,
-        MealSlot.dinner => AppColors.lilac,
-        MealSlot.snack => AppColors.accentOrange,
-      };
+    MealSlot.breakfast => AppColors.planYellow,
+    MealSlot.lunch => AppColors.accentGreen,
+    MealSlot.dinner => AppColors.lilac,
+    MealSlot.snack => AppColors.accentOrange,
+  };
 
   @override
   Widget build(BuildContext context) {
     final slots = summary.slotBreakdown;
     final methods = summary.methodBreakdown;
+    final l10n = context.l10n;
 
     return Container(
       decoration: BoxDecoration(
@@ -162,11 +176,11 @@ class HabitsCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Where It Comes From', style: AppTypography.cardHeading()),
+          Text(l10n.analysisWhereFrom, style: AppTypography.cardHeading()),
           const SizedBox(height: 14),
           if (slots.isEmpty)
             Text(
-              'Nothing logged in this window yet.',
+              l10n.analysisNoDataWindow,
               style: AppTypography.meta(color: AppColors.placeholder),
             )
           else ...[
@@ -198,20 +212,18 @@ class HabitsCard extends StatelessWidget {
                 for (final row in slots)
                   _Key(
                     colour: _slotColour(row.slot),
-                    text: '${row.slot.label} '
+                    text:
+                        '${_slotLabel(l10n, row.slot)} '
                         '${(row.share * 100).round()}%',
                   ),
               ],
             ),
           ],
           const SizedBox(height: 16),
-          Text('How you logged it', style: AppTypography.label()),
+          Text(l10n.analysisHowLogged, style: AppTypography.label()),
           const SizedBox(height: 8),
           if (methods.isEmpty)
-            Text(
-              '—',
-              style: AppTypography.meta(color: AppColors.placeholder),
-            )
+            Text('—', style: AppTypography.meta(color: AppColors.placeholder))
           else
             Wrap(
               spacing: 14,
@@ -219,7 +231,7 @@ class HabitsCard extends StatelessWidget {
               children: [
                 for (final row in methods)
                   Text(
-                    '${_sourceLabel(row.source)} '
+                    '${_sourceLabel(l10n, row.source)} '
                     '${(row.share * 100).round()}%',
                     style: AppTypography.meta(color: AppColors.placeholder),
                   ),

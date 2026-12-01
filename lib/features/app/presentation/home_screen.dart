@@ -11,6 +11,7 @@ import '../../../core/models/models.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
 import '../../settings/presentation/widgets/settings_widgets.dart';
 import 'widgets/bottom_nav.dart';
 import 'widgets/calorie_gauge.dart';
@@ -189,8 +190,10 @@ class HomeScreen extends ConsumerWidget {
     final weight =
         ref.watch(weightHistoryProvider).value ?? WeightHistory.empty;
     final hasWeight = !weight.isEmpty;
-    final dietPlanTop =
-        _dietPlanTop(activity.entries.length, hasWeight: hasWeight);
+    final dietPlanTop = _dietPlanTop(
+      activity.entries.length,
+      hasWeight: hasWeight,
+    );
 
     final phoneHeight = contentHeightFor(
       meals.length,
@@ -204,78 +207,72 @@ class HomeScreen extends ConsumerWidget {
 
     // The day at a glance: everything down to the macro cards.
     final glance = <Widget>[
-            _Header(
-              profile: profile,
-              onPremium: onPremium,
-              onNotifications: onNotifications,
-              unread: ref.watch(unreadNotificationCountProvider),
-            ),
-            _CalendarCard(
-              selected: ref.watch(selectedDateProvider),
-              onSelect: (date) =>
-                  ref.read(selectedDateProvider.notifier).select(date),
-            ),
-            _StreakChip(streak: ref.watch(streakProvider).value ?? 0),
-            const _SectionTitle(
-              text: 'Count Your Daily Calories',
-              top: 269,
-            ),
-            _CaloriesCard(log: log),
-            _MacroCard(
-              left: 20,
-              colour: AppColors.planYellow,
-              label: 'Carbs',
-              consumed: log.consumed.carbs,
-              target: log.targets.carbs,
-            ),
-            _MacroCard(
-              left: 224,
-              colour: AppColors.accentGreen,
-              label: 'Protein',
-              consumed: log.consumed.protein,
-              target: log.targets.protein,
-            ),
-            _SecondaryMacros(
-              top: _extrasTop,
-              height: _extrasHeight,
-              consumed: log.consumed,
-              targets: log.targets,
-            ),
+      _Header(
+        profile: profile,
+        onPremium: onPremium,
+        onNotifications: onNotifications,
+        unread: ref.watch(unreadNotificationCountProvider),
+      ),
+      _CalendarCard(
+        selected: ref.watch(selectedDateProvider),
+        onSelect: (date) =>
+            ref.read(selectedDateProvider.notifier).select(date),
+      ),
+      _StreakChip(streak: ref.watch(streakProvider).value ?? 0),
+      _SectionTitle(text: context.l10n.homeCountCalories, top: 269),
+      _CaloriesCard(log: log),
+      _MacroCard(
+        left: 20,
+        colour: AppColors.planYellow,
+        label: context.l10n.homeCarbs,
+        consumed: log.consumed.carbs,
+        target: log.targets.carbs,
+      ),
+      _MacroCard(
+        left: 224,
+        colour: AppColors.accentGreen,
+        label: context.l10n.homeProtein,
+        consumed: log.consumed.protein,
+        target: log.targets.protein,
+      ),
+      _SecondaryMacros(
+        top: _extrasTop,
+        height: _extrasHeight,
+        consumed: log.consumed,
+        targets: log.targets,
+      ),
     ];
 
     // Everything from the weight card down: the right column of a spread.
     final rest = <Widget>[
-            WaterCard(top: _waterTop(hasWeight: hasWeight)),
-            ActivityCard(top: _activityTop(hasWeight: hasWeight)),
-            WeightCard(
-              top: _weightTop,
-              preview: weight,
-              onLog: () => showWeightSheet(context, ref),
-            ),
-            _MealsSection(
-              top: _mealsTop(
-                activity.entries.length,
-                hasWeight: hasWeight,
-              ),
-              date: log.date,
-              meals: meals,
-              onTap: (meal) => showMealSheet(context, ref, meal),
-              onDelete: (meal) => _confirmDelete(context, ref, meal),
-            ),
-            _SectionTitle(text: 'Diet Plan', top: dietPlanTop + shift),
-            if (plan != null)
-              _DietCard(
-                plan: plan,
-                // 56 below its own heading, which is where the artboard
-                // puts it (771 -> 827). Both shifts have to be on both, and
-                // for a while only the heading carried `_extrasShift`: the
-                // card was then drawn 212 units too high, directly over the
-                // meals section, and a logged meal simply vanished under
-                // the plan photo. Derived from the heading now so the two
-                // cannot drift apart again.
-                top: dietPlanTop + shift + 56,
-                onTap: onPlanTap == null ? null : () => onPlanTap!(plan),
-              ),
+      WaterCard(top: _waterTop(hasWeight: hasWeight)),
+      ActivityCard(top: _activityTop(hasWeight: hasWeight)),
+      WeightCard(
+        top: _weightTop,
+        preview: weight,
+        onLog: () => showWeightSheet(context, ref),
+      ),
+      _MealsSection(
+        top: _mealsTop(activity.entries.length, hasWeight: hasWeight),
+        date: log.date,
+        meals: meals,
+        onTap: (meal) => showMealSheet(context, ref, meal),
+        onDelete: (meal) => _confirmDelete(context, ref, meal),
+      ),
+      _SectionTitle(text: context.l10n.homeDietPlan, top: dietPlanTop + shift),
+      if (plan != null)
+        _DietCard(
+          plan: plan,
+          // 56 below its own heading, which is where the artboard
+          // puts it (771 -> 827). Both shifts have to be on both, and
+          // for a while only the heading carried `_extrasShift`: the
+          // card was then drawn 212 units too high, directly over the
+          // meals section, and a logged meal simply vanished under
+          // the plan photo. Derived from the heading now so the two
+          // cannot drift apart again.
+          top: dietPlanTop + shift + 56,
+          onTap: onPlanTap == null ? null : () => onPlanTap!(plan),
+        ),
     ];
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -348,12 +345,16 @@ class HomeScreen extends ConsumerWidget {
               : DesignCanvas.designHeight,
           children: [
             ConfirmDialog(
-              title: 'Remove this meal?',
-              body:
-                  '${meal.name} will be taken off '
-                  '${_isToday(meal.day) ? "today's" : "that day's"} total.',
-              secondaryLabel: 'Keep',
-              primaryLabel: 'Remove',
+              title: dialogContext.l10n.homeRemoveMealTitle,
+              body: _isToday(meal.day)
+                  ? dialogContext.l10n.homeRemoveMealBodyToday(
+                      ContentText.meal(meal, dialogContext.languageCode),
+                    )
+                  : dialogContext.l10n.homeRemoveMealBodyThatDay(
+                      ContentText.meal(meal, dialogContext.languageCode),
+                    ),
+              secondaryLabel: dialogContext.l10n.homeRemoveMealKeep,
+              primaryLabel: dialogContext.l10n.homeRemoveMealRemove,
               onSecondary: () => Navigator.of(dialogContext).pop(),
               onPrimary: () {
                 Navigator.of(dialogContext).pop();
@@ -441,13 +442,13 @@ class _Header extends StatelessWidget {
         _OutlineIconButton(
           left: 316,
           icon: 'assets/images/app/icon_crown.png',
-          label: 'Go Premium',
+          label: context.l10n.homeGoPremium,
           onTap: onPremium,
         ),
         _OutlineIconButton(
           left: 368,
           icon: 'assets/images/app/icon_bell.png',
-          label: 'Notifications',
+          label: context.l10n.homeNotifications,
           badge: unread,
           onTap: onNotifications,
         ),
@@ -465,10 +466,10 @@ class _Greeting extends StatelessWidget {
   Widget build(BuildContext context) {
     final hour = DateTime.now().hour;
     final greeting = hour < 12
-        ? 'Good Morning'
+        ? context.l10n.homeGoodMorning
         : hour < 17
-        ? 'Good Afternoon'
-        : 'Good Evening';
+        ? context.l10n.homeGoodAfternoon
+        : context.l10n.homeGoodEvening;
     return Text(greeting, style: AppTypography.label());
   }
 }
@@ -514,7 +515,7 @@ class _OutlineIconButton extends StatelessWidget {
         // The count goes in the label too. These are bare glyphs with no text
         // near them, so for a screen reader the badge does not otherwise
         // exist.
-        label: badge > 0 ? '$label, $badge unread' : label,
+        label: badge > 0 ? context.l10n.homeUnreadSpoken(label, badge) : label,
         // A nullable callback must not render as a live control — see the same
         // note on the tab bar. The crown and the bell are the two controls in
         // the app with nothing but a glyph, so a dead one is completely silent.
@@ -578,11 +579,9 @@ class _Badge extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: AppTypography.meta(color: AppColors.white).copyWith(
-          fontSize: 10,
-          height: 1.0,
-          fontWeight: FontWeight.w600,
-        ),
+        style: AppTypography.meta(
+          color: AppColors.white,
+        ).copyWith(fontSize: 10, height: 1.0, fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -615,20 +614,21 @@ class _CalendarCard extends StatelessWidget {
   final DateTime selected;
   final ValueChanged<DateTime>? onSelect;
 
-  static const List<String> _names = [
-    'Mon',
-    'Tue',
-    'Wed',
-    'Thu',
-    'Fri',
-    'Sat',
-    'Sun',
+  static List<String> _names(AppLocalizations l10n) => [
+    l10n.homeDayMon,
+    l10n.homeDayTue,
+    l10n.homeDayWed,
+    l10n.homeDayThu,
+    l10n.homeDayFri,
+    l10n.homeDaySat,
+    l10n.homeDaySun,
   ];
 
   @override
   Widget build(BuildContext context) {
     // DateTime.weekday is 1..7 with Monday at 1, so this lands on the Monday of
     // the selected week without a special case for Sunday.
+    final names = _names(context.l10n);
     final monday = selected.subtract(Duration(days: selected.weekday - 1));
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -668,7 +668,7 @@ class _CalendarCard extends StatelessWidget {
                   builder: (context) {
                     final date = monday.add(Duration(days: i));
                     return _DayColumn(
-                      day: _names[i],
+                      day: names[i],
                       date: date.day.toString().padLeft(2, '0'),
                       selected: date == selected,
                       // A future day has nothing logged against it yet.
@@ -715,7 +715,7 @@ class _StreakChip extends StatelessWidget {
       width: 240,
       height: 22,
       child: Text(
-        '$streak day streak',
+        context.l10n.homeStreak(streak),
         style: AppTypography.meta(color: AppColors.accentGreen),
       ),
     );
@@ -766,11 +766,16 @@ class _DayColumn extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    day,
-                    style: AppTypography.label(color: AppColors.ink),
-                    maxLines: 1,
-                    softWrap: false,
+                  // scaleDown is a no-op wherever the label fits, which every
+                  // English one does; it is for the longer Urdu day names.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      day,
+                      style: AppTypography.label(color: AppColors.ink),
+                      maxLines: 1,
+                      softWrap: false,
+                    ),
                   ),
                   Container(
                     width: 28,
@@ -791,11 +796,14 @@ class _DayColumn extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    day,
-                    style: AppTypography.label(color: colour),
-                    maxLines: 1,
-                    softWrap: false,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      day,
+                      style: AppTypography.label(color: colour),
+                      maxLines: 1,
+                      softWrap: false,
+                    ),
                   ),
                   Text(
                     date,
@@ -855,7 +863,7 @@ class _CaloriesCard extends StatelessWidget {
             left: 24,
             top: 14,
             child: Text(
-              'Calories',
+              context.l10n.homeCalories,
               style: AppTypography.sectionTitle(color: AppColors.ink),
             ),
           ),
@@ -879,7 +887,9 @@ class _CaloriesCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  over ? 'Over' : 'Left',
+                  over
+                      ? context.l10n.homeCaloriesOver
+                      : context.l10n.homeCaloriesLeft,
                   style: AppTypography.body(
                     color: AppColors.ink,
                   ).copyWith(fontSize: 14.42, height: 21.15 / 14.42),
@@ -947,11 +957,13 @@ class _MealsSection extends StatelessWidget {
 
   static final DateFormat _heading = DateFormat('EEEE d MMMM');
 
-  String get _title {
+  String _title(AppLocalizations l10n) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    if (date == today) return 'Today';
-    if (date == today.subtract(const Duration(days: 1))) return 'Yesterday';
+    if (date == today) return l10n.homeToday;
+    if (date == today.subtract(const Duration(days: 1))) {
+      return l10n.homeYesterday;
+    }
     return _heading.format(date);
   }
 
@@ -969,14 +981,17 @@ class _MealsSection extends StatelessWidget {
             height: HomeScreen._sectionTitleHeight,
             child: Align(
               alignment: Alignment.topLeft,
-              child: Text(_title, style: AppTypography.topBarTitle()),
+              child: Text(
+                _title(context.l10n),
+                style: AppTypography.topBarTitle(),
+              ),
             ),
           ),
           if (meals.isEmpty)
             SizedBox(
               height: 44,
               child: Text(
-                'Nothing logged yet. Tap the scan button to add a meal.',
+                context.l10n.homeMealsEmpty,
                 style: AppTypography.socialLabel(color: AppColors.placeholder),
               ),
             )
@@ -1026,7 +1041,7 @@ class _SecondaryMacros extends StatelessWidget {
         children: [
           Expanded(
             child: _Pair(
-              label: 'Fat',
+              label: context.l10n.homeFat,
               consumed: consumed.fat,
               target: targets.fat,
             ),
@@ -1038,7 +1053,7 @@ class _SecondaryMacros extends StatelessWidget {
           ),
           Expanded(
             child: _Pair(
-              label: 'Fibre',
+              label: context.l10n.homeFibre,
               consumed: consumed.fiber,
               target: targets.fiber,
             ),
@@ -1165,7 +1180,10 @@ class _DietCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            Text(plan.name, style: AppTypography.cardHeading()),
+            Text(
+              context.content(plan.name),
+              style: AppTypography.cardHeading(),
+            ),
             const SizedBox(height: 4),
             SizedBox(
               height: 19,
@@ -1194,7 +1212,18 @@ class NutritionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Shrinks to fit rather than overflowing: in Urdu and Arabic the four
+    // figures carry whole words for their units and run past a phone's width.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: _row(),
+    );
+  }
+
+  Widget _row() {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         for (final (i, item) in NutritionFormat.macroRow(
           nutrition,

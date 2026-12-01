@@ -7,6 +7,7 @@ import '../../../../core/models/models.dart';
 import '../../../../core/providers/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Water, on Home.
 ///
@@ -70,11 +71,14 @@ class WaterCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(
-                  child: Text('Water', style: AppTypography.cardHeading()),
+                  child: Text(
+                    context.l10n.waterTitle,
+                    style: AppTypography.cardHeading(),
+                  ),
                 ),
                 if (failed)
                   Text(
-                    'Could not load',
+                    context.l10n.waterLoadFailed,
                     style: AppTypography.meta(color: AppColors.error),
                   )
                 else
@@ -98,16 +102,16 @@ class WaterCard extends ConsumerWidget {
                       onTap: preview != null
                           ? null
                           : () => unawaited(
-                                ref
-                                    .read(waterRepositoryProvider)
-                                    .log(ml)
-                                    // Chained, not fired alongside: the
-                                    // reconcile reads the diary, so starting
-                                    // it first would copy the day as it was a
-                                    // moment ago and leave this glass for the
-                                    // next resume.
-                                    .then((_) => health.reconcile()),
-                              ),
+                              ref
+                                  .read(waterRepositoryProvider)
+                                  .log(ml)
+                                  // Chained, not fired alongside: the
+                                  // reconcile reads the diary, so starting
+                                  // it first would copy the day as it was a
+                                  // moment ago and leave this glass for the
+                                  // next resume.
+                                  .then((_) => health.reconcile()),
+                            ),
                     ),
                   ),
                 ],
@@ -185,7 +189,7 @@ class _QuickAdd extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Add $label of water',
+      label: context.l10n.waterAddSpoken(label),
       // Declared here, not only on the child: `excludeSemantics` drops the
       // child's own tap action, so without this the control announced itself
       // as a button that a screen reader then could not activate.
@@ -218,7 +222,7 @@ class _Undo extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: enabled,
-      label: 'Undo last drink',
+      label: context.l10n.waterUndo,
       // Declared here, not only on the child: `excludeSemantics` drops the
       // child's own tap action, so without this the control announced itself
       // as a button that a screen reader then could not activate.

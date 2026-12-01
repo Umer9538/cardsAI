@@ -13,6 +13,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../auth/presentation/widgets/auth_widgets.dart';
 import '../../premium/presentation/widgets/premium_widgets.dart';
 import 'widgets/settings_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 /// The platform's own name for its health store, which is the only name
 /// anybody will recognise.
@@ -20,7 +21,8 @@ import 'widgets/settings_widgets.dart';
 /// "Sync with your health app" means nothing; "Apple Health" is a thing people
 /// have an icon for. Computed rather than branched at every use site so the
 /// screen, the Settings row and the copy cannot disagree.
-String get healthStoreName => Platform.isIOS ? 'Apple Health' : 'Health Connect';
+String get healthStoreName =>
+    Platform.isIOS ? 'Apple Health' : 'Health Connect';
 
 /// Apple Health / Health Connect — a screen the Figma file does not have.
 ///
@@ -70,8 +72,9 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
     setState(() => _busy = true);
     // The backfill runs inside this call on the way on, so the switch stays
     // busy until there is actually something in the health app to look at.
-    final settled =
-        await ref.read(healthSyncProvider).setEnabled(enabled: value);
+    final settled = await ref
+        .read(healthSyncProvider)
+        .setEnabled(enabled: value);
     if (!mounted) return;
     setState(() {
       _on = settled;
@@ -84,8 +87,7 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
           // Deliberately not "permission denied". On iOS the sheet cannot be
           // shown twice, so the only useful thing to say is where the switch
           // now lives.
-          'Carbsai was not given permission to write to $healthStoreName. '
-          'You can change that in the $healthStoreName app.',
+          context.l10n.healthPermissionDenied(healthStoreName),
           tone: ToastTone.error,
         ),
       );
@@ -98,22 +100,22 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
     final ready = availability == HealthAvailability.ready;
 
     final wide = DesignSpread.wanted(context);
+    final l10n = context.l10n;
     Widget column(List<Widget> children) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: children,
     );
     final control = <Widget>[
-
       SettingsCard(
         gap: 16,
         children: [
           SettingsToggleRow(
-            label: 'Write to $healthStoreName',
+            label: l10n.healthWriteTo(healthStoreName),
             value: _on,
             onChanged: ready && !_busy ? _toggle : null,
           ),
-          _Body(_statusLine(availability)),
+          _Body(_statusLine(availability, l10n)),
         ],
       ),
       const SizedBox(height: 20),
@@ -127,55 +129,39 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
           height: 52,
           child: PrimaryButton(
             label: availability == HealthAvailability.needsUpdate
-                ? 'Update Health Connect'
-                : 'Get Health Connect',
-            onPressed: () =>
-                ref.read(healthServiceProvider).promptInstall(),
+                ? l10n.healthUpdateConnect
+                : l10n.healthGetConnect,
+            onPressed: () => ref.read(healthServiceProvider).promptInstall(),
           ),
         ),
         const SizedBox(height: 20),
       ],
 
-      const _Heading('What gets written'),
-      const _Body(
-        'Every meal you log, with its calories, carbohydrates, '
-        'protein, fat, fibre and sugar. Water, your weight, and any '
-        'exercise you log by hand. Nothing else — not your photos, '
-        'not your plans, not what you typed into the quiz.',
-      ),
+      _Heading(l10n.healthWhatHeading),
+      _Body(l10n.healthWhatBody),
       const SizedBox(height: 16),
-      _Body(
-        'Corrections follow. Fix a portion here and the figure in '
-        '$healthStoreName is replaced, not added to. Remove a meal '
-        'here and it comes out of $healthStoreName too.',
-      ),
+      _Body(l10n.healthCorrections(healthStoreName)),
       const SizedBox(height: 24),
     ];
     final about = <Widget>[
-      _Heading('Seeing it on a watch'),
+      // The one thing this app reads, behind its own switch and its own
+      // permission sheet.
+      if (ready) ...[const _GlucoseCard(), const SizedBox(height: 24)],
+      _Heading(l10n.healthWatchHeading),
       _Body(
-        'Watches read $healthStoreName rather than Carbsai, so '
-        'whatever you wear picks the data up from there: '
-        '${Platform.isIOS ? "Apple Watch apps and complications that "
-            "read Health" : "Samsung Health, Fitbit, Zepp and the "
-            "other Wear OS trackers"}. Carbsai has no watch app of '
-        'its own yet.',
+        l10n.healthWatchBody(
+          healthStoreName,
+          Platform.isIOS
+              ? l10n.healthWatchAppsIos
+              : l10n.healthWatchAppsAndroid,
+        ),
       ),
       const SizedBox(height: 24),
 
-      const _Heading('Turning it off'),
-      _Body(
-        'Nothing new is written. What is already in '
-        '$healthStoreName stays there — it is your data, in your '
-        'health app, and this app does not get to delete it. Remove '
-        'it in $healthStoreName itself, where you can see exactly '
-        'what is going.',
-      ),
+      _Heading(l10n.healthOffHeading),
+      _Body(l10n.healthOffBody(healthStoreName)),
       const SizedBox(height: 16),
-      const _Body(
-        'Carbsai never reads your health data, and nothing written '
-        'here leaves your phone.',
-      ),
+      _Body(l10n.healthReadsNothing),
     ];
 
     return Scaffold(
@@ -189,7 +175,7 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
         // Duo — the switch and what it writes take the left column and the
         // watch and turning it off the right, so it is one screen, not a
         // scroll.
-        height: wide ? 760 : 1180,
+        height: wide ? 900 : 1440,
         children: [
           PremiumTopBar(title: healthStoreName, onBack: widget.onBack),
           if (wide) ...[
@@ -212,18 +198,14 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
     );
   }
 
-  String _statusLine(HealthAvailability? availability) => switch (availability) {
-        null => 'Checking…',
-        HealthAvailability.ready => _on
-            ? 'Your diary is being copied into $healthStoreName.'
-            : 'Off. Your diary stays in Carbsai.',
-        HealthAvailability.notInstalled =>
-          'Health Connect is not on this phone yet. It is a free Google app, '
-              'and it is where Android keeps health data.',
-        HealthAvailability.needsUpdate =>
-          'Health Connect is out of date on this phone.',
-        HealthAvailability.unsupported =>
-          'This device has no health store to write to.',
+  String _statusLine(HealthAvailability? availability, AppLocalizations l10n) =>
+      switch (availability) {
+        null => l10n.healthChecking,
+        HealthAvailability.ready =>
+          _on ? l10n.healthStatusOn(healthStoreName) : l10n.healthStatusOff,
+        HealthAvailability.notInstalled => l10n.healthNotInstalled,
+        HealthAvailability.needsUpdate => l10n.healthNeedsUpdate,
+        HealthAvailability.unsupported => l10n.healthUnsupported,
       };
 }
 
@@ -234,9 +216,9 @@ class _Heading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text, style: AppTypography.cardHeading()),
-      );
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(text, style: AppTypography.cardHeading()),
+  );
 }
 
 class _Body extends StatelessWidget {
@@ -245,8 +227,55 @@ class _Body extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(
-        text,
-        style: AppTypography.body(color: AppColors.placeholder),
+  Widget build(BuildContext context) =>
+      Text(text, style: AppTypography.body(color: AppColors.placeholder));
+}
+
+/// "Glucose after meals": reads blood glucose from the health store, so a
+/// meal's sheet can show the readings before it and at their highest after.
+///
+/// For people with a CGM or a meter that writes to Health. Numbers only —
+/// the app does not judge them, set ranges, or mention insulin — and they
+/// are read when a meal is opened, never uploaded or stored.
+class _GlucoseCard extends ConsumerStatefulWidget {
+  const _GlucoseCard();
+
+  @override
+  ConsumerState<_GlucoseCard> createState() => _GlucoseCardState();
+}
+
+class _GlucoseCardState extends ConsumerState<_GlucoseCard> {
+  bool _busy = false;
+
+  Future<void> _toggle(bool value) async {
+    setState(() => _busy = true);
+    final settled = await ref
+        .read(glucoseReadingProvider.notifier)
+        .set(enabled: value);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (value && !settled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        appToast(
+          context.l10n.healthGlucoseDenied(healthStoreName),
+          tone: ToastTone.error,
+        ),
       );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsCard(
+      gap: 16,
+      children: [
+        SettingsToggleRow(
+          label: context.l10n.healthGlucoseToggle,
+          value: ref.watch(glucoseReadingProvider),
+          onChanged: _busy ? null : _toggle,
+        ),
+        _Body(context.l10n.healthGlucoseBody(healthStoreName)),
+      ],
+    );
+  }
 }

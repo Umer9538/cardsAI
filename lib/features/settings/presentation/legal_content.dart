@@ -50,7 +50,7 @@ abstract final class LegalOperator {
 
   /// Shown at the top of both documents. Update whenever the copy changes —
   /// a policy whose date predates the practices it describes reads as stale.
-  static const String updated = '28 November 2026';
+  static const String updated = '30 November 2026';
 }
 
 /// One block of a legal page. [isHeading] blocks are the 17pt section titles;
@@ -324,7 +324,10 @@ const List<LegalBlock> privacyPolicy = [
     'in Settings. Carbs AI then writes the meals, drinks, weight and exercise '
     'you log into your phone\'s own health store, so your watch and your '
     'other health apps can see them. This stays on your device — it is not '
-    'sent to us or to anyone else — and we never read your health data back. '
+    'sent to us or to anyone else. The only thing ever read back is blood '
+    'glucose, and only if you turn on Glucose after meals: the readings are '
+    'shown beside your meals on your phone and are never uploaded, stored by '
+    'us or sent to our AI provider. '
     'What happens to it afterwards is governed by Apple\'s or Google\'s '
     'terms and by whichever apps you have given access to that store.',
   ),

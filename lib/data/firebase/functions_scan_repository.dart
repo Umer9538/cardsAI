@@ -12,6 +12,7 @@ import '../../core/app_config.dart';
 import '../../core/models/models.dart';
 import '../../core/repositories/repositories.dart';
 import '../worker/worker_endpoints.dart';
+import '../../l10n/content.dart';
 
 /// The real scan pipeline: the `analyzeMeal` Cloud Function, which holds the
 /// OpenAI key and calls the model on our behalf.
@@ -43,6 +44,7 @@ class FunctionsScanRepository implements ScanRepository {
         'imageBase64': base64Encode(bytes),
         'mimeType': 'image/jpeg',
         if (hint != null && hint.trim().isNotEmpty) 'hint': hint.trim(),
+        ..._language,
       },
       input: input,
       photoPath: imagePath,
@@ -57,7 +59,10 @@ class FunctionsScanRepository implements ScanRepository {
         code: 'empty-description',
       );
     }
-    return _call({'description': description.trim()}, input: ScanInput.text);
+    return _call({
+      'description': description.trim(),
+      ..._language,
+    }, input: ScanInput.text);
   }
 
   @override
@@ -92,11 +97,13 @@ class FunctionsScanRepository implements ScanRepository {
         capturedAt:
             (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
         items: const [],
-        input: ScanInput.values
+        input:
+            ScanInput.values
                 .where((i) => i.name == data['input'])
                 .firstOrNull ??
             ScanInput.photo,
-        confidence: FoodConfidence.values
+        confidence:
+            FoodConfidence.values
                 .where((c) => c.name == data['overallConfidence'])
                 .firstOrNull ??
             FoodConfidence.unknown,
@@ -166,6 +173,17 @@ class FunctionsScanRepository implements ScanRepository {
     }
   }
 
+  /// The app's language, so the model names each food in it as well. English
+  /// sends nothing: an older Worker ignores the field, a newer one returns
+  /// null translations.
+  static Map<String, String> get _language => switch (ContentText.language) {
+    final code && ('ur' || 'ar') => {'language': code},
+    _ => const {},
+  };
+
+  static String? _text(Object? value) =>
+      value is String && value.trim().isNotEmpty ? value.trim() : null;
+
   ScanResult _parse(
     Map<String, dynamic> data, {
     required ScanInput input,
@@ -192,6 +210,11 @@ class FunctionsScanRepository implements ScanRepository {
           sugar: _toDouble(item['sugar_g']) ?? 0,
         ),
         confidence: _confidence(item['confidence']),
+        localName: _text(item['local_name']),
+        localPortion: _text(item['local_portion']),
+        localLanguage: _text(item['local_name']) == null
+            ? null
+            : ContentText.language,
       );
     }).toList();
 
@@ -209,10 +232,10 @@ class FunctionsScanRepository implements ScanRepository {
   }
 
   static double? _toDouble(Object? value) => switch (value) {
-        final num n => n.toDouble(),
-        final String s => double.tryParse(s),
-        _ => null,
-      };
+    final num n => n.toDouble(),
+    final String s => double.tryParse(s),
+    _ => null,
+  };
 
   static FoodConfidence _confidence(Object? value) =>
       FoodConfidence.values.where((c) => c.name == value).firstOrNull ??
@@ -239,8 +262,7 @@ class FunctionsScanRepository implements ScanRepository {
 
     return switch (e.code) {
       'unauthenticated' => 'Sign in to scan a meal.',
-      'resource-exhausted' =>
-        'You have used all your scans for this month.',
+      'resource-exhausted' => 'You have used all your scans for this month.',
       'deadline-exceeded' =>
         'That took too long. Try again, or describe your meal.',
       'unavailable' =>

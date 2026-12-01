@@ -8,6 +8,7 @@ import '../../../core/design/design_canvas.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/auth/password_strength.dart';
+import '../../../l10n/l10n.dart';
 import 'auth_controller.dart';
 import 'widgets/auth_scaffold.dart';
 import 'widgets/auth_widgets.dart';
@@ -76,11 +77,13 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   Future<void> _submit() async {
     setState(() {
       _passwordError = _password.text.isEmpty
-          ? 'Please enter a new password'
-          : _check.error;
+          ? context.l10n.authEnterNewPassword
+          : passwordCheckError(context.l10n, _check);
       _confirmError = _confirm.text != _password.text
-          ? 'Passwords do not match'
-          : (_confirm.text.isEmpty ? 'Please confirm your password' : null);
+          ? context.l10n.authPasswordsDontMatch
+          : (_confirm.text.isEmpty
+                ? context.l10n.authConfirmPasswordPrompt
+                : null);
     });
     if (_passwordError != null || _confirmError != null) return;
 
@@ -95,7 +98,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     if (ok) {
       setState(() => _showSuccess = true);
     } else {
-      setState(() => _passwordError = controller.errorMessage);
+      setState(() => _passwordError = controller.errorMessageIn(context.l10n));
     }
   }
 
@@ -105,8 +108,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
     return AuthScaffold(
       onBack: widget.onBack,
-      title: 'Reset Your Password',
-      subtitle: 'Enter a new password to regain access\nto your account.',
+      title: context.l10n.authResetTitle,
+      subtitle: context.l10n.authResetSubtitle,
       subtitleHeight: 50,
       overlay: _showSuccess
           ? _PasswordChangedDialog(onLogIn: widget.onLogIn)
@@ -128,8 +131,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               AuthTextField(
-                label: 'New Password',
-                hint: 'Enter New Password',
+                label: context.l10n.authNewPassword,
+                hint: context.l10n.authNewPasswordHint,
                 controller: _password,
                 errorText: _passwordError,
                 obscure: true,
@@ -141,8 +144,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
               ],
               const SizedBox(height: 20),
               AuthTextField(
-                label: 'Confirm Password',
-                hint: 'Enter Confirm Password',
+                label: context.l10n.authConfirmPassword,
+                hint: context.l10n.authConfirmPasswordHint,
                 controller: _confirm,
                 errorText: _confirmError,
                 obscure: true,
@@ -158,7 +161,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           width: 388,
           height: 50,
           child: PrimaryButton(
-            label: 'Reset Password',
+            label: context.l10n.authResetPassword,
             onPressed: _submit,
             busy: busy,
           ),
@@ -231,14 +234,13 @@ class _PasswordChangedDialog extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                'Password changed',
+                                context.l10n.authPasswordChanged,
                                 style: AppTypography.cardTitle(),
                                 textAlign: TextAlign.center,
                               ),
                               const SizedBox(height: 20),
                               Text(
-                                'Your password has been updated! You can now log in '
-                                'with your new credentials.',
+                                context.l10n.authPasswordChangedBody,
                                 style: AppTypography.socialLabel(),
                                 textAlign: TextAlign.center,
                               ),
@@ -246,7 +248,7 @@ class _PasswordChangedDialog extends StatelessWidget {
                               SizedBox(
                                 width: 226,
                                 child: PrimaryButton(
-                                  label: 'Log In',
+                                  label: context.l10n.authLogIn,
                                   onPressed: onLogIn,
                                 ),
                               ),

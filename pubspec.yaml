@@ -28,6 +28,8 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  flutter_localizations:
+    sdk: flutter
   flutter:
     sdk: flutter
 
@@ -77,6 +79,8 @@ dependencies:
   # weekly report). Sent by the Worker's hourly job; see workers/src/push.ts.
   firebase_messaging: ^16.0.0
   share_plus: ^13.3.1
+  url_launcher: ^6.3.3
+  home_widget: ^0.10.0
 
 dev_dependencies:
   flutter_test:
@@ -103,6 +107,9 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   uses-material-design: true
+  # Urdu and Arabic: lib/l10n/app_*.arb, merged from lib/l10n/parts by
+  # tool/merge_l10n.py. See lib/l10n/l10n.dart.
+  generate: true
 
   assets:
     - assets/images/splash/
@@ -132,4 +139,19 @@ flutter:
         - asset: assets/fonts/SpaceGrotesk-SemiBold.ttf
           weight: 600
         - asset: assets/fonts/SpaceGrotesk-Bold.ttf
+          weight: 700
+    # Urdu and Arabic. Space Grotesk has no Arabic script, so every style
+    # falls back to this (AppTypography.fontFamilyFallback). Naskh rather than
+    # Nastaliq for Urdu too: Nastaliq's line is far taller, and every text box
+    # here is a fixed artboard height. Static instances, for the reason above.
+    # SIL OFL — assets/fonts/NotoNaskhArabic-OFL.txt.
+    - family: NotoNaskhArabic
+      fonts:
+        - asset: assets/fonts/NotoNaskhArabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoNaskhArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoNaskhArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/NotoNaskhArabic-Bold.ttf
           weight: 700

@@ -5,6 +5,7 @@ import '../../../core/design/design_canvas.dart';
 import '../../../core/design/design_spread.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
 import 'widgets/round_next_button.dart';
 
 /// The content that varies between Figma frames `02`–`04`. Everything else on
@@ -24,26 +25,27 @@ class _Page {
   final String illustration;
   final double illustrationLeft;
   final double illustrationWidth;
-  final String title;
-  final String body;
+  /// Read from the localisations at build time, so the list stays a plain
+  /// table rather than something rebuilt per locale.
+  final String Function(AppLocalizations) title;
+  final String Function(AppLocalizations) body;
 }
 
-const List<_Page> _pages = [
+final List<_Page> _pages = [
   _Page(
     background: AppColors.lilac,
     illustration: 'assets/images/onboarding/illus_1.png',
     illustrationLeft: 62,
     illustrationWidth: 304.33,
-    title: 'Your Smart Nutrition Companion',
-    body: 'Track your meals, monitor nutrients, and reach your health goals '
-        'with AI-powered support.',
+    title: (l) => l.onboardingPage1Title,
+    body: (l) => l.onboardingPage1Body,
   ),
   _Page(
     background: AppColors.accentGreen,
     illustration: 'assets/images/onboarding/illus_2.png',
     illustrationLeft: 84,
     illustrationWidth: 260,
-    title: 'Track Everything That Matters',
+    title: (l) => l.onboardingPage2Title,
     // Back to the artboard's promise, and now every word of it is true: the
     // app logs calories and macros through the scan pipeline, water through
     // `WaterCard`, and activity through `ActivityCard`. The sentence was
@@ -51,16 +53,15 @@ const List<_Page> _pages = [
     // it was untrue — a first screen that overstates is what store reviews
     // call bait — and widening it again was a reason to build the features
     // rather than to edit the copy back.
-    body: 'Log calories, macros, water and activity — \nall in one place.',
+    body: (l) => l.onboardingPage2Body,
   ),
   _Page(
     background: AppColors.accentOrange,
     illustration: 'assets/images/onboarding/illus_3.png',
     illustrationLeft: 81,
     illustrationWidth: 266.33,
-    title: 'Your Health Journey \nStarts Here',
-    body: 'We help you choose healthier foods and enjoy tasty, nutritious '
-        'meals for your well-being.',
+    title: (l) => l.onboardingPage3Title,
+    body: (l) => l.onboardingPage3Body,
   ),
 ];
 
@@ -158,7 +159,7 @@ class _OnboardingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (DesignSpread.wanted(context)) return _wide();
+    if (DesignSpread.wanted(context)) return _wide(context);
     return DesignCanvas(
       background: page.background,
       // Full-bleed illustration; nothing sits near the bottom edge.
@@ -172,7 +173,7 @@ class _OnboardingPage extends StatelessWidget {
           width: 388,
           height: 84,
           child: Text(
-            page.title,
+            page.title(context.l10n),
             style: AppTypography.onboardingTitle(),
             textAlign: TextAlign.center,
           ),
@@ -183,7 +184,7 @@ class _OnboardingPage extends StatelessWidget {
           width: 388,
           height: 50,
           child: Text(
-            page.body,
+            page.body(context.l10n),
             style: AppTypography.onboardingBody(),
             textAlign: TextAlign.center,
           ),
@@ -204,7 +205,9 @@ class _OnboardingPage extends StatelessWidget {
           height: 100,
           child: RoundNextButton(
             onTap: onNext,
-            label: isLast ? 'Get\nStarted' : 'Next',
+            label: isLast
+                ? context.l10n.onboardingGetStartedTwoLine
+                : context.l10n.onboardingNext,
             showArrow: !isLast,
           ),
         ),
@@ -227,7 +230,7 @@ class _OnboardingPage extends StatelessWidget {
   /// illustration large on the left, the words and the button on the right,
   /// with the white tab still rising from the bottom edge as the design has
   /// it. Every piece is the phone's own — same assets, same type, same button.
-  Widget _wide() {
+  Widget _wide(BuildContext context) {
     const columnLeft = 470.0;
     const columnWidth = 416.0;
     const columnCentre = columnLeft + columnWidth / 2;
@@ -264,13 +267,13 @@ class _OnboardingPage extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                page.title,
+                page.title(context.l10n),
                 style: AppTypography.onboardingTitle(),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 14),
               Text(
-                page.body,
+                page.body(context.l10n),
                 style: AppTypography.onboardingBody(),
                 textAlign: TextAlign.center,
               ),
@@ -291,7 +294,9 @@ class _OnboardingPage extends StatelessWidget {
           height: 100,
           child: RoundNextButton(
             onTap: onNext,
-            label: isLast ? 'Get\nStarted' : 'Next',
+            label: isLast
+                ? context.l10n.onboardingGetStartedTwoLine
+                : context.l10n.onboardingNext,
             showArrow: !isLast,
           ),
         ),

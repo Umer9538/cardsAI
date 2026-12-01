@@ -1,0 +1,15 @@
+{
+  "languageSetting": {"en": "Language", "ur": "زبان", "ar": "اللغة", "description": "Settings row that opens the language picker"},
+  "languageSystem": {"en": "Phone's language", "ur": "فون کی زبان", "ar": "لغة الهاتف", "description": "Language option: follow the device"},
+  "languageEnglish": {"en": "English", "ur": "English", "ar": "English", "description": "Always written in English, so an English reader can find it"},
+  "languageUrdu": {"en": "اردو", "ur": "اردو", "ar": "اردو", "description": "Always written in Urdu, so an Urdu reader can find it"},
+  "languageArabic": {"en": "العربية", "ur": "العربية", "ar": "العربية", "description": "Always written in Arabic, so an Arabic reader can find it"},
+  "languageNote": {"en": "Food names from the database and the AI stay in English.", "ur": "ڈیٹا بیس اور AI سے آنے والے کھانوں کے نام انگریزی میں ہی رہیں گے۔", "ar": "تبقى أسماء الأطعمة من قاعدة البيانات والذكاء الاصطناعي بالإنجليزية.", "description": "Caption under the language picker"},
+  "cancel": {"en": "Cancel", "ur": "منسوخ کریں", "ar": "إلغاء"},
+  "save": {"en": "Save", "ur": "محفوظ کریں", "ar": "حفظ"},
+  "back": {"en": "Back", "ur": "واپس", "ar": "رجوع", "description": "Spoken label of the back button"},
+  "tryAgain": {"en": "Try again", "ur": "دوبارہ کوشش کریں", "ar": "حاول مرة أخرى"},
+  "continueLabel": {"en": "Continue", "ur": "جاری رکھیں", "ar": "متابعة"},
+  "skip": {"en": "Skip", "ur": "چھوڑیں", "ar": "تخطي"},
+  "done": {"en": "Done", "ur": "ہو گیا", "ar": "تم"}
+}

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/models/barcode.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../auth/presentation/widgets/auth_widgets.dart';
 
 /// Opens the typed-barcode sheet and returns the digits, or null.
@@ -52,15 +53,15 @@ class _BarcodeEntrySheetState extends State<BarcodeEntrySheet> {
   ///
   /// Nothing while the field is short: complaining about a number somebody is
   /// halfway through entering is noise.
-  String? get _problem {
+  String? _problem(AppLocalizations l10n) {
     final digits = _digits;
     if (digits.isEmpty || _valid) return null;
-    if (!RegExp(r'^\d*$').hasMatch(digits)) return 'Digits only.';
+    if (!RegExp(r'^\d*$').hasMatch(digits)) return l10n.barcodeDigitsOnly;
     if (digits.length < 8) return null;
     if (!Barcode.lengths.contains(digits.length)) {
-      return 'A barcode is 8, 12, 13 or 14 digits.';
+      return l10n.barcodeLengths;
     }
-    return 'That is not a valid barcode — check the digits.';
+    return l10n.barcodeInvalid;
   }
 
   @override
@@ -71,6 +72,7 @@ class _BarcodeEntrySheetState extends State<BarcodeEntrySheet> {
 
   @override
   Widget build(BuildContext context) {
+    final problem = _problem(context.l10n);
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -99,10 +101,13 @@ class _BarcodeEntrySheetState extends State<BarcodeEntrySheet> {
                 ),
               ),
               const SizedBox(height: 18),
-              Text('Enter the barcode', style: AppTypography.cardHeading()),
+              Text(
+                context.l10n.barcodeEntryTitle,
+                style: AppTypography.cardHeading(),
+              ),
               const SizedBox(height: 4),
               Text(
-                'The digits printed under the bars.',
+                context.l10n.barcodeEntryHint,
                 style: AppTypography.meta(color: AppColors.placeholder),
               ),
               const SizedBox(height: 16),
@@ -135,12 +140,12 @@ class _BarcodeEntrySheetState extends State<BarcodeEntrySheet> {
               // no explanation — a dead control reads as a broken app.
               SizedBox(
                 height: 22,
-                child: _problem == null
+                child: problem == null
                     ? null
                     : Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
-                          _problem!,
+                          problem,
                           style: AppTypography.meta(color: AppColors.error),
                         ),
                       ),
@@ -150,7 +155,7 @@ class _BarcodeEntrySheetState extends State<BarcodeEntrySheet> {
                 height: 50,
                 width: double.infinity,
                 child: PrimaryButton(
-                  label: 'Look it up',
+                  label: context.l10n.barcodeLookUp,
                   onPressed: _valid
                       ? () => Navigator.of(context).pop(_controller.text.trim())
                       : null,

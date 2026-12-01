@@ -31,6 +31,9 @@ class OpenFoodFactsRepository implements FoodDatabaseRepository {
   /// full product document runs to hundreds of fields and megabytes per page.
   static const String _fields =
       'code,product_name,brands,serving_quantity,serving_size,'
+      // The label's own Urdu or Arabic name, when someone has entered it —
+      // common on Gulf packaging, which is printed in both.
+      'product_name_ur,product_name_ar,'
       'nutriments,quantity,'
       // The packshot. Easy to forget: `fields` is an allow-list, so a key that
       // is not named here is simply absent from the response — the parser was
@@ -223,6 +226,7 @@ class OpenFoodFactsRepository implements FoodDatabaseRepository {
     if (drift > 1.0) return null;
 
     final mismatched = drift > 0.30;
+    final local = _localOf(product, brand);
 
     return FoodItem(
       id: _uuid.v4(),
@@ -239,7 +243,27 @@ class OpenFoodFactsRepository implements FoodDatabaseRepository {
       // the "Check this" chip the result screen already renders for low.
       confidence: mismatched ? FoodConfidence.low : FoodConfidence.medium,
       imageUrl: _imageUrl(product),
+      localName: local.localName,
+      localLanguage: local.localLanguage,
     );
+  }
+
+  /// The pack's own name in Urdu or Arabic — whichever the app is showing,
+  /// then the other — with the brand as printed.
+  static ({String? localName, String? localLanguage}) _localOf(
+    Map<String, dynamic> product,
+    String? brand,
+  ) {
+    for (final code in ['ur', 'ar']) {
+      final name = (product['product_name_$code'] as String?)?.trim();
+      if (name != null && name.isNotEmpty) {
+        return (
+          localName: brand == null || brand.isEmpty ? name : '$name ($brand)',
+          localLanguage: code,
+        );
+      }
+    }
+    return (localName: null, localLanguage: null);
   }
 
   /// The product photograph, preferring the front of the pack.

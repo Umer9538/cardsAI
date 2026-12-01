@@ -40,7 +40,13 @@ void main() {
     final worker = File('workers/src/push.ts').readAsStringSync();
     final rules = File('firestore.rules').readAsStringSync();
     final indexes = File('firestore.indexes.json').readAsStringSync();
-    for (final field in ['token', 'offsetMinutes', 'lastSeenDay', 'voice']) {
+    for (final field in [
+      'token',
+      'offsetMinutes',
+      'lastSeenDay',
+      'voice',
+      'language',
+    ]) {
       expect(worker, contains('data.$field'), reason: 'push.ts never reads $field');
     }
     // Every voice the app can store is one the server knows.

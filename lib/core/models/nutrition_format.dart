@@ -11,6 +11,30 @@ import 'nutrition.dart';
 abstract final class NutritionFormat {
   static final NumberFormat _grouped = NumberFormat('#,##0');
 
+  /// The language the app is drawing in, set by `appLocalizationsDelegates`
+  /// whenever the locale loads. A figure is formatted in dozens of places with
+  /// no `BuildContext`, and a unit left in English is the first thing an Urdu
+  /// or Arabic reader sees on every card.
+  static String language = 'en';
+
+  static String get _g => switch (language) {
+    'ur' => ' گرام',
+    'ar' => ' غ',
+    _ => 'g',
+  };
+
+  static String get _kcal => switch (language) {
+    'ur' => 'کیلوریز',
+    'ar' => 'سعرة',
+    _ => 'kcal',
+  };
+
+  static (String, String, String) get _macroNames => switch (language) {
+    'ur' => ('پروٹین', 'کاربز', 'چکنائی'),
+    'ar' => ('بروتين', 'كربوهيدرات', 'دهون'),
+    _ => ('Protein', 'Carbs', 'Fat'),
+  };
+
   /// Grams, dropping a trailing ".0" so 30.0 reads "30" but 0.3 stays "0.3".
   ///
   /// The design shows both — "Protein: 30g" and "Fat: 0.3g" — so a fixed
@@ -20,24 +44,30 @@ abstract final class NutritionFormat {
     final text = rounded == rounded.roundToDouble()
         ? _grouped.format(rounded)
         : rounded.toStringAsFixed(1);
-    return '${text}g';
+    return '$text$_g';
   }
 
   /// "2,000 kcal"
   static String calories(double value) =>
-      '${_grouped.format(value.round())} kcal';
+      '${_grouped.format(value.round())} $_kcal';
 
   /// The divided macro row under a diet card or a scanned food:
   /// `2,000 kcal · Protein: 125g · Carbs: 300g · Fat: 55g`.
   ///
   /// Returned as parts, not a joined string — the design draws a 1pt rule
   /// between them rather than a separator character.
-  static List<String> macroRow(Nutrition n) => [
-        calories(n.calories),
-        'Protein: ${grams(n.protein)}',
-        'Carbs: ${grams(n.carbs)}',
-        'Fat: ${grams(n.fat)}',
-      ];
+  static List<String> macroRow(Nutrition n) {
+    final (protein, carbs, fat) = _macroNames;
+    return [
+      calories(n.calories),
+      '$protein: ${grams(n.protein)}',
+      '$carbs: ${grams(n.carbs)}',
+      '$fat: ${grams(n.fat)}',
+    ];
+  }
+
+  /// The energy unit alone, for a caption that sets the number apart.
+  static String get kcalUnit => _kcal;
 }
 
 /// Counted nouns, so the app stops saying "1 days".

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../core/health/glucose.dart';
 import '../../../../core/models/models.dart';
 import '../../../../core/providers/providers.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -12,6 +13,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../auth/presentation/widgets/auth_widgets.dart';
 import '../../../scan/presentation/widgets/item_edit_sheet.dart';
 import '../../../../core/design/app_toast.dart';
+import '../../../../l10n/l10n.dart';
+import 'meal_slot_label.dart';
 
 /// Opens the actions for one logged meal.
 ///
@@ -92,24 +95,22 @@ class _MealSheetState extends ConsumerState<_MealSheet> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _busy = false);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(appToast(failure, tone: ToastTone.error));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(appToast(failure, tone: ToastTone.error));
     }
   }
 
   /// Writes the corrections back to the same meal.
-  void _save() => _run(
-        () async {
-          await ref
-              .read(diaryRepositoryProvider)
-              .updateMeal(widget.meal.copyWith(items: _items));
-          // A correction has to reach Apple Health too, or the figure someone
-          // just fixed stays wrong in the app they check it in. The reconcile
-          // replaces the old samples rather than adding to them.
-          unawaited(ref.read(healthSyncProvider).reconcile());
-        },
-        'That could not be saved. Try again.',
-      );
+  void _save() => _run(() async {
+    await ref
+        .read(diaryRepositoryProvider)
+        .updateMeal(widget.meal.copyWith(items: _items));
+    // A correction has to reach Apple Health too, or the figure someone
+    // just fixed stays wrong in the app they check it in. The reconcile
+    // replaces the old samples rather than adding to them.
+    unawaited(ref.read(healthSyncProvider).reconcile());
+  }, context.l10n.mealSaveFailed);
 
   /// Logs the same food again, now.
   ///
@@ -121,24 +122,27 @@ class _MealSheetState extends ConsumerState<_MealSheet> {
   /// breakfast time is breakfast.
   void _logAgain() {
     final now = DateTime.now();
-    _run(
-      () async {
-        await ref.read(diaryRepositoryProvider).addMeal(
+    _run(() async {
+      await ref
+          .read(diaryRepositoryProvider)
+          .addMeal(
             Meal(
               id: _uuid.v4(),
               eatenAt: now,
               items: _items,
               slot: MealSlot.forTime(now),
-            photoPath: widget.meal.photoPath,
-            title: widget.meal.title,
-          ),
-        );
-        unawaited(ref.read(mealRemindersProvider).mealLogged());
-        unawaited(ref.read(healthSyncProvider).reconcile());
-      },
-      'That could not be logged. Try again.',
-    );
+              photoPath: widget.meal.photoPath,
+              title: widget.meal.title,
+            ),
+          );
+      unawaited(ref.read(mealRemindersProvider).mealLogged());
+      unawaited(ref.read(healthSyncProvider).reconcile());
+    }, context.l10n.mealLogFailed);
   }
+
+  static GlucoseUnit get _glucoseUnit => GlucoseUnit.forCountry(
+    WidgetsBinding.instance.platformDispatcher.locale.countryCode,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -169,7 +173,10 @@ class _MealSheetState extends ConsumerState<_MealSheet> {
               ),
               const SizedBox(height: 18),
               Text(
-                meal.title ?? meal.slot.label,
+                switch (meal.title) {
+                  final t? when t.isNotEmpty => context.content(t),
+                  _ => meal.slot.localized(context.l10n),
+                },
                 style: AppTypography.cardHeading(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -180,6 +187,19 @@ class _MealSheetState extends ConsumerState<_MealSheet> {
                 '${NutritionFormat.calories(_total.calories)}',
                 style: AppTypography.meta(color: AppColors.placeholder),
               ),
+              // Readings from the health store, when "Glucose after meals" is
+              // on and there are any. Numbers only: no range, no verdict.
+              if (ref
+                      .watch(mealGlucoseProvider(meal.eatenAt))
+                      .value
+                      ?.describe(meal.eatenAt, _glucoseUnit)
+                  case final line?) ...[
+                const SizedBox(height: 6),
+                Text(
+                  line,
+                  style: AppTypography.meta(color: AppColors.textSecondary),
+                ),
+              ],
               const SizedBox(height: 16),
               for (final food in _items) ...[
                 _ItemRow(
@@ -188,10 +208,10 @@ class _MealSheetState extends ConsumerState<_MealSheet> {
                   onRemove: _items.length == 1
                       ? null
                       : () => setState(
-                            () => _items = _items
-                                .where((f) => f.id != food.id)
-                                .toList(),
-                          ),
+                          () => _items = _items
+                              .where((f) => f.id != food.id)
+                              .toList(),
+                        ),
                 ),
                 const SizedBox(height: 8),
               ],
@@ -202,7 +222,7 @@ class _MealSheetState extends ConsumerState<_MealSheet> {
                     child: SizedBox(
                       height: 50,
                       child: GhostButton(
-                        label: 'Log again',
+                        label: context.l10n.mealLogAgain,
                         onPressed: _busy ? null : _logAgain,
                       ),
                     ),
@@ -212,7 +232,7 @@ class _MealSheetState extends ConsumerState<_MealSheet> {
                     child: SizedBox(
                       height: 50,
                       child: PrimaryButton(
-                        label: 'Save',
+                        label: context.l10n.save,
                         busy: _busy,
                         onPressed: _busy || !_changed ? null : _save,
                       ),
@@ -255,7 +275,7 @@ class _ItemRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    food.name,
+                    context.foodName(food),
                     style: AppTypography.body(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

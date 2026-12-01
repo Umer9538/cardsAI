@@ -10,6 +10,10 @@ import 'app_colors.dart';
 abstract final class AppTypography {
   static const String fontFamily = 'SpaceGrotesk';
 
+  /// Urdu and Arabic: Space Grotesk has no Arabic script, so those glyphs come
+  /// from Noto Naskh Arabic (bundled; see pubspec). Latin text never reaches it.
+  static const List<String> fontFamilyFallback = ['NotoNaskhArabic'];
+
   static TextStyle _grotesk({
     required double fontSize,
     required double height,
@@ -19,6 +23,7 @@ abstract final class AppTypography {
   }) {
     return TextStyle(
       fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
       fontSize: fontSize,
       height: height / fontSize,
       letterSpacing: letterSpacing,

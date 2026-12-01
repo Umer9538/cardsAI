@@ -172,9 +172,22 @@ class MacroBar extends StatelessWidget {
             width: width,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              // Each caption shrinks rather than overflows: "250 گرام" is
+              // twice the width of "250g", and the bar has no room to give.
               children: [
-                Text(consumed, style: _labelStyle),
-                Text(target, style: _labelStyle),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(consumed, style: _labelStyle),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(target, style: _labelStyle),
+                  ),
+                ),
               ],
             ),
           ),

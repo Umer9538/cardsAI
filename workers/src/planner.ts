@@ -592,6 +592,10 @@ function computeTargets(
     return undefined;
   }
   const weeklyRateKg = finite(profile.weeklyRateKg) ?? TARGETS.defaultWeeklyRateKg;
+  // Under 18 the target is maintenance whatever the goal — the app's
+  // `TargetCalculator.isMinor`. A plan is the last place a teenager should
+  // be handed a deficit the app itself would not compute.
+  const effectiveGoal = isMinor(age) ? "maintain" : goal;
 
   // Mifflin-St Jeor, then the activity multiplier.
   const bmr = 10 * weightKg + 6.25 * heightCm - 5 * age + GENDER_CONSTANT[gender];
@@ -602,9 +606,9 @@ function computeTargets(
   // maintenance; a surplus is not.
   const dailyChange = (Math.abs(weeklyRateKg) * TARGETS.kcalPerKg) / 7;
   let calories =
-    goal === "lose"
+    effectiveGoal === "lose"
       ? tdee - Math.min(dailyChange, tdee * TARGETS.maxDeficitFraction)
-      : goal === "gain"
+      : effectiveGoal === "gain"
         ? tdee + dailyChange
         : tdee;
   calories = Math.max(calories, floor);
@@ -637,6 +641,14 @@ function storedTargets(profile: Record<string, unknown>): Targets | undefined {
     fat: finite(t.fat) ?? 0,
     source: "stored",
   };
+}
+
+/** `TargetCalculator.adultAge` — keep the two in step. */
+export const ADULT_AGE = 18;
+
+/** `TargetCalculator.isMinor`: a known age under [ADULT_AGE]. */
+export function isMinor(age: number | undefined): boolean {
+  return age !== undefined && age < ADULT_AGE;
 }
 
 /** `UserProfile.age`: whole years from the stored ISO date of birth. */
@@ -717,8 +729,11 @@ export async function generatePlan(
   // The purpose is the server's reading of the profile, like the targets:
   // the client sends nothing about it. `motivation` was stored by onboarding
   // and, until this, read by nothing on this side.
+  // Under 18 the goal is read as maintenance, as the targets above are, so
+  // the plan cannot claim weight loss over a maintenance number.
+  const minor = isMinor(ageFrom(profile.dateOfBirth));
   const purpose = purposeFor(
-    member(GOALS, profile.goal),
+    minor ? "maintain" : member(GOALS, profile.goal),
     member(MOTIVATIONS, profile.motivation),
   );
 
@@ -729,7 +744,7 @@ export async function generatePlan(
     fat: targets.fat,
     mealsPerDay: clampMeals(profile.mealsPerDay),
     dietPreference: lookup(DIET_PREFERENCE, profile.dietPreference),
-    goal: lookup(GOAL_TEXT, profile.goal),
+    goal: minor ? GOAL_TEXT.maintain : lookup(GOAL_TEXT, profile.goal),
     purpose,
     taste: tasteBlock(taste),
     notes: taste.notes,

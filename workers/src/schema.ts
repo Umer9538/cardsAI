@@ -61,7 +61,9 @@ export const MEAL_ANALYSIS_SCHEMA = {
         additionalProperties: false,
         required: [
           "name",
+          "local_name",
           "portion_desc",
+          "local_portion",
           "portion_grams",
           "calories",
           "protein_g",
@@ -78,10 +80,22 @@ export const MEAL_ANALYSIS_SCHEMA = {
               "The food as a person would say it, e.g. 'Grilled Chicken " +
               "Strips'. Title case. No brand unless it is legible in frame.",
           },
+          local_name: {
+            type: ["string", "null"],
+            description:
+              "The same food named in the reader's language, as a home cook " +
+              "there would say it, in that language's script. Null when the " +
+              "reader reads English. `name` stays English either way.",
+          },
           portion_desc: {
             type: "string",
             description:
               "Household measure, e.g. '1 cup', '2 slices', 'half a plate'.",
+          },
+          local_portion: {
+            type: ["string", "null"],
+            description:
+              "portion_desc in the reader's language, null when English.",
           },
           portion_grams: {
             type: "number",
@@ -144,7 +158,9 @@ export const MEAL_ANALYSIS_SCHEMA = {
 
 export interface AnalyzedItem {
   name: string;
+  local_name: string | null;
   portion_desc: string;
+  local_portion: string | null;
   portion_grams: number;
   calories: number;
   protein_g: number;
@@ -160,6 +176,12 @@ export interface MealAnalysis {
   items: AnalyzedItem[];
   overall_confidence: "high" | "medium" | "low";
   clarifying_question: string | null;
+}
+
+/** A translated field: trimmed and clamped, and null rather than empty. */
+function localText(value: string | null | undefined, max: number): string | null {
+  const text = typeof value === "string" ? value.trim().slice(0, max) : "";
+  return text ? text : null;
 }
 
 /**
@@ -198,7 +220,9 @@ export function sanitize(
     const next: AnalyzedItem = {
       ...item,
       name: item.name.trim().slice(0, 120) || "Unknown",
+      local_name: localText(item.local_name, 120),
       portion_desc: item.portion_desc.trim().slice(0, 80),
+      local_portion: localText(item.local_portion, 80),
       portion_grams: bound(item.portion_grams, LIMITS.portion_grams),
       calories: bound(item.calories, LIMITS.calories),
       protein_g: bound(item.protein_g, LIMITS.protein_g),

@@ -9,6 +9,7 @@ import '../../../../core/models/models.dart';
 import '../../../../core/providers/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Records a bout of exercise.
 ///
@@ -57,9 +58,8 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
   void initState() {
     super.initState();
     final existing = widget.existing;
-    _kind = (existing == null
-            ? null
-            : ActivityCatalogue.byName(existing.name)) ??
+    _kind =
+        (existing == null ? null : ActivityCatalogue.byName(existing.name)) ??
         ActivityCatalogue.kinds.first;
     _minutes = existing?.minutes ?? 30;
     _kcal = TextEditingController();
@@ -76,10 +76,10 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
   }
 
   double get _estimate => ActivityCatalogue.kcalFor(
-        met: _kind.met,
-        minutes: _minutes,
-        weightKg: ref.read(profileProvider).value?.weightKg,
-      );
+    met: _kind.met,
+    minutes: _minutes,
+    weightKg: ref.read(profileProvider).value?.weightKg,
+  );
 
   void _refreshEstimate() {
     if (_kcalPinned) return;
@@ -93,9 +93,7 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
     return Padding(
       // resizeToAvoidBottomInset has no effect inside a sheet: the keyboard
       // covers the save button unless the sheet lifts itself.
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
-      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Container(
         decoration: const BoxDecoration(
           color: AppColors.inkMuted,
@@ -120,7 +118,9 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
               ),
               const SizedBox(height: 18),
               Text(
-                widget.existing == null ? 'Log activity' : 'Edit activity',
+                widget.existing == null
+                    ? context.l10n.activityLog
+                    : context.l10n.activityEdit,
                 style: AppTypography.cardHeading(),
               ),
               const SizedBox(height: 16),
@@ -130,7 +130,7 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
                 children: [
                   for (final kind in ActivityCatalogue.kinds)
                     _Chip(
-                      label: kind.name,
+                      label: context.content(kind.name),
                       selected: kind.name == _kind.name,
                       onTap: () => setState(() {
                         _kind = kind;
@@ -140,9 +140,10 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
                 ],
               ),
               const SizedBox(height: 20),
-              Text('Minutes', style: AppTypography.meta(
-                color: AppColors.placeholder,
-              )),
+              Text(
+                context.l10n.activityMinutesLabel,
+                style: AppTypography.meta(color: AppColors.placeholder),
+              ),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
@@ -164,7 +165,7 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Estimated energy',
+                      context.l10n.activityEstimatedEnergy,
                       style: AppTypography.body(),
                     ),
                   ),
@@ -184,7 +185,7 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
                       onChanged: (_) => _kcalPinned = true,
                       decoration: InputDecoration(
                         isDense: true,
-                        suffixText: 'kcal',
+                        suffixText: NutritionFormat.kcalUnit,
                         suffixStyle: AppTypography.meta(
                           color: AppColors.placeholder,
                         ),
@@ -196,8 +197,7 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
               ),
               const SizedBox(height: 6),
               Text(
-                'An estimate from your weight and how long you went for. '
-                'It is not added to your calorie budget.',
+                context.l10n.activityEstimateNote,
                 style: AppTypography.meta(color: AppColors.placeholder),
               ),
               const SizedBox(height: 20),
@@ -206,7 +206,7 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
                   if (widget.existing != null) ...[
                     Expanded(
                       child: _Action(
-                        label: 'Delete',
+                        label: context.l10n.activityDelete,
                         filled: false,
                         onTap: () {
                           final health = ref.read(healthSyncProvider);
@@ -223,7 +223,11 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
                     const SizedBox(width: 12),
                   ],
                   Expanded(
-                    child: _Action(label: 'Save', filled: true, onTap: _save),
+                    child: _Action(
+                      label: context.l10n.save,
+                      filled: true,
+                      onTap: _save,
+                    ),
                   ),
                 ],
               ),
@@ -241,7 +245,9 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
     // container rather than this widget, so holding it is safe; reading it
     // from a callback that outlives the sheet would not be.
     final health = ref.read(healthSyncProvider);
-    final logged = ref.read(activityRepositoryProvider).log(
+    final logged = ref
+        .read(activityRepositoryProvider)
+        .log(
           ActivityEntry(
             id: existing?.id ?? const Uuid().v4(),
             // Editing keeps the original time: the bout happened when it

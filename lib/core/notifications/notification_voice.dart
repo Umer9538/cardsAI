@@ -57,6 +57,24 @@ abstract final class VoiceCopy {
     NotificationVoice.minimal => 'Anything else from today?',
   };
 
+  /// Ramadan mode's suhoor reminder, before dawn. Nothing about the fast
+  /// itself — whether and how someone fasts is theirs — only the meal.
+  static String suhoor(NotificationVoice voice) => switch (voice) {
+    NotificationVoice.gentle =>
+      'Suhoor time. Something slow to see you through.',
+    NotificationVoice.deadpan =>
+      'Suhoor. The avocado is awake too, and no happier about it.',
+    NotificationVoice.minimal => 'Suhoor.',
+  };
+
+  /// Ramadan mode's iftar reminder, once the fast is broken.
+  static String iftar(NotificationVoice voice) => switch (voice) {
+    NotificationVoice.gentle => 'Iftar mubarak. Snap your plate when you can.',
+    NotificationVoice.deadpan =>
+      'The dates have been eaten. The plate is next. Worth a photo.',
+    NotificationVoice.minimal => 'Log your iftar.',
+  };
+
   /// A water nudge.
   static String water(NotificationVoice voice) => switch (voice) {
     NotificationVoice.gentle => 'Time for a glass.',

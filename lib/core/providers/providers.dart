@@ -11,6 +11,8 @@ import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n.dart';
+import '../widget/home_widget_bridge.dart';
 import '../../data/firebase/firebase_auth_repository.dart';
 import '../../data/firebase/firebase_push_registration.dart';
 import '../../data/firebase/firestore_food_repository.dart';
@@ -36,10 +38,12 @@ import '../../data/store/store_subscription_repository.dart';
 import '../../data/worker/r2_photo_repository.dart';
 import '../../data/worker/worker_food_repository.dart';
 import '../app_config.dart';
+import '../health/glucose.dart';
 import '../health/health_service.dart';
 import '../health/health_sync.dart';
 import '../models/models.dart';
 import '../notifications/meal_reminders.dart';
+import '../nutrition/regional_foods.dart';
 import '../nutrition/plan_purpose.dart';
 import '../nutrition/recent_foods.dart';
 import '../notifications/activity_feed.dart';
@@ -360,7 +364,11 @@ final notificationSettingsRepositoryProvider =
 /// which keeps the whole app runnable offline with nothing configured.
 final foodDatabaseProvider = Provider<FoodDatabaseRepository>((ref) {
   final openFoodFacts = OpenFoodFactsRepository();
-  if (ref.watch(backendProvider) != AppBackend.firebase) return openFoodFacts;
+  // Saudi and Bahraini dishes from their own national tables go first on
+  // every backend; see RegionalFood.
+  if (ref.watch(backendProvider) != AppBackend.firebase) {
+    return RegionalFoodRepository(openFoodFacts);
+  }
 
   // Three layers, cheapest and most reliable first:
   //
@@ -370,9 +378,11 @@ final foodDatabaseProvider = Provider<FoodDatabaseRepository>((ref) {
   //
   // Each falls through to the next only when it has nothing to offer, so a
   // search always answers with something.
-  return FirestoreFoodRepository(
-    ref.watch(firestoreProvider),
-    WorkerFoodRepository(ref.watch(functionsProvider), openFoodFacts),
+  return RegionalFoodRepository(
+    FirestoreFoodRepository(
+      ref.watch(firestoreProvider),
+      WorkerFoodRepository(ref.watch(functionsProvider), openFoodFacts),
+    ),
   );
 });
 
@@ -720,6 +730,11 @@ final reminderServiceProvider = Provider<ReminderService>(
   (ref) => ReminderService(),
 );
 
+/// The home-screen widget's bridge. Tests get [NoHomeWidgetBridge].
+final homeWidgetBridgeProvider = Provider<HomeWidgetBridge>(
+  (ref) => const HomeWidgetBridge(),
+);
+
 /// This phone's registration for server push. The real one only on the
 /// Firebase backend: `BACKEND=local` has no server to send from, and tests
 /// get the do-nothing default.
@@ -782,6 +797,44 @@ final healthServiceProvider = Provider<HealthService>(
 /// makes Carbsai's numbers visible on a watch, since nothing reaches a wrist
 /// except through that store. See [HealthSync].
 final healthSyncProvider = Provider<HealthSync>(HealthSync.new);
+
+/// "Glucose after meals": whether the meal sheet reads glucose from the
+/// health store. Off until someone turns it on and grants the read.
+class GlucoseReadingController extends Notifier<bool> {
+  @override
+  bool build() =>
+      ref.watch(jsonStoreProvider).readString(StoreKeys.readGlucose) == 'on';
+
+  /// Asks for the read when turning on; returns what the switch settled on.
+  Future<bool> set({required bool enabled}) async {
+    if (enabled && !await ref.read(healthServiceProvider).requestGlucose()) {
+      return false;
+    }
+    state = enabled;
+    await ref
+        .read(jsonStoreProvider)
+        .writeString(StoreKeys.readGlucose, enabled ? 'on' : 'off');
+    return enabled;
+  }
+}
+
+final glucoseReadingProvider = NotifierProvider<GlucoseReadingController, bool>(
+  GlucoseReadingController.new,
+);
+
+/// The readings around a meal eaten at the given time, read when asked for
+/// and never stored — see `GlucoseAroundMeal`.
+final mealGlucoseProvider = FutureProvider.autoDispose
+    .family<GlucoseAroundMeal, DateTime>((ref, eatenAt) async {
+      if (!ref.watch(glucoseReadingProvider)) return const GlucoseAroundMeal();
+      final readings = await ref
+          .read(healthServiceProvider)
+          .glucoseBetween(
+            eatenAt.subtract(GlucoseAroundMeal.lead),
+            eatenAt.add(GlucoseAroundMeal.after),
+          );
+      return GlucoseAroundMeal.of(readings, eatenAt);
+    });
 
 /// The meal-reminder times the person set, and the slots they switched off.
 ///
@@ -909,6 +962,48 @@ class NotificationVoiceController extends Notifier<NotificationVoice> {
     ref.read(mealRemindersProvider).refresh();
   }
 }
+
+/// Ramadan mode: suhoor and iftar instead of the day's meals, and no water
+/// while fasting. Off until switched on; switched off again by hand at Eid,
+/// because a Hijri month that ends on a sighting is not something a phone
+/// should decide.
+class RamadanModeController extends Notifier<bool> {
+  @override
+  bool build() =>
+      ref.watch(jsonStoreProvider).readString(StoreKeys.ramadanMode) == 'on';
+
+  void set({required bool enabled}) {
+    state = enabled;
+    ref
+        .read(jsonStoreProvider)
+        .writeString(StoreKeys.ramadanMode, enabled ? 'on' : 'off');
+    ref.read(mealRemindersProvider).refresh();
+  }
+}
+
+final ramadanModeProvider = NotifierProvider<RamadanModeController, bool>(
+  RamadanModeController.new,
+);
+
+/// The language the app is shown in; see `AppLanguage`.
+class AppLanguageController extends Notifier<AppLanguage> {
+  @override
+  AppLanguage build() => AppLanguage.parse(
+    ref.watch(jsonStoreProvider).readString(StoreKeys.language),
+  );
+
+  void set(AppLanguage language) {
+    state = language;
+    ref.read(jsonStoreProvider).writeString(StoreKeys.language, language.name);
+    // Scheduled notifications hold their words; rewrite them in the new one.
+    ref.read(mealRemindersProvider).refresh();
+  }
+}
+
+final appLanguageProvider =
+    NotifierProvider<AppLanguageController, AppLanguage>(
+      AppLanguageController.new,
+    );
 
 final notificationVoiceProvider =
     NotifierProvider<NotificationVoiceController, NotificationVoice>(

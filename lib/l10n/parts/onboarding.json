@@ -1,0 +1,621 @@
+{
+  "onboardingSplashEating": {
+    "en": "Eating",
+    "ur": "کھانا",
+    "ar": "الصحي",
+    "description": "Splash headline, line 1, the word left of the pill (left edge). RTL readers read the pill first, then this word"
+  },
+  "onboardingSplashHealthy": {
+    "en": "healthy",
+    "ur": "صحت مند",
+    "ar": "الأكل",
+    "description": "Splash headline, the word inside the orange pill (right of line 1, read first in RTL)"
+  },
+  "onboardingSplashMadeEasy": {
+    "en": "made easy!",
+    "ur": "اب آسان!",
+    "ar": "أصبح سهلاً!",
+    "description": "Splash headline, line 2"
+  },
+  "onboardingPage1Title": {
+    "en": "Your Smart Nutrition Companion",
+    "ur": "آپ کا سمارٹ غذائی ساتھی",
+    "ar": "رفيقك الذكي للتغذية"
+  },
+  "onboardingPage1Body": {
+    "en": "Track your meals, monitor nutrients, and reach your health goals with AI-powered support.",
+    "ur": "اپنے کھانوں پر نظر رکھیں، غذائی اجزاء جانیں، اور AI کی مدد سے صحت کے اہداف حاصل کریں۔",
+    "ar": "تتبّع وجباتك وراقب العناصر الغذائية وحقّق أهدافك الصحية بدعم الذكاء الاصطناعي."
+  },
+  "onboardingPage2Title": {
+    "en": "Track Everything That Matters",
+    "ur": "ہر اہم چیز کا حساب رکھیں",
+    "ar": "تتبّع كل ما يهم"
+  },
+  "onboardingPage2Body": {
+    "en": "Log calories, macros, water and activity — \nall in one place.",
+    "ur": "کیلوریز، میکروز، پانی اور ورزش درج کریں —\nسب ایک ہی جگہ۔",
+    "ar": "سجّل السعرات والعناصر الغذائية والماء والنشاط —\nكل ذلك في مكان واحد."
+  },
+  "onboardingPage3Title": {
+    "en": "Your Health Journey \nStarts Here",
+    "ur": "آپ کا صحت کا سفر\nیہیں سے شروع",
+    "ar": "رحلتك الصحية\nتبدأ هنا"
+  },
+  "onboardingPage3Body": {
+    "en": "We help you choose healthier foods and enjoy tasty, nutritious meals for your well-being.",
+    "ur": "ہم صحت بخش کھانے چننے اور مزیدار، غذائیت بھرے کھانوں کا لطف لینے میں آپ کی مدد کرتے ہیں۔",
+    "ar": "نساعدك على اختيار أطعمة صحية والاستمتاع بوجبات لذيذة ومغذية لصحتك."
+  },
+  "onboardingNext": {
+    "en": "Next",
+    "ur": "اگلا",
+    "ar": "التالي",
+    "description": "Round button on the onboarding pages"
+  },
+  "onboardingGetStartedTwoLine": {
+    "en": "Get\nStarted",
+    "ur": "شروع\nکریں",
+    "ar": "ابدأ\nالآن",
+    "description": "Round 100pt button on the last onboarding page; two short lines"
+  },
+  "onboardingGetStarted": {
+    "en": "Get Started",
+    "ur": "شروع کریں",
+    "ar": "ابدأ الآن"
+  },
+  "onboardingDemoStep1Title": {
+    "en": "Snap your plate",
+    "ur": "اپنی پلیٹ کی تصویر لیں",
+    "ar": "صوّر طبقك"
+  },
+  "onboardingDemoStep1Body": {
+    "en": "Or describe it in words. Both work.",
+    "ur": "یا الفاظ میں بتائیں۔ دونوں طریقے چلتے ہیں۔",
+    "ar": "أو صِفه بالكلمات. كلاهما يعمل."
+  },
+  "onboardingDemoStep2Title": {
+    "en": "CarbsAI reads it",
+    "ur": "CarbsAI اسے پڑھتا ہے",
+    "ar": "CarbsAI يقرؤه",
+    "description": "CarbsAI is the brand; do not translate"
+  },
+  "onboardingDemoStep2Body": {
+    "en": "It finds each food and estimates the portion.",
+    "ur": "یہ ہر کھانا پہچان کر مقدار کا اندازہ لگاتا ہے۔",
+    "ar": "يتعرّف على كل طعام ويقدّر كميته."
+  },
+  "onboardingDemoStep3Title": {
+    "en": "Every item, with its numbers",
+    "ur": "ہر چیز، اپنے اعداد کے ساتھ",
+    "ar": "كل صنف بأرقامه"
+  },
+  "onboardingDemoStep3Body": {
+    "en": "Calories and macros, food by food.",
+    "ur": "ہر کھانے کی کیلوریز اور میکروز۔",
+    "ar": "السعرات والعناصر الغذائية لكل طعام."
+  },
+  "onboardingDemoStep4Title": {
+    "en": "Wrong? Fix it in one tap",
+    "ur": "غلط ہے؟ ایک ٹیپ میں درست کریں",
+    "ar": "خطأ؟ صحّحه بلمسة واحدة"
+  },
+  "onboardingDemoStep4Body": {
+    "en": "Correcting an estimate is always free.",
+    "ur": "اندازہ درست کرنا ہمیشہ مفت ہے۔",
+    "ar": "تصحيح التقدير مجاني دائماً."
+  },
+  "onboardingDemoExampleMeal": {
+    "en": "Example meal",
+    "ur": "نمونے کا کھانا",
+    "ar": "وجبة للتوضيح"
+  },
+  "onboardingDemoEstimatedTotal": {
+    "en": "Estimated total",
+    "ur": "اندازاً کل",
+    "ar": "المجموع التقديري"
+  },
+  "quizLetsGo": {
+    "en": "Let's go",
+    "ur": "چلیں شروع کریں",
+    "ar": "لننطلق",
+    "description": "Final button of the goal quiz"
+  },
+  "quizSoFar": {
+    "en": "so far ",
+    "ur": "اب تک ",
+    "ar": "حتى الآن ",
+    "description": "Running estimate pill, followed by a kcal figure; keep the trailing space"
+  },
+  "quizTitleMotivation": {
+    "en": "What brings you here?",
+    "ur": "آپ یہاں کیوں آئے ہیں؟",
+    "ar": "ما الذي أتى بك إلى هنا؟"
+  },
+  "quizTitleGender": {
+    "en": "Tell us about you",
+    "ur": "اپنے بارے میں بتائیں",
+    "ar": "أخبرنا عنك"
+  },
+  "quizTitleAge": {
+    "en": "How old are you?",
+    "ur": "آپ کی عمر کیا ہے؟",
+    "ar": "كم عمرك؟"
+  },
+  "quizTitleHeight": {
+    "en": "How tall are you?",
+    "ur": "آپ کا قد کتنا ہے؟",
+    "ar": "كم طولك؟"
+  },
+  "quizTitleWeight": {
+    "en": "What do you weigh?",
+    "ur": "آپ کا وزن کتنا ہے؟",
+    "ar": "كم وزنك؟"
+  },
+  "quizTitleActivity": {
+    "en": "How active are you?",
+    "ur": "آپ کتنے متحرک ہیں؟",
+    "ar": "ما مدى نشاطك؟"
+  },
+  "quizTitleGoal": {
+    "en": "What is your goal?",
+    "ur": "آپ کا ہدف کیا ہے؟",
+    "ar": "ما هدفك؟"
+  },
+  "quizTitleGoalWeight": {
+    "en": "Where are you heading?",
+    "ur": "آپ کہاں تک پہنچنا چاہتے ہیں؟",
+    "ar": "إلى أين تتجه؟"
+  },
+  "quizTitleDiet": {
+    "en": "How do you eat?",
+    "ur": "آپ کیسا کھاتے ہیں؟",
+    "ar": "كيف تأكل؟"
+  },
+  "quizTitleMeals": {
+    "en": "How many meals a day?",
+    "ur": "دن میں کتنے کھانے؟",
+    "ar": "كم وجبة في اليوم؟"
+  },
+  "quizTitleObstacle": {
+    "en": "What trips you up?",
+    "ur": "آپ کو کیا مشکل لگتا ہے؟",
+    "ar": "ما الذي يعيقك؟"
+  },
+  "quizTitleReminders": {
+    "en": "Want a nudge?",
+    "ur": "یاد دہانی چاہیے؟",
+    "ar": "هل تريد تذكيراً؟"
+  },
+  "quizTitleBuilding": {
+    "en": "Building your plan",
+    "ur": "آپ کا پلان تیار ہو رہا ہے",
+    "ar": "نُعدّ خطتك"
+  },
+  "quizTitlePlan": {
+    "en": "Your daily plan",
+    "ur": "آپ کا روزانہ پلان",
+    "ar": "خطتك اليومية"
+  },
+  "quizSubtitleMotivation": {
+    "en": "So the plan we build answers the thing you actually came for.",
+    "ur": "تاکہ ہمارا پلان وہی دے جس کے لیے آپ واقعی آئے ہیں۔",
+    "ar": "لتلبّي الخطة ما جئت من أجله فعلاً."
+  },
+  "quizSubtitleGender": {
+    "en": "Your body uses energy differently, so this changes the number.",
+    "ur": "ہر جسم توانائی الگ طرح خرچ کرتا ہے، اس لیے اس سے عدد بدلتا ہے۔",
+    "ar": "يستهلك جسمك الطاقة بطريقته، لذا يغيّر هذا الرقم."
+  },
+  "quizSubtitleAge": {
+    "en": "Energy needs fall gradually with age.",
+    "ur": "عمر کے ساتھ توانائی کی ضرورت آہستہ آہستہ کم ہوتی ہے۔",
+    "ar": "تنخفض حاجتك إلى الطاقة تدريجياً مع العمر."
+  },
+  "quizSubtitleHeight": {
+    "en": "Used only to work out your daily energy.",
+    "ur": "صرف آپ کی روزانہ توانائی کا حساب لگانے کے لیے۔",
+    "ar": "يُستخدم فقط لحساب طاقتك اليومية."
+  },
+  "quizSubtitleWeight": {
+    "en": "You can change this any time in your profile.",
+    "ur": "آپ اسے کبھی بھی اپنی پروفائل میں بدل سکتے ہیں۔",
+    "ar": "يمكنك تغيير هذا في أي وقت من ملفك الشخصي."
+  },
+  "quizSubtitleActivity": {
+    "en": "Be honest rather than optimistic — this sets your whole target.",
+    "ur": "پُرامید نہیں، سچا جواب دیں — اسی سے آپ کا پورا ہدف طے ہوتا ہے۔",
+    "ar": "كن صادقاً لا متفائلاً — فهذا يحدد هدفك كله."
+  },
+  "quizSubtitleGoalMinor": {
+    "en": "Under 18, your target is what your body needs to grow. We help you see what you eat, not cut it.",
+    "ur": "18 سال سے کم عمر میں ہدف وہی ہے جو بڑھتے جسم کو چاہیے۔ ہم کھانا دکھاتے ہیں، کم نہیں کرواتے۔",
+    "ar": "دون 18 عاماً، هدفك هو ما يحتاجه جسمك لينمو. نساعدك على رؤية ما تأكل، لا تقليله."
+  },
+  "quizSubtitleGoal": {
+    "en": "This decides whether your target sits above or below what you burn.",
+    "ur": "اس سے طے ہوتا ہے کہ ہدف آپ کے خرچ سے زیادہ ہو یا کم۔",
+    "ar": "يحدد هذا إن كان هدفك أعلى أو أقل مما تحرقه."
+  },
+  "quizSubtitleGoalWeight": {
+    "en": "A steady pace is easier to keep than a fast one.",
+    "ur": "تیز رفتار کے مقابلے میں مستقل رفتار نبھانا آسان ہے۔",
+    "ar": "الوتيرة الثابتة أسهل في الالتزام من السريعة."
+  },
+  "quizSubtitleDiet": {
+    "en": "We will lead with a plan that suits how you eat.",
+    "ur": "ہم وہ پلان پہلے دکھائیں گے جو آپ کے کھانے کے انداز سے میل کھائے۔",
+    "ar": "سنبدأ بخطة تناسب طريقة أكلك."
+  },
+  "quizSubtitleMeals": {
+    "en": "Used to space out reminders, not to police anything.",
+    "ur": "صرف یاد دہانیوں کا وقفہ طے کرنے کے لیے، روک ٹوک کے لیے نہیں۔",
+    "ar": "لتوزيع التذكيرات فقط، لا لمراقبتك."
+  },
+  "quizSubtitleObstacle": {
+    "en": "Everyone has one. Yours decides the tip we leave you with.",
+    "ur": "ہر کسی کی کوئی مشکل ہوتی ہے۔ آپ کی مشکل سے ہمارا مشورہ طے ہوگا۔",
+    "ar": "لكل شخص عقبة. وعقبتك تحدد النصيحة التي نقدّمها لك."
+  },
+  "quizSubtitleReminders": {
+    "en": "A quiet reminder around mealtimes. Off is fine.",
+    "ur": "کھانے کے اوقات کے قریب ایک ہلکی سی یاد دہانی۔ بند رکھنا بھی ٹھیک ہے۔",
+    "ar": "تذكير هادئ قرب مواعيد الوجبات. لا بأس بإيقافه."
+  },
+  "quizSubtitleBuilding": {
+    "en": "Working out what you burn, and what to eat.",
+    "ur": "حساب لگا رہے ہیں کہ آپ کتنا خرچ کرتے ہیں اور کیا کھائیں۔",
+    "ar": "نحسب ما تحرقه وما ينبغي أن تأكله."
+  },
+  "quizSubtitlePlan": {
+    "en": "From your height, weight, age and how much you move.",
+    "ur": "آپ کے قد، وزن، عمر اور حرکت کی بنیاد پر۔",
+    "ar": "بناءً على طولك ووزنك وعمرك ومقدار حركتك."
+  },
+  "quizGenderFemale": {
+    "en": "Female",
+    "ur": "خاتون",
+    "ar": "أنثى"
+  },
+  "quizGenderMale": {
+    "en": "Male",
+    "ur": "مرد",
+    "ar": "ذكر"
+  },
+  "quizGenderUnspecified": {
+    "en": "Prefer not to say",
+    "ur": "بتانا نہیں چاہتے",
+    "ar": "أفضّل عدم الإفصاح"
+  },
+  "quizGenderAverage": {
+    "en": "We use an average",
+    "ur": "ہم اوسط استعمال کرتے ہیں",
+    "ar": "نستخدم متوسطاً"
+  },
+  "quizUnitYears": {
+    "en": "years",
+    "ur": "سال",
+    "ar": "سنة",
+    "description": "Caption under the age slider's number"
+  },
+  "quizUnitPerDay": {
+    "en": "a day",
+    "ur": "روزانہ",
+    "ar": "يومياً",
+    "description": "Caption under the meals-a-day slider's number"
+  },
+  "quizUnitGoalKg": {
+    "en": "kg goal",
+    "ur": "kg ہدف",
+    "ar": "kg هدف",
+    "description": "Caption under the goal-weight number; kg stays as the unit"
+  },
+  "quizUnitsToImperial": {
+    "en": "Use feet & pounds",
+    "ur": "فٹ اور پاؤنڈ استعمال کریں",
+    "ar": "استخدم القدم والرطل"
+  },
+  "quizUnitsToMetric": {
+    "en": "Use cm & kg",
+    "ur": "سینٹی میٹر اور کلوگرام استعمال کریں",
+    "ar": "استخدم السنتيمتر والكيلوغرام"
+  },
+  "quizGoalLose": {
+    "en": "Lose weight",
+    "ur": "وزن کم کریں",
+    "ar": "خسارة الوزن"
+  },
+  "quizGoalMaintain": {
+    "en": "Maintain weight",
+    "ur": "وزن برقرار رکھیں",
+    "ar": "الحفاظ على الوزن"
+  },
+  "quizGoalGain": {
+    "en": "Gain weight",
+    "ur": "وزن بڑھائیں",
+    "ar": "زيادة الوزن"
+  },
+  "quizMotivationLose": {
+    "en": "Lose weight",
+    "ur": "وزن کم کریں",
+    "ar": "خسارة الوزن"
+  },
+  "quizMotivationLoseDetail": {
+    "en": "Take it off and keep it off",
+    "ur": "کم کریں اور کم ہی رکھیں",
+    "ar": "تخلّص منه وحافظ على ذلك"
+  },
+  "quizMotivationMuscle": {
+    "en": "Build muscle",
+    "ur": "پٹھے بنائیں",
+    "ar": "بناء العضلات"
+  },
+  "quizMotivationMuscleDetail": {
+    "en": "Eat enough to train hard",
+    "ur": "سخت ورزش کے لیے پورا کھائیں",
+    "ar": "كُل ما يكفي لتتمرّن بقوة"
+  },
+  "quizMotivationHealthier": {
+    "en": "Eat healthier",
+    "ur": "صحت مند کھائیں",
+    "ar": "أكل صحي أكثر"
+  },
+  "quizMotivationHealthierDetail": {
+    "en": "Better food, not less of it",
+    "ur": "بہتر کھانا، کم نہیں",
+    "ar": "طعام أفضل، لا أقل"
+  },
+  "quizMotivationUnderstand": {
+    "en": "Understand my food",
+    "ur": "اپنا کھانا سمجھیں",
+    "ar": "فهم طعامي"
+  },
+  "quizMotivationUnderstandDetail": {
+    "en": "See what is actually on the plate",
+    "ur": "دیکھیں پلیٹ میں اصل میں کیا ہے",
+    "ar": "اعرف ما في طبقك فعلاً"
+  },
+  "quizActivitySedentary": {
+    "en": "Not very active",
+    "ur": "زیادہ متحرک نہیں",
+    "ar": "قليل النشاط"
+  },
+  "quizActivitySedentaryDetail": {
+    "en": "Desk job, little or no exercise",
+    "ur": "دفتری کام، ورزش کم یا بالکل نہیں",
+    "ar": "عمل مكتبي، تمارين قليلة أو معدومة"
+  },
+  "quizActivityLight": {
+    "en": "Lightly active",
+    "ur": "تھوڑا متحرک",
+    "ar": "نشاط خفيف"
+  },
+  "quizActivityLightDetail": {
+    "en": "Exercise 1-3 days a week",
+    "ur": "ہفتے میں 1 سے 3 دن ورزش",
+    "ar": "تمارين من 1 إلى 3 أيام أسبوعياً"
+  },
+  "quizActivityModerate": {
+    "en": "Moderately active",
+    "ur": "درمیانہ متحرک",
+    "ar": "نشاط متوسط"
+  },
+  "quizActivityModerateDetail": {
+    "en": "Exercise 3-5 days a week",
+    "ur": "ہفتے میں 3 سے 5 دن ورزش",
+    "ar": "تمارين من 3 إلى 5 أيام أسبوعياً"
+  },
+  "quizActivityVery": {
+    "en": "Very active",
+    "ur": "بہت متحرک",
+    "ar": "نشاط عالٍ"
+  },
+  "quizActivityVeryDetail": {
+    "en": "Exercise 6-7 days a week",
+    "ur": "ہفتے میں 6 سے 7 دن ورزش",
+    "ar": "تمارين من 6 إلى 7 أيام أسبوعياً"
+  },
+  "quizActivityAthlete": {
+    "en": "Extremely active",
+    "ur": "انتہائی متحرک",
+    "ar": "نشاط عالٍ جداً"
+  },
+  "quizActivityAthleteDetail": {
+    "en": "Hard daily exercise, or a physical job",
+    "ur": "روزانہ سخت ورزش، یا جسمانی مشقت والا کام",
+    "ar": "تمارين شاقة يومياً أو عمل بدني"
+  },
+  "quizDietAnything": {
+    "en": "No restrictions",
+    "ur": "کوئی پابندی نہیں",
+    "ar": "بلا قيود"
+  },
+  "quizDietVegetarian": {
+    "en": "Vegetarian",
+    "ur": "سبزی خور",
+    "ar": "نباتي"
+  },
+  "quizDietVegan": {
+    "en": "Vegan",
+    "ur": "ویگن",
+    "ar": "نباتي صِرف"
+  },
+  "quizDietKeto": {
+    "en": "Keto",
+    "ur": "کیٹو",
+    "ar": "كيتو"
+  },
+  "quizDietLowCarb": {
+    "en": "Low carb",
+    "ur": "کم کاربز",
+    "ar": "منخفض الكربوهيدرات"
+  },
+  "quizDietMediterranean": {
+    "en": "Mediterranean",
+    "ur": "بحیرہ روم طرز",
+    "ar": "متوسطي"
+  },
+  "quizObstacleSnacking": {
+    "en": "Snacking between meals",
+    "ur": "کھانوں کے درمیان اسنیکس",
+    "ar": "الأكل بين الوجبات"
+  },
+  "quizObstaclePortions": {
+    "en": "Judging portion sizes",
+    "ur": "مقدار کا اندازہ لگانا",
+    "ar": "تقدير حجم الحصص"
+  },
+  "quizObstacleEatingOut": {
+    "en": "Eating out and takeaways",
+    "ur": "باہر کھانا اور ٹیک اوے",
+    "ar": "الأكل خارج المنزل والطلبات"
+  },
+  "quizObstacleConsistency": {
+    "en": "Staying consistent",
+    "ur": "باقاعدگی برقرار رکھنا",
+    "ar": "الاستمرارية"
+  },
+  "quizRemindYes": {
+    "en": "Yes, remind me",
+    "ur": "ہاں، یاد دلائیں",
+    "ar": "نعم، ذكّرني"
+  },
+  "quizRemindYesDetail": {
+    "en": "Around your mealtimes",
+    "ur": "آپ کے کھانے کے اوقات کے قریب",
+    "ar": "قرب مواعيد وجباتك"
+  },
+  "quizRemindNo": {
+    "en": "No thanks",
+    "ur": "نہیں، شکریہ",
+    "ar": "لا، شكراً"
+  },
+  "quizRemindNoDetail": {
+    "en": "You can turn this on later",
+    "ur": "آپ اسے بعد میں آن کر سکتے ہیں",
+    "ar": "يمكنك تفعيله لاحقاً"
+  },
+  "quizGoalFloor": {
+    "en": "We won't set a goal below {floor} kg — that's the bottom of the healthy range for your height.",
+    "ur": "ہم {floor} kg سے کم ہدف نہیں رکھیں گے — آپ کے قد کے لیے یہ صحت مند حد کا نچلا سرا ہے۔",
+    "ar": "لن نضع هدفاً أقل من {floor} kg — فهذا أدنى النطاق الصحي لطولك.",
+    "placeholders": {
+      "floor": {
+        "type": "String"
+      }
+    }
+  },
+  "quizRecommended": {
+    "en": "Recommended",
+    "ur": "تجویز کردہ",
+    "ar": "موصى به"
+  },
+  "quizPerWeek": {
+    "en": "per week",
+    "ur": "فی ہفتہ",
+    "ar": "أسبوعياً"
+  },
+  "quizStageReading": {
+    "en": "Reading your answers",
+    "ur": "آپ کے جوابات پڑھ رہے ہیں",
+    "ar": "نقرأ إجاباتك"
+  },
+  "quizStageBurn": {
+    "en": "Working out your burn",
+    "ur": "آپ کا خرچ معلوم کر رہے ہیں",
+    "ar": "نحسب ما تحرقه"
+  },
+  "quizStageTarget": {
+    "en": "Setting your target",
+    "ur": "آپ کا ہدف طے کر رہے ہیں",
+    "ar": "نحدد هدفك"
+  },
+  "quizStageMacros": {
+    "en": "Splitting the macros",
+    "ur": "میکروز تقسیم کر رہے ہیں",
+    "ar": "نوزّع العناصر الغذائية"
+  },
+  "quizStageAtRest": {
+    "en": "Burn at rest",
+    "ur": "آرام میں خرچ",
+    "ar": "الحرق أثناء الراحة"
+  },
+  "quizStageWithMovement": {
+    "en": "With how you move",
+    "ur": "آپ کی حرکت کے ساتھ",
+    "ar": "مع مقدار حركتك"
+  },
+  "quizStageDailyTarget": {
+    "en": "Your daily target",
+    "ur": "آپ کا روزانہ ہدف",
+    "ar": "هدفك اليومي"
+  },
+  "quizStageMacroSplit": {
+    "en": "Protein · carbs · fat",
+    "ur": "پروٹین · کاربز · چکنائی",
+    "ar": "البروتين · الكربوهيدرات · الدهون"
+  },
+  "quizTipSnacking": {
+    "en": "Log the snack before you eat it — that is the one that gets forgotten.",
+    "ur": "اسنیک کھانے سے پہلے درج کریں — یہی سب سے زیادہ بھولا جاتا ہے۔",
+    "ar": "سجّل الوجبة الخفيفة قبل أن تأكلها — فهي التي تُنسى عادةً."
+  },
+  "quizTipPortions": {
+    "en": "Use the portion buttons on a scan. An estimate you correct beats one you accept.",
+    "ur": "اسکین پر مقدار کے بٹن استعمال کریں۔ درست کیا ہوا اندازہ بغیر دیکھے مانے گئے اندازے سے بہتر ہے۔",
+    "ar": "استخدم أزرار الحصص في المسح. التقدير الذي تصحّحه أفضل من الذي تقبله كما هو."
+  },
+  "quizTipEatingOut": {
+    "en": "No photo? Describe the meal instead — same result, no camera.",
+    "ur": "تصویر نہیں؟ کھانا الفاظ میں بتائیں — نتیجہ وہی، کیمرے کے بغیر۔",
+    "ar": "لا صورة؟ صِف الوجبة بدلاً منها — النتيجة نفسها دون كاميرا."
+  },
+  "quizTipConsistency": {
+    "en": "Two meals logged keeps your streak. Missing one does not end it.",
+    "ur": "دو کھانے درج کرنے سے تسلسل قائم رہتا ہے۔ ایک چھوٹ جائے تو ختم نہیں ہوتا۔",
+    "ar": "تسجيل وجبتين يحافظ على سلسلتك، وتفويت واحدة لا ينهيها."
+  },
+  "quizTipDefault": {
+    "en": "Scan a meal to get started.",
+    "ur": "شروع کرنے کے لیے کوئی کھانا اسکین کریں۔",
+    "ar": "امسح وجبة لتبدأ."
+  },
+  "quizCaloriesADay": {
+    "en": "calories a day",
+    "ur": "کیلوریز روزانہ",
+    "ar": "سعرة حرارية يومياً"
+  },
+  "quizMacroProtein": {
+    "en": "Protein",
+    "ur": "پروٹین",
+    "ar": "البروتين"
+  },
+  "quizMacroCarbs": {
+    "en": "Carbs",
+    "ur": "کاربز",
+    "ar": "الكربوهيدرات"
+  },
+  "quizMacroFat": {
+    "en": "Fat",
+    "ur": "چکنائی",
+    "ar": "الدهون"
+  },
+  "quizOnTrack": {
+    "en": "On track for {weight} kg by {date}.",
+    "ur": "{date} تک {weight} kg کی راہ پر۔",
+    "ar": "في الطريق إلى {weight} kg بحلول {date}.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "quizDisclaimer": {
+    "en": "An estimate, not medical advice.",
+    "ur": "یہ ایک اندازہ ہے، طبی مشورہ نہیں۔",
+    "ar": "هذا تقدير وليس استشارة طبية."
+  }
+}

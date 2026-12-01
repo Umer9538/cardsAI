@@ -7,6 +7,7 @@ import '../../../core/design/design_canvas.dart';
 import '../../../core/route_observer.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
 
 /// The live barcode reader, shown inside the scanning screen's viewfinder when
 /// AI Barcode is the selected mode.
@@ -149,11 +150,9 @@ class _ScannerError extends StatelessWidget {
   Widget build(BuildContext context) {
     final message = switch (error.errorCode) {
       MobileScannerErrorCode.permissionDenied =>
-        'Carbs AI needs camera access to read a barcode. You can turn it on in '
-            'Settings.',
-      MobileScannerErrorCode.unsupported =>
-        'This device cannot scan barcodes.',
-      _ => 'The scanner could not start. Try a photo instead.',
+        context.l10n.barcodeCameraDenied,
+      MobileScannerErrorCode.unsupported => context.l10n.barcodeUnsupported,
+      _ => context.l10n.barcodeScannerFailed,
     };
 
     return ColoredBox(

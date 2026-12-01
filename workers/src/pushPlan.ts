@@ -125,33 +125,114 @@ export function parseVoice(value: unknown): Voice {
   return value === "deadpan" || value === "minimal" ? value : "gentle";
 }
 
+/**
+ * The language the app is set to on that phone (`NotificationLanguage` in
+ * Dart), carried on the device record. Anything else is English.
+ */
+export type Lang = "en" | "ur" | "ar";
+
+export function parseLang(value: unknown): Lang {
+  return value === "ur" || value === "ar" ? value : "en";
+}
+
 /** The weekly report, or null for a week that had no full days. */
-export function weeklyMessage(fullDays: number, voice: Voice = "gentle"): PushMessage | null {
+export function weeklyMessage(
+  fullDays: number,
+  voice: Voice = "gentle",
+  lang: Lang = "en",
+): PushMessage | null {
   if (fullDays <= 0) return null;
   const all = fullDays >= 7;
-  const body = {
-    gentle: all
-      ? "Every day this week had a full picture. That is a week you can read."
-      : `${fullDays} of 7 days this week had a full picture.`,
-    deadpan: all
-      ? "Seven full days. The avocado is trying to act casual about it."
-      : `${fullDays} of 7 days had a full picture. The avocado is quietly impressed.`,
-    minimal: all ? "A full week." : `${fullDays} of 7 full days this week.`,
-  }[voice];
-  return { title: "Your week", body, channel: "progress" };
+  const n = fullDays;
+  const text: Record<Lang, { title: string; body: Record<Voice, string> }> = {
+    en: {
+      title: "Your week",
+      body: {
+        gentle: all
+          ? "Every day this week had a full picture. That is a week you can read."
+          : `${n} of 7 days this week had a full picture.`,
+        deadpan: all
+          ? "Seven full days. The avocado is trying to act casual about it."
+          : `${n} of 7 days had a full picture. The avocado is quietly impressed.`,
+        minimal: all ? "A full week." : `${n} of 7 full days this week.`,
+      },
+    },
+    ur: {
+      title: "آپ کا ہفتہ",
+      body: {
+        gentle: all
+          ? "اس ہفتے ہر دن کی پوری تصویر بنی۔ یہ ایک ایسا ہفتہ ہے جسے پڑھا جا سکتا ہے۔"
+          : `اس ہفتے 7 میں سے ${n} دنوں کی پوری تصویر بنی۔`,
+        deadpan: all
+          ? "سات پورے دن۔ ایوکاڈو بے پروا ظاہر کرنے کی کوشش کر رہا ہے۔"
+          : `7 میں سے ${n} دن پورے۔ ایوکاڈو چپکے سے متاثر ہے۔`,
+        minimal: all ? "پورا ہفتہ۔" : `اس ہفتے 7 میں سے ${n} پورے دن۔`,
+      },
+    },
+    ar: {
+      title: "أسبوعك",
+      body: {
+        gentle: all
+          ? "كل يوم هذا الأسبوع اكتملت صورته. أسبوع يمكنك قراءته."
+          : `${n} من 7 أيام هذا الأسبوع اكتملت صورتها.`,
+        deadpan: all
+          ? "سبعة أيام كاملة. الأفوكادو يحاول أن يبدو غير مكترث."
+          : `${n} من 7 أيام كاملة. الأفوكادو معجب بصمت.`,
+        minimal: all ? "أسبوع كامل." : `${n} من 7 أيام كاملة هذا الأسبوع.`,
+      },
+    },
+  };
+  return { title: text[lang].title, body: text[lang].body[voice], channel: "progress" };
 }
 
 /** The win-back message for [stage] days away. */
-export function winbackMessage(stage: number, voice: Voice = "gentle"): PushMessage {
+export function winbackMessage(
+  stage: number,
+  voice: Voice = "gentle",
+  lang: Lang = "en",
+): PushMessage {
   const first = stage <= 3;
-  const body = {
-    gentle: first
-      ? "It is where you left it. One photo of your next meal picks it back up."
-      : "Whenever you are ready, a photo of one meal is all it takes to start again.",
-    deadpan: first
-      ? "Your diary is right where you left it. One photo, no questions asked."
-      : "The avocado kept your seat warm. One photo, whenever.",
-    minimal: first ? "Your diary is where you left it." : "One photo starts it again.",
-  }[voice];
-  return { title: "Your diary", body, channel: "meal_reminders" };
+  const text: Record<Lang, { title: string; body: Record<Voice, string> }> = {
+    en: {
+      title: "Your diary",
+      body: {
+        gentle: first
+          ? "It is where you left it. One photo of your next meal picks it back up."
+          : "Whenever you are ready, a photo of one meal is all it takes to start again.",
+        deadpan: first
+          ? "Your diary is right where you left it. One photo, no questions asked."
+          : "The avocado kept your seat warm. One photo, whenever.",
+        minimal: first ? "Your diary is where you left it." : "One photo starts it again.",
+      },
+    },
+    ur: {
+      title: "آپ کی ڈائری",
+      body: {
+        gentle: first
+          ? "وہیں ہے جہاں آپ نے چھوڑی تھی۔ اگلے کھانے کی ایک تصویر سے پھر شروع۔"
+          : "جب بھی آپ تیار ہوں، ایک کھانے کی تصویر سے دوبارہ شروع ہو جاتا ہے۔",
+        deadpan: first
+          ? "آپ کی ڈائری وہیں ہے جہاں چھوڑی تھی۔ ایک تصویر، کوئی سوال نہیں۔"
+          : "ایوکاڈو نے آپ کی جگہ سنبھال رکھی ہے۔ ایک تصویر، جب بھی۔",
+        minimal: first ? "آپ کی ڈائری وہیں ہے۔" : "ایک تصویر سے پھر شروع۔",
+      },
+    },
+    ar: {
+      title: "يومياتك",
+      body: {
+        gentle: first
+          ? "إنها حيث تركتها. صورة واحدة لوجبتك القادمة تعيدك إليها."
+          : "متى كنت مستعدًا، تكفي صورة وجبة واحدة لتبدأ من جديد.",
+        deadpan: first
+          ? "يومياتك حيث تركتها تمامًا. صورة واحدة، بلا أسئلة."
+          : "الأفوكادو أبقى مقعدك دافئًا. صورة واحدة، متى شئت.",
+        minimal: first ? "يومياتك حيث تركتها." : "صورة واحدة تعيدك.",
+      },
+    },
+  };
+  return {
+    title: text[lang].title,
+    body: text[lang].body[voice],
+    channel: "meal_reminders",
+  };
 }

@@ -1,0 +1,10 @@
+# Generated from lib/l10n/app_{en,ur,ar}.arb, which tool/merge_l10n.py writes
+# from the per-feature files in lib/l10n/parts/. Edit the parts, then run
+#   python3 tool/merge_l10n.py && flutter gen-l10n
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+output-dir: lib/l10n/gen
+nullable-getter: false
+untranslated-messages-file: build/untranslated.json

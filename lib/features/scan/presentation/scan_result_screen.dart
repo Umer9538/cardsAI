@@ -12,9 +12,11 @@ import '../../../core/design/design_canvas.dart';
 import '../../../core/design/design_spread.dart';
 import '../../../core/widgets/favourite_button.dart';
 import '../../../core/models/models.dart';
+import '../../../core/nutrition/cooking_fat.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
 import '../../auth/presentation/widgets/auth_widgets.dart';
 import 'scan_controller.dart';
 import 'widgets/item_edit_sheet.dart';
@@ -88,6 +90,10 @@ class ScanResultScreen extends ConsumerWidget {
   /// the geometry does not move when the model happens to ask a question.
   static const double _noteHeight = 38;
 
+  /// The "+ Oil or ghee" row under the list — see [CookingFat]. Reserved
+  /// whether or not it shows, like the note, so the geometry is one shape.
+  static const double _fatRowHeight = 48;
+
   /// Room the content must leave beneath itself.
   ///
   /// "Add to My Diet" is pinned to the *viewport*, not to this canvas, so it
@@ -100,33 +106,37 @@ class ScanResultScreen extends ConsumerWidget {
   static double _contentHeight(int itemCount) {
     final listBottom =
         _gridTop + _gridHeight + itemCount * (_gap + _itemHeight);
-    final bottom = listBottom + _noteHeight + _ctaClearance;
+    final bottom = listBottom + _fatRowHeight + _noteHeight + _ctaClearance;
     return bottom < DesignCanvas.designHeight
         ? DesignCanvas.designHeight
         : bottom;
   }
 
   /// Calories as an absolute figure; the three macros as a share of the day.
-  static List<MacroStat> _macros(Nutrition meal, Nutrition targets) {
+  static List<MacroStat> _macros(
+    AppLocalizations l10n,
+    Nutrition meal,
+    Nutrition targets,
+  ) {
     double share(double part, double whole) => whole <= 0 ? 0 : part / whole;
     return [
       MacroStat(
-        label: 'Calories',
+        label: l10n.scanResultCalories,
         colour: AppColors.lilac,
         value: NutritionFormat.calories(meal.calories),
       ),
       MacroStat(
-        label: 'Protein',
+        label: l10n.scanResultProtein,
         colour: AppColors.accentGreen,
         percent: share(meal.protein, targets.protein),
       ),
       MacroStat(
-        label: 'Carbs',
+        label: l10n.scanResultCarbs,
         colour: AppColors.planYellow,
         percent: share(meal.carbs, targets.carbs),
       ),
       MacroStat(
-        label: 'Fat',
+        label: l10n.scanResultFat,
         colour: AppColors.accentOrange,
         percent: share(meal.fat, targets.fat),
       ),
@@ -211,7 +221,12 @@ class ScanResultScreen extends ConsumerWidget {
         top: 73,
         width: 200,
         height: 36,
-        child: Text(_titleFor(scan?.input), style: AppTypography.topBarTitle()),
+        child: Text(
+          _titleFor(context.l10n, scan?.input),
+          style: AppTypography.topBarTitle(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
       Positioned(
         left: 368,
@@ -225,6 +240,7 @@ class ScanResultScreen extends ConsumerWidget {
     final body = <Widget>[
       // 2x2 macro grid: 184pt columns 20pt apart, 100pt rows 12 apart.
       for (final (i, macro) in _macros(
+        context.l10n,
         scan?.nutrition ?? Nutrition.zero,
         targets,
       ).indexed)
@@ -281,15 +297,39 @@ class ScanResultScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                _emptyTitleFor(scan?.input),
+                _emptyTitleFor(context.l10n, scan?.input),
                 style: AppTypography.cardTitle(),
               ),
               const SizedBox(height: 8),
               Text(
-                scan?.clarifyingQuestion ?? _emptyHintFor(scan?.input),
+                scan?.clarifyingQuestion ??
+                    _emptyHintFor(context.l10n, scan?.input),
                 style: AppTypography.socialLabel(color: AppColors.placeholder),
               ),
             ],
+          ),
+        ),
+
+      // The fat a photo cannot show: oil and ghee in the pan. Every photo
+      // tracker in a weighed-meal test came in 250-345 kcal under, mostly
+      // in fat, so this is the one correction worth a button of its own.
+      if (foods.isNotEmpty && CookingFat.offeredFor(scan?.input))
+        Positioned(
+          left: 20,
+          top:
+              _gridTop +
+              _gridHeight +
+              _gap +
+              foods.length * (_itemHeight + _gap) -
+              6,
+          width: 388,
+          height: 40,
+          child: _CookingFatRow(
+            spoons: CookingFat.spoonsIn(foods),
+            onAdd: result != null
+                ? null
+                : () =>
+                      ref.read(scanControllerProvider.notifier).addCookingFat(),
           ),
         ),
 
@@ -309,11 +349,12 @@ class ScanResultScreen extends ConsumerWidget {
               _gridHeight +
               _gap +
               foods.length * (_itemHeight + _gap) -
-              4,
+              4 +
+              _fatRowHeight,
           width: 388,
           height: 38,
           child: Text(
-            scan.clarifyingQuestion ?? _footnoteFor(scan.input),
+            scan.clarifyingQuestion ?? _footnoteFor(context.l10n, scan.input),
             style: AppTypography.meta(color: AppColors.placeholder),
           ),
         ),
@@ -325,7 +366,7 @@ class ScanResultScreen extends ConsumerWidget {
         // being sliced in half.
         PinnedCta(
           child: PrimaryButton(
-            label: 'Add to My Diet',
+            label: context.l10n.scanResultAddToDiet,
             busy: state.isLoading,
             onPressed: foods.isEmpty ? null : () => _add(ref),
           ),
@@ -385,7 +426,7 @@ class ScanResultScreen extends ConsumerWidget {
               _ErrorOverlay(
                 message: ref
                     .read(scanControllerProvider.notifier)
-                    .errorMessage!,
+                    .errorMessageIn(context.l10n)!,
                 outOfScans: ref
                     .read(scanControllerProvider.notifier)
                     .outOfScans,
@@ -483,20 +524,22 @@ class ScanResultScreen extends ConsumerWidget {
   /// describing a meal in words ended on a screen headed "Scan" that then said
   /// "No food found in that photo", about a photo that was never taken. That
   /// reads as the app having lost the thing you just typed.
-  static String _titleFor(ScanInput? input) => switch (input) {
-    ScanInput.text => 'Described',
-    ScanInput.barcode => 'Barcode',
-    ScanInput.search => 'Food',
-    // Photo and gallery both end in a picture of the plate.
-    _ => 'Scan',
-  };
+  static String _titleFor(AppLocalizations l10n, ScanInput? input) =>
+      switch (input) {
+        ScanInput.text => l10n.scanResultTitleDescribed,
+        ScanInput.barcode => l10n.scanResultTitleBarcode,
+        ScanInput.search => l10n.scanResultTitleFood,
+        // Photo and gallery both end in a picture of the plate.
+        _ => l10n.scanResultTitleScan,
+      };
 
-  static String _emptyTitleFor(ScanInput? input) => switch (input) {
-    ScanInput.text => 'No food found in that description',
-    ScanInput.barcode => 'Nothing found for that barcode',
-    ScanInput.search => 'No food found',
-    _ => 'No food found in that photo',
-  };
+  static String _emptyTitleFor(AppLocalizations l10n, ScanInput? input) =>
+      switch (input) {
+        ScanInput.text => l10n.scanResultEmptyDescription,
+        ScanInput.barcode => l10n.scanResultEmptyBarcode,
+        ScanInput.search => l10n.scanResultEmptySearch,
+        _ => l10n.scanResultEmptyPhoto,
+      };
 
   /// Only used when the model returned no clarifying question of its own —
   /// which the prompt asks for on an empty result precisely so this screen has
@@ -509,26 +552,20 @@ class ScanResultScreen extends ConsumerWidget {
   /// what they ate — so calling either an estimate is both wrong and the kind
   /// of wrong that makes the honest labels untrustworthy. `FoodSource`'s own
   /// doc comment says it "drives the AI estimate labelling"; nothing read it.
-  static String _footnoteFor(ScanInput? input) => switch (input) {
-    ScanInput.barcode =>
-      'From the product label — adjust the portion if you ate less.',
-    ScanInput.search =>
-      'From the USDA database — adjust the portion to what you ate.',
-    _ => 'AI estimate — adjust portions when you know better.',
-  };
+  static String _footnoteFor(AppLocalizations l10n, ScanInput? input) =>
+      switch (input) {
+        ScanInput.barcode => l10n.scanResultFootnoteBarcode,
+        ScanInput.search => l10n.scanResultFootnoteSearch,
+        _ => l10n.scanResultFootnoteEstimate,
+      };
 
-  static String _emptyHintFor(ScanInput? input) => switch (input) {
-    ScanInput.text =>
-      'Try naming each food and roughly how much, for example '
-          '"two eggs and a slice of toast".',
-    ScanInput.barcode =>
-      'That product is not in the database yet. Try describing it in '
-          'words, or search for it by name.',
-    ScanInput.search => 'Try a simpler name, like "chicken breast".',
-    _ =>
-      'Try again with the plate filling more of the frame, or '
-          'describe the meal in words.',
-  };
+  static String _emptyHintFor(AppLocalizations l10n, ScanInput? input) =>
+      switch (input) {
+        ScanInput.text => l10n.scanResultEmptyHintDescription,
+        ScanInput.barcode => l10n.scanResultEmptyHintBarcode,
+        ScanInput.search => l10n.scanResultEmptyHintSearch,
+        _ => l10n.scanResultEmptyHintPhoto,
+      };
 }
 
 /// The captured photo, or the artboard's stand-in before a real camera exists.
@@ -683,12 +720,20 @@ class _AnalysingOverlayState extends State<_AnalysingOverlay>
     with SingleTickerProviderStateMixin {
   /// The pipeline's own steps. The last has no successor: it holds until the
   /// result lands, however long that takes.
-  static const List<(String, Duration)> _stages = [
-    ('Preparing your photo', Duration(milliseconds: 1400)),
-    ('Finding the foods', Duration(milliseconds: 2600)),
-    ('Estimating portions', Duration(milliseconds: 3000)),
-    ('Working out the nutrition', Duration.zero),
+  static const List<Duration> _stages = [
+    Duration(milliseconds: 1400),
+    Duration(milliseconds: 2600),
+    Duration(milliseconds: 3000),
+    Duration.zero,
   ];
+
+  static String _stageLabel(AppLocalizations l10n, int stage) =>
+      switch (stage) {
+        0 => l10n.scanStagePreparing,
+        1 => l10n.scanStageFinding,
+        2 => l10n.scanStagePortions,
+        _ => l10n.scanStageNutrition,
+      };
 
   late final AnimationController _sweep = AnimationController(
     vsync: this,
@@ -705,7 +750,7 @@ class _AnalysingOverlayState extends State<_AnalysingOverlay>
   }
 
   void _advance() {
-    final wait = _stages[_stage].$2;
+    final wait = _stages[_stage];
     if (wait == Duration.zero) return;
     _timer = Timer(wait, () {
       if (!mounted) return;
@@ -756,7 +801,7 @@ class _AnalysingOverlayState extends State<_AnalysingOverlay>
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 320),
                 child: Text(
-                  _stages[_stage].$1,
+                  _stageLabel(context.l10n, _stage),
                   key: ValueKey(_stage),
                   style: AppTypography.cardHeading(),
                 ),
@@ -888,20 +933,24 @@ class _ErrorOverlay extends ConsumerWidget {
 
   Future<void> _watchAd(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final controller = ref.read(rewardControllerProvider.notifier);
     final granted = await controller.watchForScans();
 
     if (granted == null) {
       final problem = controller.errorMessage;
       if (problem != null) {
-        messenger.showSnackBar(appToast(problem, tone: ToastTone.error));
+        messenger.showSnackBar(
+          appToast(ContentText.of(problem, l10n.localeName), tone: ToastTone.error),
+        );
       }
       return;
     }
 
     messenger.showSnackBar(
       appToast(
-        granted == 1 ? '1 scan added.' : '$granted scans added.',
+        // Read before the await below; the messenger outlives this overlay.
+        l10n.scanResultScansAdded(granted),
         tone: ToastTone.success,
       ),
     );
@@ -953,7 +1002,7 @@ class _ErrorOverlay extends ConsumerWidget {
                     width: 280,
                     height: 50,
                     child: PrimaryButton(
-                      label: 'Go Premium',
+                      label: context.l10n.scanResultGoPremium,
                       onPressed: onUpgrade,
                     ),
                   ),
@@ -966,10 +1015,9 @@ class _ErrorOverlay extends ConsumerWidget {
                     child: GhostButton(
                       // Pluralised, because the grant is 1 now — "1 scans" is
                       // the kind of thing people screenshot.
-                      label: AdConfig.scansPerRewardedAd == 1
-                          ? 'Or watch an ad for 1 scan'
-                          : 'Or watch an ad for '
-                                '${AdConfig.scansPerRewardedAd} scans',
+                      label: context.l10n.scanResultWatchAd(
+                        AdConfig.scansPerRewardedAd,
+                      ),
                       onPressed: busy ? null : () => _watchAd(context, ref),
                     ),
                   ),
@@ -983,7 +1031,7 @@ class _ErrorOverlay extends ConsumerWidget {
                     behavior: HitTestBehavior.opaque,
                     child: Center(
                       child: Text(
-                        'Back',
+                        context.l10n.back,
                         style: AppTypography.body(color: AppColors.placeholder),
                       ),
                     ),
@@ -1156,7 +1204,7 @@ class _FoodItemCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    food.name,
+                    context.foodName(food),
                     style: AppTypography.body(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1262,7 +1310,7 @@ class _CheckThisChip extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           Text(
-            'Check this',
+            context.l10n.scanResultCheckThis,
             style: AppTypography.divider(color: AppColors.accentOrange),
           ),
         ],
@@ -1301,6 +1349,59 @@ class _PortionChip extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "+ Oil or ghee" — one tablespoon a tap, beside what has been added so far.
+class _CookingFatRow extends StatelessWidget {
+  const _CookingFatRow({required this.spoons, this.onAdd});
+
+  final int spoons;
+  final VoidCallback? onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final full = spoons >= CookingFat.maxSpoons;
+    return Row(
+      children: [
+        Semantics(
+          button: true,
+          label: context.l10n.scanResultAddOilSemantics,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: full ? null : onAdd,
+            child: Container(
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: full ? AppColors.placeholder : AppColors.primary,
+                ),
+              ),
+              child: Text(
+                context.l10n.scanResultAddOil,
+                style: AppTypography.meta(
+                  color: full ? AppColors.placeholder : AppColors.primary,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            spoons == 0
+                ? context.l10n.scanResultOilPrompt
+                : context.l10n.scanResultOilAdded(spoons),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.meta(color: AppColors.placeholder),
+          ),
+        ),
+      ],
     );
   }
 }

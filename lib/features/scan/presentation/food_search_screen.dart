@@ -12,6 +12,7 @@ import '../../../core/providers/providers.dart';
 import '../../../core/repositories/repositories.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
 import '../../auth/presentation/widgets/auth_widgets.dart';
 import '../../premium/presentation/widgets/premium_widgets.dart';
 import 'scan_controller.dart';
@@ -138,7 +139,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
       setState(() {
         _results = results;
         _error = results.isEmpty
-            ? 'Nothing found for “${value.trim()}”.'
+            ? context.l10n.searchNothingFound(value.trim())
             : null;
         _searching = false;
       });
@@ -146,7 +147,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
       if (!mounted) return;
       setState(() {
         _results = const [];
-        _error = e.message;
+        _error = context.content(e.message);
         _searching = false;
       });
     }
@@ -212,7 +213,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
   Widget build(BuildContext context) {
     final wide = DesignSpread.wanted(context);
     final head = <Widget>[
-      PremiumTopBar(title: 'Search Foods', onBack: widget.onBack),
+      PremiumTopBar(title: context.l10n.searchTitle, onBack: widget.onBack),
 
       Positioned(
         left: 20,
@@ -240,7 +241,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                     cursorColor: AppColors.primary,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration.collapsed(
-                      hintText: 'Search a food or brand',
+                      hintText: context.l10n.searchHint,
                       hintStyle: AppTypography.body(
                         color: AppColors.placeholder,
                       ),
@@ -272,15 +273,12 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
         height: 60,
         child: Text(
           _showingRecent && _recent.isNotEmpty
-              ? 'Foods you log often. Tap to add one again, or search '
-                    'for something else.'
+              ? context.l10n.searchRecentCaption
               // Named the wrong database. Search reads the USDA
               // FoodData Central mirror first and only falls through to
               // Open Food Facts when that has nothing — so the line
               // credited the last resort and explained the wrong gaps.
-              : 'Results come from USDA FoodData Central, the '
-                    'lab-analysed reference database. Packaged products '
-                    'are easier to find by barcode.',
+              : context.l10n.searchSourceCaption,
           style: AppTypography.meta(color: AppColors.textSecondary),
         ),
       ),
@@ -292,7 +290,12 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
           width: 388,
           height: 30,
           child: Text(
-            '${_picked.length} added · ${NutritionFormat.calories(Nutrition.sum(_picked.map((f) => f.nutrition)).calories)}',
+            context.l10n.searchAddedSummary(
+              _picked.length,
+              NutritionFormat.calories(
+                Nutrition.sum(_picked.map((f) => f.nutrition)).calories,
+              ),
+            ),
             style: AppTypography.label(color: AppColors.accentGreen),
           ),
         ),
@@ -320,9 +323,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
               if (widget.onDescribe != null) ...[
                 const SizedBox(height: 14),
                 Text(
-                  'These databases are strongest on packaged and '
-                  'Western foods. For a home-cooked dish, describe it '
-                  'instead — that goes to the AI, which knows it.',
+                  context.l10n.searchDescribeNote,
                   style: AppTypography.meta(color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 14),
@@ -404,7 +405,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
             PinnedCta(
               rightColumn: wide,
               child: PrimaryButton(
-                label: 'Add ${_picked.length} to My Diet',
+                label: context.l10n.searchAddToDiet(_picked.length),
                 onPressed: _done,
               ),
             ),
@@ -443,25 +444,16 @@ class _ResultRow extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(15, 8, 15, 8),
         child: Row(
           children: [
+            // Shrinks rather than overflows: Naskh's line box is taller than
+            // Space Grotesk's, and an Urdu or Arabic name put the two lines
+            // two pixels over this row on a Pixel 8.
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    food.name,
-                    style: AppTypography.body(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${food.portionDescription} · '
-                    '${NutritionFormat.calories(food.nutrition.calories)}',
-                    style: AppTypography.meta(color: AppColors.placeholder),
-                    maxLines: 1,
-                  ),
-                ],
+              child: LayoutBuilder(
+                builder: (context, box) => FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _lines(context, box.maxWidth),
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -475,6 +467,30 @@ class _ResultRow extends StatelessWidget {
       ),
     );
   }
+
+  Widget _lines(BuildContext context, double width) => SizedBox(
+    // The row's own width, so a long name still ellipsises at the icon.
+    width: width,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.foodName(food),
+          style: AppTypography.body(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          '${ContentText.portion(food, context.languageCode)} · '
+          '${NutritionFormat.calories(food.nutrition.calories)}',
+          style: AppTypography.meta(color: AppColors.placeholder),
+          maxLines: 1,
+        ),
+      ],
+    ),
+  );
 }
 
 /// The way out of a search that found nothing.
@@ -487,7 +503,7 @@ class _DescribeInstead extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Describe this meal instead',
+      label: context.l10n.searchDescribeInsteadSemantics,
       // Declared here, not only on the child: `excludeSemantics` drops the
       // child's own tap action, so without this the control announced itself
       // as a button that a screen reader then could not activate.
@@ -504,7 +520,7 @@ class _DescribeInstead extends StatelessWidget {
             borderRadius: BorderRadius.circular(26),
           ),
           child: Text(
-            'Describe it instead',
+            context.l10n.searchDescribeInstead,
             style: AppTypography.cardHeading(color: AppColors.white),
           ),
         ),
@@ -541,7 +557,10 @@ class _Suggestions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('Try one of these', style: AppTypography.cardHeading()),
+        Text(
+          context.l10n.searchSuggestionsHeading,
+          style: AppTypography.cardHeading(),
+        ),
         const SizedBox(height: 14),
         Wrap(
           spacing: 10,
@@ -550,7 +569,7 @@ class _Suggestions extends StatelessWidget {
             for (final term in terms)
               Semantics(
                 button: true,
-                label: 'Search $term',
+                label: context.l10n.searchTermSemantics(term),
                 // Declared here, not only on the child: `excludeSemantics` drops the
                 // child's own tap action, so without this the control announced itself
                 // as a button that a screen reader then could not activate.

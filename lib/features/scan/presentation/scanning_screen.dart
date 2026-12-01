@@ -16,6 +16,7 @@ import '../../../core/design/design_spread.dart';
 import '../../../core/repositories/repositories.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../l10n/l10n.dart';
 import '../../auth/presentation/widgets/auth_widgets.dart';
 import 'barcode_scanner_view.dart';
 import 'camera_session.dart';
@@ -30,8 +31,17 @@ enum ScanMode {
   gallery('AI Gallery', 'assets/images/app/ic_gallery.png');
 
   const ScanMode(this.label, this.icon);
+
+  /// The English name; [title] is what is drawn.
   final String label;
   final String icon;
+
+  /// The mode's name in the reader's language.
+  String title(AppLocalizations l10n) => switch (this) {
+    ScanMode.camera => l10n.scanModeCamera,
+    ScanMode.barcode => l10n.scanModeBarcode,
+    ScanMode.gallery => l10n.scanModeGallery,
+  };
 }
 
 /// Where a gallery photo comes from.
@@ -196,7 +206,7 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
       final session = ref.read(cameraSessionProvider);
       if (session.isLoading && ref.read(backendProvider) != AppBackend.local) {
         if (!mounted) return;
-        showToast(context, 'The camera is still starting…');
+        showToast(context, context.l10n.scanCameraStarting);
         return;
       }
 
@@ -207,7 +217,7 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(appToast(e.message, tone: ToastTone.error));
+      ).showSnackBar(appToast(context.content(e.message), tone: ToastTone.error));
     } catch (error, stack) {
       // A shutter tap that does nothing at all is the worst failure this screen
       // has: there is no message, nothing to retry against, and no way to tell
@@ -217,11 +227,7 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
       // PlatformException out of the compressor does.
       debugPrint('capture failed: $error\n$stack');
       if (!mounted) return;
-      showToast(
-        context,
-        'That photo could not be taken. Try again.',
-        tone: ToastTone.error,
-      );
+      showToast(context, context.l10n.scanCaptureFailed, tone: ToastTone.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -353,15 +359,11 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(appToast(e.message, tone: ToastTone.error));
+      ).showSnackBar(appToast(context.content(e.message), tone: ToastTone.error));
     } catch (error, stack) {
       debugPrint('pick failed: $error\n$stack');
       if (!mounted) return;
-      showToast(
-        context,
-        'That photo could not be opened.',
-        tone: ToastTone.error,
-      );
+      showToast(context, context.l10n.scanPickFailed, tone: ToastTone.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -532,7 +534,10 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
               top: g.title.dy,
               width: 300,
               height: 36,
-              child: Text(_mode.label, style: AppTypography.topBarTitle()),
+              child: Text(
+                _mode.title(context.l10n),
+                style: AppTypography.topBarTitle(),
+              ),
             ),
             // The torch, beside the close button, in both camera modes.
             //
@@ -601,8 +606,8 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
                   children: [
                     Text(
                       _switching
-                          ? 'Starting the reader…'
-                          : 'Point the camera at a product barcode.',
+                          ? context.l10n.barcodeStarting
+                          : context.l10n.barcodePointCamera,
                       style: AppTypography.body(color: AppColors.placeholder),
                       textAlign: TextAlign.center,
                       maxLines: 1,
@@ -621,7 +626,7 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
                       height: 44,
                       width: 220,
                       child: GhostButton(
-                        label: 'Type the number',
+                        label: context.l10n.barcodeTypeNumber,
                         onPressed: _enterCode,
                       ),
                     ),
@@ -656,14 +661,20 @@ class _ScanningScreenState extends ConsumerState<ScanningScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _TextAction(label: 'Describe it', onTap: widget.onDescribe),
+                  _TextAction(
+                    label: context.l10n.scanDescribeIt,
+                    onTap: widget.onDescribe,
+                  ),
                   const SizedBox(width: 12),
                   Text(
                     '·',
                     style: AppTypography.body(color: AppColors.textSecondary),
                   ),
                   const SizedBox(width: 12),
-                  _TextAction(label: 'Search foods', onTap: widget.onSearch),
+                  _TextAction(
+                    label: context.l10n.scanSearchFoods,
+                    onTap: widget.onSearch,
+                  ),
                 ],
               ),
             ),
@@ -857,19 +868,19 @@ class _SourceSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Add a photo', style: AppTypography.cardHeading()),
+            Text(context.l10n.scanAddPhoto, style: AppTypography.cardHeading()),
             const SizedBox(height: 16),
             _SourceRow(
               icon: Icons.photo_library_outlined,
-              label: 'Photos',
-              detail: 'Your camera roll',
+              label: context.l10n.scanSourcePhotos,
+              detail: context.l10n.scanSourcePhotosDetail,
               onTap: () => onPick(PhotoSource.photos),
             ),
             const SizedBox(height: 12),
             _SourceRow(
               icon: Icons.folder_open_outlined,
-              label: 'Files',
-              detail: 'Downloads, folders, SD card',
+              label: context.l10n.scanSourceFiles,
+              detail: context.l10n.scanSourceFilesDetail,
               onTap: () => onPick(PhotoSource.files),
             ),
           ],
@@ -1346,11 +1357,17 @@ class _ModeTile extends StatelessWidget {
             filterQuality: FilterQuality.high,
           ),
           const SizedBox(height: 8),
-          Text(
-            mode.label,
-            style: AppTypography.label(
-              color: AppColors.ink,
-            ).copyWith(fontWeight: FontWeight.w400),
+          // Scales down rather than clips a longer translation; English
+          // fits and is drawn exactly as before.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              mode.title(context.l10n),
+              maxLines: 1,
+              style: AppTypography.label(
+                color: AppColors.ink,
+              ).copyWith(fontWeight: FontWeight.w400),
+            ),
           ),
         ],
       ),
@@ -1479,7 +1496,7 @@ class _NoteChip extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                has ? note! : 'Add a note — oil, sauce, how it was cooked',
+                has ? note! : context.l10n.scanNotePrompt,
                 style: AppTypography.meta(
                   color: has ? AppColors.white : AppColors.placeholder,
                 ),
@@ -1514,11 +1531,11 @@ class _NoteSheetState extends State<_NoteSheet> {
     text: widget.initial ?? '',
   );
 
-  static const List<String> _examples = [
-    'Fried in 2 tbsp oil',
-    'Half of what you see',
-    'No sugar',
-    'Cooked in ghee',
+  static List<String> _examples(AppLocalizations l10n) => [
+    l10n.scanNoteExampleFried,
+    l10n.scanNoteExampleHalf,
+    l10n.scanNoteExampleNoSugar,
+    l10n.scanNoteExampleGhee,
   ];
 
   @override
@@ -1568,13 +1585,12 @@ class _NoteSheetState extends State<_NoteSheet> {
               ),
               const SizedBox(height: 18),
               Text(
-                'What can’t the camera see?',
+                context.l10n.scanNoteTitle,
                 style: AppTypography.cardHeading(),
               ),
               const SizedBox(height: 4),
               Text(
-                'Oil, butter and sauce are invisible in a photo, and they are '
-                'where the estimate usually goes wrong.',
+                context.l10n.scanNoteSubtitle,
                 style: AppTypography.meta(color: AppColors.placeholder),
               ),
               const SizedBox(height: 16),
@@ -1607,7 +1623,7 @@ class _NoteSheetState extends State<_NoteSheet> {
                   style: AppTypography.body(),
                   cursorColor: AppColors.primary,
                   decoration: InputDecoration.collapsed(
-                    hintText: 'Grilled, no oil…',
+                    hintText: context.l10n.scanNoteHint,
                     hintStyle: AppTypography.body(color: AppColors.placeholder),
                   ),
                 ),
@@ -1617,7 +1633,7 @@ class _NoteSheetState extends State<_NoteSheet> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final example in _examples)
+                  for (final example in _examples(context.l10n))
                     GestureDetector(
                       onTap: () => _append(example),
                       behavior: HitTestBehavior.opaque,
@@ -1645,7 +1661,7 @@ class _NoteSheetState extends State<_NoteSheet> {
                 height: 50,
                 width: double.infinity,
                 child: PrimaryButton(
-                  label: 'Done',
+                  label: context.l10n.done,
                   onPressed: () => Navigator.of(context).pop(_controller.text),
                 ),
               ),
@@ -1682,7 +1698,7 @@ class TorchButton extends StatelessWidget {
     return Semantics(
       button: true,
       toggled: on,
-      label: on ? 'Turn the flashlight off' : 'Turn the flashlight on',
+      label: on ? context.l10n.scanTorchOff : context.l10n.scanTorchOn,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,

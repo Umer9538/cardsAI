@@ -40,11 +40,16 @@ void main() {
       }
     });
 
-    test('asks for no read permission at all', () {
-      // Reading would need its own Data Safety answer and its own case in the
-      // Play declaration, for a feature nothing in this app uses — and an
-      // unexercised permission is the quickest way to have that rejected.
-      expect(manifest, isNot(contains('android.permission.health.READ_')));
+    test('reads blood glucose and nothing else', () {
+      // Each read is its own Data Safety answer and its own case in the Play
+      // declaration. Glucose is exercised by "Glucose after meals"; anything
+      // more is a permission nothing uses, which is how a declaration gets
+      // rejected.
+      final reads = RegExp(r'android\.permission\.health\.READ_[A-Z_]+')
+          .allMatches(manifest)
+          .map((m) => m.group(0))
+          .toSet();
+      expect(reads, {'android.permission.health.READ_BLOOD_GLUCOSE'});
     });
 
     test('can see the Health Connect app', () {
