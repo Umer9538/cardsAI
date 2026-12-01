@@ -1852,6 +1852,11 @@ forget, so a failed deletion looked identical to a successful one.
   password just confirms that Firebase's reset *link* was sent. `VerificationScreen`
   and `ResetPasswordScreen` are built and tested but not reachable — both need the
   email-code function. Restoring them means restoring two pushes in `main.dart`.
+- **Google and Apple are on Log In *and* Sign Up**, through one `SocialSignInButtons` widget so
+  the two cannot drift. On Sign Up the button and footer follow the form (form, Sign Up, "or",
+  providers, footer) instead of sitting at the artboard's 761, where the password guide and the
+  provider buttons ran under it; the canvas grows with the guide and error lines, and
+  `sign_up_layout_test` holds it to the rendered column on Android and iPhone, in English and Urdu.
 - **Google sign-in is on both platforms; Sign in with Apple is iPhone only.** Guideline 4.8
   obliges Apple on iOS because Google is offered there; Play has no such rule, and Apple on
   Android needs a Services ID and key that do not exist yet — so someone who signs up with

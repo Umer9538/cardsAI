@@ -1,7 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/password_strength.dart';
+import '../../../core/design/design_canvas.dart';
+import '../../../core/providers/providers.dart';
+import '../../../data/firebase/firebase_auth_repository.dart';
 import '../../../l10n/l10n.dart';
 import 'auth_controller.dart';
 
@@ -12,7 +17,13 @@ import 'widgets/auth_widgets.dart';
 /// `14_Sign Up-Fill` (2002:1798). Frame 14 is the same layout with values
 /// entered, so it is this screen's filled state rather than a second build.
 ///
-/// Unlike log in, this artboard has no Google/Apple buttons and no divider.
+/// The artboard has no Google or Apple buttons; this screen does. Someone
+/// who lands on Sign Up from the onboarding's "Get Started" is the person
+/// most likely to want one tap instead of a password, and finding the
+/// buttons only on Log In meant going back a screen to find them. The block
+/// is the same widget Log In uses, under Sign Up, which now follows the form
+/// rather than sitting pinned at the artboard's 761 — pinned, the password
+/// guide and the provider buttons ran underneath it.
 class SignUpScreen extends ConsumerStatefulWidget {
   const SignUpScreen({super.key, this.onBack, this.onLogIn, this.onSignedUp});
 
@@ -75,6 +86,28 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     super.dispose();
   }
 
+  /// Google or Apple. A new account is made the first time and signed in to
+  /// after, so this goes where a finished sign-up goes. Closing the provider's
+  /// sheet is a choice and says nothing; any other failure goes under the
+  /// email field, as on Log In.
+  Future<void> _submitProvider(Future<bool> Function() signIn) async {
+    setState(() {
+      _nameError = null;
+      _emailError = null;
+      _passwordError = null;
+    });
+    final controller = ref.read(authControllerProvider.notifier);
+    final ok = await signIn();
+    if (!mounted) return;
+    if (ok) {
+      widget.onSignedUp?.call(ref.read(authStateProvider).value?.email ?? '');
+    } else if (controller.errorCode == FirebaseAuthRepository.cancelledCode) {
+      controller.clearError();
+    } else {
+      setState(() => _emailError = controller.errorMessageIn(context.l10n));
+    }
+  }
+
   Future<void> _submit() async {
     setState(() {
       _nameError = _name.text.trim().isEmpty
@@ -122,6 +155,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   Widget build(BuildContext context) {
     final busy = ref.watch(authControllerProvider).isLoading;
 
+    final guide = _password.text.isNotEmpty;
+    final errors = [_nameError, _emailError, _passwordError].nonNulls.length;
+
     return AuthScaffold(
       onBack: widget.onBack,
       // Not "Create Your Carbs AI Account": at 28pt that is 28 characters
@@ -130,9 +166,14 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       // the home screen itself; the verb is what this title has to carry.
       title: context.l10n.authCreateAccount,
       subtitle: context.l10n.authTagline,
+      // The form, the password guide while it shows, Sign Up, the provider
+      // buttons and the footer, one column from y=254. The artboard's 926
+      // holds it until the guide or an error line appears; then it scrolls.
+      height: _height(guide: guide, errors: errors),
+      wideHeight: _height(guide: guide, errors: errors) - 266,
       children: [
         // One auto-layout column at y=254 with 20pt gaps, so an inline
-        // validation message pushes the fields below it down as in frame 06.
+        // validation message pushes everything below it down as in frame 06.
         Positioned(
           left: 20,
           top: 254,
@@ -170,36 +211,70 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
               ),
               // Only once there is something to judge, so a freshly opened
               // Sign Up is still the artboard.
-              if (_password.text.isNotEmpty) ...[
+              if (guide) ...[
                 const SizedBox(height: 12),
                 PasswordStrengthGuide(check: _check),
               ],
+              const SizedBox(height: 32),
+              SizedBox(
+                height: 50,
+                child: PrimaryButton(
+                  label: context.l10n.authSignUp,
+                  onPressed: _submit,
+                  busy: busy,
+                ),
+              ),
+              const SizedBox(height: 32),
+              SocialSignInButtons(
+                busy: busy,
+                onGoogle: () => _submitProvider(
+                  ref.read(authControllerProvider.notifier).signInWithGoogle,
+                ),
+                onApple: () => _submitProvider(
+                  ref.read(authControllerProvider.notifier).signInWithApple,
+                ),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                height: 25,
+                child: AuthFooterLink(
+                  text: context.l10n.authHaveAccount,
+                  actionText: context.l10n.authLogIn,
+                  onTap: widget.onLogIn,
+                ),
+              ),
             ],
-          ),
-        ),
-        Positioned(
-          left: 20,
-          top: 761,
-          width: 388,
-          height: 50,
-          child: PrimaryButton(
-            label: context.l10n.authSignUp,
-            onPressed: _submit,
-            busy: busy,
-          ),
-        ),
-        Positioned(
-          left: 20,
-          top: 835,
-          width: 388,
-          height: 25,
-          child: AuthFooterLink(
-            text: context.l10n.authHaveAccount,
-            actionText: context.l10n.authLogIn,
-            onTap: widget.onLogIn,
           ),
         ),
       ],
     );
   }
+
+  /// The canvas the column needs: the form from 254, what grows under it, the
+  /// button, the provider block and the footer, and room below the footer.
+  /// Never less than the artboard. `sign_up_layout_test` holds it to the
+  /// rendered column, at the text ceiling, in every state.
+  static double _height({required bool guide, required int errors}) => math.max(
+    DesignCanvas.designHeight,
+    254 +
+        _formHeight +
+        (guide ? _guideHeight : 0) +
+        errors * _errorHeight +
+        32 +
+        50 +
+        32 +
+        SocialSignInButtons.height +
+        24 +
+        25 +
+        40,
+  );
+
+  /// Three fields and the two gaps between them, at the 1.15x text ceiling.
+  static const double _formHeight = 3 * 80 + 2 * 20;
+
+  /// The password guide with the 12 above it, at the text ceiling.
+  static const double _guideHeight = 122;
+
+  /// One validation line under a field, at the text ceiling.
+  static const double _errorHeight = 26;
 }

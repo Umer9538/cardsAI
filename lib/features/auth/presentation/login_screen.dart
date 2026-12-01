@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
@@ -152,29 +151,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ),
     ];
     final social = <Widget>[
-      const OrDivider(),
-      const SizedBox(height: 32),
-      SocialButton(
-        icon: 'assets/images/auth/icon_google.png',
-        label: context.l10n.authContinueGoogle,
-        onPressed: busy
-            ? null
-            : () => _submitProvider(
-                ref.read(authControllerProvider.notifier).signInWithGoogle,
-              ),
-      ),
-      if (defaultTargetPlatform == TargetPlatform.iOS) ...[
-        const SizedBox(height: 20),
-        SocialButton(
-          icon: 'assets/images/auth/icon_apple.png',
-          label: context.l10n.authContinueApple,
-          onPressed: busy
-              ? null
-              : () => _submitProvider(
-                  ref.read(authControllerProvider.notifier).signInWithApple,
-                ),
+      SocialSignInButtons(
+        busy: busy,
+        onGoogle: () => _submitProvider(
+          ref.read(authControllerProvider.notifier).signInWithGoogle,
         ),
-      ],
+        onApple: () => _submitProvider(
+          ref.read(authControllerProvider.notifier).signInWithApple,
+        ),
+      ),
     ];
     final logIn = PrimaryButton(
       label: context.l10n.authLogIn,

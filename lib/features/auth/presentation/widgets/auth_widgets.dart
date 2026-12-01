@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -673,6 +674,64 @@ class OtpRow extends StatelessWidget {
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// "or", then Continue with Google and, on iPhone, Continue with Apple — the
+/// same block on Log In and Sign Up.
+///
+/// One widget so the two screens cannot drift: which providers appear, in
+/// what order and at what spacing. Apple appears on iPhone only. Guideline 4.8
+/// requires it there because Google is offered; Play has no such rule, and
+/// Apple on Android needs portal setup that does not exist yet.
+///
+/// "Continue", not "Sign up" or "Log in": a provider makes the account the
+/// first time and signs in to it every time after, so either screen is the
+/// right door and the label must not promise one or the other.
+class SocialSignInButtons extends StatelessWidget {
+  const SocialSignInButtons({
+    super.key,
+    required this.onGoogle,
+    required this.onApple,
+    this.busy = false,
+  });
+
+  final VoidCallback onGoogle;
+  final VoidCallback onApple;
+
+  /// Disables both while any sign-in is running, so a second tap cannot
+  /// start a second provider sheet over the first.
+  final bool busy;
+
+  /// Whether the Apple button is shown on this device.
+  static bool get offersApple => defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// The block's height: divider, gap, Google, and Apple where offered.
+  static double get height => 19 + 32 + 50 + (offersApple ? 20 + 50 : 0);
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const OrDivider(),
+        const SizedBox(height: 32),
+        SocialButton(
+          icon: 'assets/images/auth/icon_google.png',
+          label: context.l10n.authContinueGoogle,
+          onPressed: busy ? null : onGoogle,
+        ),
+        if (offersApple) ...[
+          const SizedBox(height: 20),
+          SocialButton(
+            icon: 'assets/images/auth/icon_apple.png',
+            label: context.l10n.authContinueApple,
+            onPressed: busy ? null : onApple,
+          ),
+        ],
       ],
     );
   }

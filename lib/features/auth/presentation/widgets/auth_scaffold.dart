@@ -28,7 +28,13 @@ class AuthScaffold extends StatelessWidget {
     this.showBack = true,
     this.overlay,
     this.wideHeight = 660,
+    this.height = DesignCanvas.designHeight,
   });
+
+  /// The artboard height on a phone. More than the artboard's 926 when the
+  /// form runs past it — Sign Up with its password guide and the Google and
+  /// Apple buttons — so the canvas scrolls rather than clipping the footer.
+  final double height;
 
   /// The artboard height on a wide window. The open iPhone Duo shows about
   /// 660 units at once; a form that can grow — a password strength guide,
@@ -75,6 +81,7 @@ class AuthScaffold extends StatelessWidget {
             ? _wide(context)
             : DesignCanvas(
                 background: AppColors.background,
+                height: height,
                 children: [
                   if (showBack)
                     Positioned(
